@@ -6,7 +6,7 @@ import {
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { client } from '@/lib/auth';
-import { createFamily, familyError, getMyFamily } from '@/lib/family';
+import { createFamily, familyError, getMyFamily, saveOwnCode, savePendingCode } from '@/lib/family';
 import { colors } from '@/theme/colors';
 
 type Role = 'child' | 'parent';
@@ -93,6 +93,15 @@ export default function SetupScreen() {
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => router.push('/invite/code')} style={styles.codeLink}>
               <Text style={styles.codeLinkText}>초대 코드를 받았나요? 코드 입력하기</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={async () => {
+              if (!client) return;
+              const { error } = await client.auth.signOut();
+              if (error) return setMessage('로그아웃하지 못했어요. 다시 시도해 주세요.');
+              await Promise.allSettled([saveOwnCode(null), savePendingCode(null)]);
+              router.replace('/');
+            }} style={styles.codeLink}>
+              <Text style={styles.codeLinkText}>로그아웃하고 첫 화면으로</Text>
             </Pressable>
           </View>
         </ScrollView>
