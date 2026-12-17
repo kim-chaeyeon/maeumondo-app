@@ -6,6 +6,7 @@ import {
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { client } from '@/lib/auth';
+import { createFamily, familyError, getMyFamily } from '@/lib/family';
 import { colors } from '@/theme/colors';
 
 type Role = 'child' | 'parent';
@@ -14,6 +15,7 @@ export default function SetupScreen() {
   const [role, setRole] = useState<Role>('child');
   const [nickname, setNickname] = useState('');
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!client) { router.replace('/'); return; }
@@ -23,8 +25,13 @@ export default function SetupScreen() {
       if (!active) return;
       if (!id) { router.replace('/'); return; }
       client!.from('profiles').upsert({ id }, { onConflict: 'id', ignoreDuplicates: true })
-        .then(({ error }) => {
-          if (active && error) setMessage('프로필을 저장하지 못했어요. 다시 시도해 주세요.');
+        .then(async ({ error }) => {
+          if (error) { if (active) setMessage('프로필을 저장하지 못했어요. 다시 시도해 주세요.'); return; }
+          try {
+            const family = await getMyFamily();
+            if (active && family?.status === 'connected') router.replace('/invite/connected');
+            else if (active && family?.status === 'pending') router.replace('/invite/waiting');
+          } catch { if (active) setMessage('가족 연결 상태를 확인하지 못했어요. 다시 시도해 주세요.'); }
         });
     });
     return () => { active = false; };
@@ -73,9 +80,19 @@ export default function SetupScreen() {
             <View style={styles.spacer} />
             <Pressable
               accessibilityRole="button"
-              onPress={() => setMessage(nickname.trim() ? '초대장 만들기는 곧 사용할 수 있어요.' : '애칭을 입력해 주세요.')}
+              disabled={busy}
+              onPress={async () => {
+                if (!nickname.trim()) return setMessage('애칭을 입력해 주세요.');
+                setBusy(true); setMessage('');
+                try { await createFamily(role, nickname); router.replace('/invite/send'); }
+                catch (error) { setMessage(familyError(error)); }
+                finally { setBusy(false); }
+              }}
               style={styles.next}>
-              <Text style={styles.nextText}>초대장 만들기</Text>
+              <Text style={styles.nextText}>{busy ? '초대장 만드는 중…' : '초대장 만들기'}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/invite/code')} style={styles.codeLink}>
+              <Text style={styles.codeLinkText}>초대 코드를 받았나요? 코드 입력하기</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -166,4 +183,6 @@ const styles = StyleSheet.create({
   spacer: { flexGrow: 1, minHeight: 24 },
   next: { height: 54, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   nextText: { color: colors.introText, fontSize: 16, fontWeight: '700' },
+  codeLink: { alignItems: 'center', paddingVertical: 12 },
+  codeLinkText: { color: colors.inviteText, fontSize: 14, textDecorationLine: 'underline' },
 });

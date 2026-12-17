@@ -4,7 +4,9 @@ import { router } from 'expo-router';
 import { client, expoGo, login } from '@/lib/auth';
 import { colors } from '@/theme/colors';
 
-export function KakaoLogin() {
+export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작하기' }: {
+  afterLogin?: '/setup' | '/invite/preview'; label?: string;
+}) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -16,7 +18,7 @@ export function KakaoLogin() {
     setMessage('');
     try {
       if (!(await login())) setMessage('로그인을 취소했어요.');
-      else if (Platform.OS !== 'web') router.replace('/setup');
+      else if (Platform.OS !== 'web') router.replace(afterLogin);
     } catch {
       setMessage('로그인에 실패했어요. 다시 시도해 주세요.');
     } finally { setBusy(false); }
@@ -26,7 +28,7 @@ export function KakaoLogin() {
     <View style={styles.area}>
       <Pressable accessibilityRole="button" disabled={busy} onPress={handlePress} style={styles.login}>
         {!busy && <Image source={require('../../assets/figma/kakao.png')} style={{ width: 34, height: 34 }} />}
-        <Text style={styles.label}>{busy ? '확인 중…' : '카카오로 시작하기'}</Text>
+        <Text style={styles.label}>{busy ? '확인 중…' : label}</Text>
       </Pressable>
       {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
     </View>

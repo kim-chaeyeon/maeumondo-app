@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { KakaoLogin } from '@/components/KakaoLogin';
-import { Image, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 import { client, watchRefresh } from '@/lib/auth';
+import { getMyFamily, readPendingCode } from '@/lib/family';
 
 // Figma 360px 기준. 이미지와 문구의 기준 크기를 여기서 조절합니다.
 const design = {
@@ -22,8 +23,16 @@ export default function StartScreen() {
     if (!client) return;
     const stop = watchRefresh();
     const { data } = client.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) router.replace('/setup');
-      else setReady(true);
+      if (!session?.user) { setReady(true); return; }
+      // Supabase 이벤트 콜백 안에서 비동기 DB 요청을 기다리면 인증 락과 충돌할 수 있다.
+      setTimeout(async () => {
+        try {
+          if (await readPendingCode()) return router.replace('/invite/preview');
+          const family = await getMyFamily();
+          router.replace(family?.status === 'connected' ? '/invite/connected'
+            : family?.status === 'pending' ? '/invite/waiting' : '/setup');
+        } catch { router.replace('/setup'); }
+      }, 0);
     });
     return () => { data.subscription.unsubscribe(); stop?.(); };
   }, []);
@@ -60,6 +69,9 @@ export default function StartScreen() {
           style={{ width: design.familyWidth * scale, height: 230 * scale }}
         />
         <KakaoLogin />
+        <Pressable accessibilityRole="button" onPress={() => router.push('/invite/code')} style={styles.codeLink}>
+          <Text style={styles.codeText}>가족에게 초대 코드를 받았나요?  <Text style={styles.underline}>코드 입력하기</Text></Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -75,4 +87,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: '5%',
   },
   title: { color: colors.introText, textAlign: 'center', fontWeight: '700', width: '100%' },
+  codeLink: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10 },
+  codeText: { color: colors.introText, fontSize: 13, textAlign: 'center' },
+  underline: { textDecorationLine: 'underline', fontWeight: '700' },
 });
