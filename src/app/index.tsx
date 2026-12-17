@@ -1,3 +1,4 @@
+import { KakaoLogin } from '@/components/KakaoLogin';
 import { Image, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
@@ -43,6 +44,7 @@ export default function StartScreen() {
           resizeMode="contain"
           style={{ width: design.familyWidth * scale, height: 230 * scale }}
         />
+        <KakaoLogin />
       </ScrollView>
     </SafeAreaView>
   );

@@ -20,6 +20,7 @@ export const colors = {
   completedText: '#375841', // 답변 완료
   interpretationCard: '#E5EDDF', // AI 통역 카드
   interpretationText: '#36513A', // AI 통역 글자
+  kakao: '#FADE00', // Figma 시작 화면 로그인 버튼
   introText: '#352018', // 팔레트 외 시작 화면 문구
 } as const;
 
