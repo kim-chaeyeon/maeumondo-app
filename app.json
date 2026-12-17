@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "마음온도",
+    "slug": "maeumondo-app",
+    "version": "0.1.0",
+    "scheme": "maeumondo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router", ["expo-splash-screen", {"backgroundColor": "#FA7959"}]],
+    "experiments": { "typedRoutes": true }
+  }
+}

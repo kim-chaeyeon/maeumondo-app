@@ -20,3 +20,5 @@ coverage/
 *.sqlite*
 .vscode/
 supabase/.temp/
+
+expo-env.d.ts
