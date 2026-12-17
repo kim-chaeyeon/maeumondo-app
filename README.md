@@ -12,6 +12,8 @@ Grok Build(Cursor)에서 이 폴더를 엽니다. Expo SDK 58, Expo Router, Type
 
 시작 화면에서 카카오 로그인을 검증할 수 있습니다. 웹 로그인과 프로필 생성은 확인했습니다. iPhone 개발 빌드 검증은 남아 있습니다.
 
+로그인 오류와 폰 검증 상태는 [트러블슈팅](TROUBLESHOOTING.md)에 기록합니다.
+
 ## 색상
 
 [팔레트](https://www.figma.com/design/eDTD6LUKsaWrM13cK9uV5T/?node-id=200-2136)의 20색과 시작 문구 전용 색을 `src/theme/colors.ts`에서 관리합니다. 화면에서는 `@/theme/colors`의 `colors.primary`처럼 용도별로 사용합니다. 기본색 변경 시 app.json의 시작 배경도 맞춥니다.
