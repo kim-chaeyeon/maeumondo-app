@@ -8,15 +8,17 @@ import { createClient } from '@supabase/supabase-js';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+const kakaoKey = process.env.EXPO_PUBLIC_KAKAO_REST_API_KEY?.trim();
 const web = Platform.OS === 'web';
 const nativeRedirect = 'maeumondo://auth/callback';
+const stateKey = 'maeumondo-kakao-state';
 export const expoGo = !web && Constants.executionEnvironment === 'storeClient';
 
 export const client = url && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) &&
   key?.startsWith('sb_publishable_') ? createClient(url, key, {
     auth: {
       flowType: 'pkce',
-      detectSessionInUrl: web,
+      detectSessionInUrl: false,
       persistSession: true,
       autoRefreshToken: true,
       storage: web ? undefined : {
@@ -37,40 +39,44 @@ export function watchRefresh() {
   return () => sub.remove();
 }
 
+async function finishLogin(fragment: string, expectedState: string) {
+  if (!client) throw new Error('setup');
+  const params = new URLSearchParams(fragment.replace(/^#/, ''));
+  if (params.get('state') !== expectedState) throw new Error('state');
+  const token = params.get('id_token');
+  if (!token) throw new Error(params.get('error') || 'token');
+  const { error } = await client.auth.signInWithIdToken({ provider: 'kakao', token });
+  if (error) throw error;
+}
+
+export async function completeWebLogin() {
+  const expectedState = window.sessionStorage.getItem(stateKey);
+  window.sessionStorage.removeItem(stateKey);
+  const fragment = window.location.hash;
+  window.history.replaceState({}, '', window.location.pathname);
+  if (!expectedState) throw new Error('state');
+  await finishLogin(fragment, expectedState);
+}
+
 export async function login() {
-  if (!client || !url || !key || expoGo) throw new Error('setup');
+  if (!client || !url || !kakaoKey || expoGo) throw new Error('setup');
+  const state = Array.from(await Crypto.getRandomBytesAsync(24),
+    b => b.toString(16).padStart(2, '0')).join('');
+  const destination = web ? 'web' : 'native';
+  const callback = url + '/functions/v1/kakao-oidc';
+  const params = new URLSearchParams({
+    response_type: 'code', client_id: kakaoKey, redirect_uri: callback,
+    scope: 'openid', state: destination + '.' + state,
+  });
+  const authUrl = 'https://kauth.kakao.com/oauth/authorize?' + params;
   if (web) {
-    const { error } = await client.auth.signInWithOAuth({
-      provider: 'kakao', options: { redirectTo: window.location.origin + '/' },
-    });
-    if (error) throw error;
+    window.sessionStorage.setItem(stateKey, destination + '.' + state);
+    window.location.assign(authUrl);
     return true;
   }
-
-  // Native PKCE S256. Keep the verifier in memory until this browser session returns.
-  const verifier = Array.from(await Crypto.getRandomBytesAsync(32),
-    b => b.toString(16).padStart(2, '0')).join('');
-  const challenge = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,
-    verifier, { encoding: Crypto.CryptoEncoding.BASE64 });
-  const params = new URLSearchParams({
-    provider: 'kakao', redirect_to: nativeRedirect, code_challenge_method: 's256',
-    code_challenge: challenge.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
-  });
-  const result = await Browser.openAuthSessionAsync(url + '/auth/v1/authorize?' + params, nativeRedirect);
+  const result = await Browser.openAuthSessionAsync(authUrl, nativeRedirect);
   if (result.type !== 'success') return false;
-  const callback = new URL(result.url);
-  if (result.url.split('?')[0] !== nativeRedirect) throw new Error('redirect');
-  if (callback.searchParams.get('error') === 'access_denied') return false;
-  const code = callback.searchParams.get('code');
-  if (!code || callback.searchParams.has('error')) throw new Error('callback');
-  const response = await fetch(url + '/auth/v1/token?grant_type=pkce', {
-    method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
-  });
-  if (!response.ok) throw new Error('exchange');
-  const { access_token, refresh_token } = await response.json();
-  if (!access_token || !refresh_token) throw new Error('session');
-  const { error } = await client.auth.setSession({ access_token, refresh_token });
-  if (error) throw error;
+  if (result.url.split(/[?#]/)[0] !== nativeRedirect) throw new Error('redirect');
+  await finishLogin(new URL(result.url).hash, destination + '.' + state);
   return true;
 }

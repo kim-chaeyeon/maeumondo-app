@@ -10,7 +10,7 @@ Grok Build(Cursor)에서 이 폴더를 엽니다. Expo SDK 58, Expo Router, Type
 2. `npm start`로 개발 서버를 실행합니다. 웹에서 확인하려면 `npm run web`을 실행합니다.
 3. `npm run typecheck`로 타입을 검사합니다.
 
-시작 화면에 카카오 로그인 검증용 버튼을 추가했습니다. 서비스 설정과 실기기 검증은 아직 남아 있습니다.
+시작 화면에서 카카오 로그인을 검증할 수 있습니다. 웹 로그인과 프로필 생성은 확인했습니다. iPhone 개발 빌드 검증은 남아 있습니다.
 
 ## 색상
 
@@ -25,9 +25,8 @@ Grok Build(Cursor)에서 이 폴더를 엽니다. Expo SDK 58, Expo Router, Type
 
 ## 1단계 카카오 로그인 검증
 
-1. 새 개발용 Supabase 프로젝트에 supabase/migrations의 프로필 SQL을 적용합니다. 기존 테이블이 있으면 먼저 스키마와 정책을 대조합니다.
-2. 카카오 개발자 콘솔에서 로그인을 활성화하고 카카오 REST API 키의 Redirect URI에 Supabase 대시보드가 표시하는 https://프로젝트주소/auth/v1/callback 을 등록합니다.
-3. Supabase Auth의 Kakao 제공자에 REST API 키와 필요한 Client Secret을 설정합니다. 이메일을 요청하지 않는 구성에서 이메일 없는 계정 허용 여부를 확인합니다. 비밀키는 앱에 넣지 않습니다.
-4. Supabase Redirect URLs에 maeumondo://auth/callback 및 웹 검증 주소 http://localhost:8081/ 를 등록합니다.
-5. .env.local에 프로젝트 URL과 sb_publishable_ 공개 키만 입력하고 서버를 재시작합니다.
-6. 웹과 iPhone 개발 빌드에서 로그인 취소, 성공 후 복귀, 사용자 및 본인 프로필 생성, 재실행 후 유지, 로그아웃을 검증합니다. Expo Go는 화면 확인에만 사용합니다. 로그인 도중 앱이 종료되면 다시 시작합니다.
+1. `supabase/migrations`의 프로필 SQL을 적용합니다. 현재 Supabase 프로젝트에는 적용했습니다.
+2. 카카오 로그인과 OpenID Connect를 켜고 REST API 키의 리디렉션 URI에 `https://프로젝트주소/functions/v1/kakao-oidc`를 등록합니다. 닉네임과 프로필 사진 동의항목은 사용하지 않습니다.
+3. `supabase/functions/kakao-oidc`를 배포하고 공개 카카오 콜백을 받도록 함수의 JWT 검증을 끕니다. 함수 비밀값 `KAKAO_REST_API_KEY`, `KAKAO_CLIENT_SECRET`을 Supabase에 저장합니다. 비밀키는 앱에 넣지 않습니다.
+4. `.env.local`에 Supabase 프로젝트 URL, `sb_publishable_` 공개 키, 카카오 REST API 공개 키를 입력하고 개발 서버를 재시작합니다.
+5. 웹은 `http://localhost:8081/`에서 검증합니다. iPhone 로그인은 `maeumondo://auth/callback`을 받을 수 있는 개발 빌드가 필요합니다. Expo Go는 화면 확인에만 사용합니다.
