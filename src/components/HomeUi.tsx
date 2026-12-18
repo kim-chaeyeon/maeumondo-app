@@ -1,6 +1,8 @@
 import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Family } from '@/lib/family';
+import type { TodayQuestion } from '@/lib/questions';
+import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
 
 const assets = {
@@ -21,7 +23,6 @@ const assets = {
   user: require('../../assets/figma/home/user.png'),
 };
 
-const firstQuestion = '가장 행복했던 순간은\n언제였나요?';
 
 function soon(name: string) {
   const message = '이 기능은 다음 단계에서 연결할게요.';
@@ -40,7 +41,7 @@ function Icon({ source, size }: { source: number; size: number }) {
   return <Image source={source} resizeMode="contain" style={{ width: size, height: size }} />;
 }
 
-export function HomeView({ family }: { family: Family }) {
+export function HomeView({ family, question }: { family: Family; question: TodayQuestion }) {
   const insets = useSafeAreaInsets();
   const myName = family.partner_nickname_for_me || '나';
   const partnerName = family.nickname_for_partner || '가족';
@@ -49,7 +50,7 @@ export function HomeView({ family }: { family: Family }) {
       <HomeHeader role={family.role} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <FamilySummaryCard role={family.role} myName={myName} />
-        <DailyQuestionCard date={date} partnerName={partnerName} />
+        <DailyQuestionCard date={date} partnerName={partnerName} question={question} />
         <HeartShortcut />
         <RecentActivity />
       </ScrollView>
@@ -80,16 +81,16 @@ function FamilySummaryCard({ role, myName }: { role: Family['role']; myName: str
         </View>;
 }
 
-function DailyQuestionCard({ date, partnerName }: { date: string; partnerName: string }) {
+function DailyQuestionCard({ date, partnerName, question }: { date: string; partnerName: string; question: TodayQuestion }) {
   return <View style={styles.questionCard}>
           <View style={styles.questionTop}><Text style={styles.questionTag}>오늘의 질문</Text><Text style={styles.date}>{date}</Text></View>
-          <Text style={styles.questionTitle}>{firstQuestion}</Text>
+          <Text style={styles.questionTitle}>{question.prompt}</Text>
           <View style={styles.answerRow}>
-            <View style={styles.answerState}><Text style={styles.answerPerson}>나</Text><View style={styles.answerStatus}><Icon source={assets.clock} size={15} /><Text style={styles.answerLabel}>미답변</Text></View></View>
-            <View style={styles.answerState}><Text style={styles.answerPerson} numberOfLines={1}>{partnerName}</Text><View style={styles.answerStatus}><Icon source={assets.clock} size={15} /><Text style={styles.answerLabel}>미답변</Text></View></View>
+            <View style={[styles.answerState, question.my_answered && styles.answeredState]}><Text style={styles.answerPerson}>나</Text><View style={styles.answerStatus}><Icon source={assets.clock} size={15} /><Text style={styles.answerLabel}>{question.my_answered ? '답변 완료' : '미답변'}</Text></View></View>
+            <View style={[styles.answerState, question.partner_answered && styles.answeredState]}><Text style={styles.answerPerson} numberOfLines={1}>{partnerName}</Text><View style={styles.answerStatus}><Icon source={assets.clock} size={15} /><Text style={styles.answerLabel}>{question.partner_answered ? '답변 완료' : '미답변'}</Text></View></View>
           </View>
           <View style={styles.questionHint}><Icon source={assets.pen} size={16} /><Text style={styles.questionHintText}>오늘의 이야기를 먼저 남겨 보세요.</Text></View>
-          <Pressable accessibilityRole="button" onPress={() => soon('답변 작성')} style={styles.answerButton}><Text style={styles.answerButtonText}>내 답변 작성하기</Text><Icon source={assets.arrow} size={17} /></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/question')} style={styles.answerButton}><Text style={styles.answerButtonText}>오늘의 질문 보기</Text><Icon source={assets.arrow} size={17} /></Pressable>
         </View>;
 }
 
@@ -147,6 +148,7 @@ const styles = StyleSheet.create({
   questionTitle: { color: colors.bodyText, fontSize: 23, fontWeight: '700', lineHeight: 31 },
   answerRow: { flexDirection: 'row', gap: 8 },
   answerState: { flex: 1, minWidth: 0, borderRadius: 12, backgroundColor: colors.unansweredBackground, paddingHorizontal: 11, paddingVertical: 7, gap: 2 },
+  answeredState: { backgroundColor: colors.answerBackground },
   answerPerson: { color: colors.secondaryText, fontSize: 11, lineHeight: 16 },
   answerStatus: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   answerLabel: { color: colors.bodyText, fontSize: 12, fontWeight: '700', lineHeight: 19 },

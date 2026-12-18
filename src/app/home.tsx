@@ -1,19 +1,23 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { router } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HomeView } from '@/components/HomeUi';
 import { LoadingView } from '@/components/LoadingView';
 import { client } from '@/lib/auth';
 import { getMyFamily, type Family } from '@/lib/family';
+import { getTodayQuestion, type TodayQuestion } from '@/lib/questions';
 import { colors } from '@/theme/colors';
 
 export default function HomeScreen() {
   const [family, setFamily] = useState<Family | null>(null);
+  const [question, setQuestion] = useState<TodayQuestion | null>(null);
   const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let active = true;
+    setError('');
     (async () => {
       try {
         const { data, error: authError } = await client?.auth.getUser() ?? { data: null, error: null };
@@ -22,17 +26,20 @@ export default function HomeScreen() {
         if (!active) return;
         if (result?.status !== 'connected') return router.replace(result?.status === 'pending' ? '/invite/waiting' : '/setup');
         setFamily(result);
+        setQuestion(await getTodayQuestion());
       } catch { if (active) setError('가족 정보를 불러오지 못했어요. 다시 시도해 주세요.'); }
     })();
     return () => { active = false; };
-  }, []);
+  }, [retry]));
 
   return <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-    {family ? <HomeView family={family} /> : error ? <Text style={styles.loading}>{error}</Text> : <LoadingView />}
+    {family && question ? <HomeView family={family} question={question} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  loading: { color: colors.bodyText, textAlign: 'center', marginTop: 120 },
+  error: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
+  loading: { color: colors.bodyText, textAlign: 'center' },
+  retry: { color: colors.questionAccent, fontWeight: '700' },
 });

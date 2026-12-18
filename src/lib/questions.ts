@@ -1,0 +1,94 @@
+import { client } from '@/lib/auth';
+import * as Crypto from 'expo-crypto';
+import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
+
+export type TodayQuestion = {
+  id: string;
+  family_id: string;
+  question_date: string;
+  prompt: string;
+  my_answered: boolean;
+  partner_answered: boolean;
+};
+export type Answer = { id: string; question_id: string; family_id: string; author_id: string; content: string; created_at: string; updated_at: string };
+export type AnswerMedia = { id: string; answer_id: string; family_id: string; owner_id: string; kind: 'photo' | 'audio'; storage_path: string; mime_type: string };
+export type Reaction = 'thanks' | 'funny' | 'touched';
+export type AnswerReaction = { id: string; answer_id: string; actor_id: string; reaction: Reaction };
+export type AnswerComment = { id: string; answer_id: string; author_id: string; content: string; created_at: string };
+
+function db() { if (!client) throw new Error('데이터베이스 연결을 확인해 주세요.'); return client; }
+async function userId() {
+  const { data, error } = await db().auth.getUser();
+  if (error || !data.user) throw new Error('로그인이 필요해요.');
+  return data.user.id;
+}
+
+export async function getTodayQuestion(): Promise<TodayQuestion> {
+  const { data, error } = await db().rpc('get_today_question');
+  if (error) throw error;
+  return data as TodayQuestion;
+}
+
+export async function getVisibleAnswers(questionId: string): Promise<Answer[]> {
+  const { data, error } = await db().from('answers').select('*').eq('question_id', questionId).order('created_at');
+  if (error) throw error;
+  return data as Answer[];
+}
+
+export async function saveAnswer(question: TodayQuestion, content: string): Promise<Answer> {
+  const author_id = await userId();
+  const trimmed = content.trim();
+  if (!trimmed || trimmed.length > 500) throw new Error('답변을 1~500자로 입력해 주세요.');
+  const { data, error } = await db().from('answers').upsert({ question_id: question.id, family_id: question.family_id, author_id, content: trimmed, updated_at: new Date().toISOString() }, { onConflict: 'question_id,author_id' }).select('*').single();
+  if (error) throw error;
+  return data as Answer;
+}
+
+export async function uploadAnswerMedia(answer: Answer, kind: AnswerMedia['kind'], uri: string, mimeType: string) {
+  const owner_id = await userId();
+  const extension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : mimeType === 'audio/webm' ? 'webm' : mimeType === 'audio/mpeg' ? 'mp3' : mimeType === 'audio/mp4' ? 'm4a' : 'jpg';
+  const path = `${answer.family_id}/${answer.id}/${Crypto.randomUUID()}.${extension}`;
+  const bytes = Platform.OS === 'web' ? await (await fetch(uri)).arrayBuffer() : await new File(uri).arrayBuffer();
+  if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('첨부 파일은 10MB 이하로 선택해 주세요.');
+  const { error: uploadError } = await db().storage.from('answer-media').upload(path, bytes, { contentType: mimeType, upsert: false });
+  if (uploadError) throw uploadError;
+  const { data, error } = await db().from('answer_media').insert({ answer_id: answer.id, family_id: answer.family_id, owner_id, kind, storage_path: path, mime_type: mimeType }).select('*').single();
+  if (error) { await db().storage.from('answer-media').remove([path]); throw error; }
+  return data as AnswerMedia;
+}
+
+export async function getAnswerMedia(answerIds: string[]): Promise<(AnswerMedia & { url: string })[]> {
+  if (!answerIds.length) return [];
+  const { data, error } = await db().from('answer_media').select('*').in('answer_id', answerIds);
+  if (error) throw error;
+  const rows = data as AnswerMedia[];
+  return Promise.all(rows.map(async row => {
+    const { data: signed, error: signError } = await db().storage.from('answer-media').createSignedUrl(row.storage_path, 3600);
+    if (signError) throw signError;
+    return { ...row, url: signed.signedUrl };
+  }));
+}
+
+export async function getReactions(answerId: string): Promise<AnswerReaction[]> {
+  const { data, error } = await db().from('answer_reactions').select('id,answer_id,actor_id,reaction').eq('answer_id', answerId);
+  if (error) throw error;
+  return data as AnswerReaction[];
+}
+export async function setReaction(answer: Answer, reaction: Reaction) {
+  const actor_id = await userId();
+  const { error } = await db().from('answer_reactions').upsert({ answer_id: answer.id, family_id: answer.family_id, actor_id, reaction }, { onConflict: 'answer_id,actor_id' });
+  if (error) throw error;
+}
+export async function getComments(answerId: string): Promise<AnswerComment[]> {
+  const { data, error } = await db().from('answer_comments').select('id,answer_id,author_id,content,created_at').eq('answer_id', answerId).order('created_at');
+  if (error) throw error;
+  return data as AnswerComment[];
+}
+export async function addComment(answer: Answer, content: string) {
+  const author_id = await userId();
+  const trimmed = content.trim();
+  if (!trimmed || trimmed.length > 100) throw new Error('댓글을 1~100자로 입력해 주세요.');
+  const { error } = await db().from('answer_comments').insert({ answer_id: answer.id, family_id: answer.family_id, author_id, content: trimmed });
+  if (error) throw error;
+}
