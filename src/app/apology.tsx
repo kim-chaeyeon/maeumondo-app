@@ -40,7 +40,7 @@ export default function ApologyScreen() {
         <View style={styles.intro}>
           <Text style={styles.eyebrow}>{phase === 'write' ? '사과 메시지' : phase === 'review' ? '전송 전 확인' : '카카오톡 열기 실패'}</Text>
           <Text style={styles.title}>{phase === 'write' ? '미처 전하지 못한 말' : phase === 'review' ? '이 문구로 보낼까요?' : '카카오톡을 열지 못했어요'}</Text>
-          <Text style={styles.helper}>{phase === 'write' ? '예시에서 시작해도, 처음부터 직접 써도 좋아요.' : phase === 'review' ? '마음온도에서는 카카오톡 메시지를 자동으로 보내지 않아요.' : '아직 메시지는 보내지지 않았어요.'}</Text>
+          <Text numberOfLines={1} style={styles.introHelper}>{phase === 'write' ? '예시로 시작하거나 직접 작성해요.' : phase === 'review' ? '카카오톡 메시지는 직접 보내 주세요.' : '아직 메시지는 보내지지 않았어요.'}</Text>
           {phase !== 'failed' && <Image source={require('../../assets/figma/characters/sprout-child-note.png')} resizeMode="contain" style={styles.introCharacter} />}
         </View>
         {phase === 'write' ? <>
@@ -79,10 +79,11 @@ const styles = StyleSheet.create({
   back: { width: 36, height: 44, justifyContent: 'center' }, backText: { fontSize: 36, color: '#35241E', lineHeight: 38 },
   headerTitle: { color: '#35241E', fontSize: 18, fontWeight: '700' },
   content: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24, gap: 14 },
-  intro: { backgroundColor: '#FBE6D9', borderRadius: 21, padding: 17, paddingRight: 105, gap: 6, minHeight: 116 },
-  introCharacter: { position: 'absolute', width: 86, height: 86, right: 6, top: 12 },
-  eyebrow: { color: '#753E2E', fontSize: 13, fontWeight: '700' },
-  title: { color: '#35241E', fontSize: 25, lineHeight: 35, fontWeight: '700' },
+  intro: { backgroundColor: '#FBE6D9', borderRadius: 21, padding: 17, gap: 6, minHeight: 116 },
+  introCharacter: { position: 'absolute', width: 72, height: 72, right: 6, top: 12 },
+  eyebrow: { color: '#753E2E', fontSize: 13, fontWeight: '700', marginRight: 78 },
+  title: { color: '#35241E', fontSize: 21, lineHeight: 30, fontWeight: '700', marginRight: 78 },
+  introHelper: { color: '#654B3F', fontSize: 12, lineHeight: 18, marginTop: 13 },
   helper: { color: '#654B3F', fontSize: 14, lineHeight: 22 },
   label: { color: '#753E2E', fontSize: 14, fontWeight: '700' },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
