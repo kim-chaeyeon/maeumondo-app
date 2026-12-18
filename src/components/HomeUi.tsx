@@ -123,10 +123,11 @@ function HeartShortcut() {
 function RecentActivity({ activities, partnerRole }: { activities: HomeActivity[]; partnerRole: Family['partner_role'] }) {
   return <View style={styles.activitySection}>
           <Text style={styles.activityTitle}>가족의 최근 활동</Text>
-          <View style={styles.activityCard}>{activities.length ? activities.map((activity, index) => <View key={`${activity.kind}-${activity.createdAt}`}>
+          <View style={[styles.activityCard, !activities.length && styles.emptyActivityCard]}>{activities.length ? <ScrollView nestedScrollEnabled style={styles.activityList} showsVerticalScrollIndicator={activities.length > 3}>
+            {activities.map((activity, index) => <View key={activity.id}>
             {index > 0 && <View style={styles.activityDivider} />}
             <View style={styles.activityRow}><View style={styles.activityAvatar}><Character role={partnerRole || 'parent'} size={30} /></View><Text style={styles.activityText}>{activity.text}</Text><Icon source={activity.kind === 'reaction' ? assets.heart : assets.spark} size={16} /></View>
-          </View>) : <Text style={styles.emptyActivity}>아직 가족의 활동이 없어요. 첫 이야기를 남겨 보세요.</Text>}</View>
+          </View>)}</ScrollView> : <Text style={styles.emptyActivity}>아직 가족의 활동이 없어요. 첫 이야기를 남겨 보세요.</Text>}</View>
         </View>;
 }
 
@@ -190,8 +191,10 @@ const styles = StyleSheet.create({
   chevron: { color: colors.titleText, fontSize: 22 },
   activitySection: { gap: 9 },
   activityTitle: { color: colors.bodyText, fontSize: 17, fontWeight: '700', lineHeight: 25 },
-  activityCard: { minHeight: 97, backgroundColor: '#FFFEFB', borderColor: '#EEE4D9', borderWidth: 1, borderRadius: 16, justifyContent: 'center', overflow: 'hidden' },
-  activityRow: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, paddingRight: 11 },
+  activityCard: { backgroundColor: '#FFFEFB', borderColor: '#EEE4D9', borderWidth: 1, borderRadius: 16, justifyContent: 'center', overflow: 'hidden' },
+  emptyActivityCard: { minHeight: 97 },
+  activityList: { maxHeight: 168 },
+  activityRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, paddingRight: 11, paddingVertical: 8 },
   activityAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.unansweredBackground, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   activityText: { flex: 1, minWidth: 0, color: colors.bodyText, fontSize: 12, lineHeight: 18 },
   activityDivider: { height: 1, marginHorizontal: 12, backgroundColor: '#EEE4D9' },

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoadingView } from '@/components/LoadingView';
@@ -13,8 +13,9 @@ const characters = {
 };
 
 function notificationCopy(kind: FamilyNotification['kind'], partnerName: string) {
-  if (kind === 'answer') return ['새 답변', `${partnerName}이(가) 답했어요`, '내 답변을 남기면 서로의 답변이 열려요.', '질문 보기  ›'];
-  if (kind === 'poke') return ['콕 찌르기', `${partnerName}이(가) 응원을 보냈어요`, '오늘의 이야기를 나눠 보세요.', '질문 보기  ›'];
+  const subject = partnerName.endsWith('님') ? partnerName : `${partnerName}님`;
+  if (kind === 'answer') return ['새 답변', `${subject}이 답했어요`, '내 답변을 남기면 서로의 답변이 열려요.', '질문 보기  ›'];
+  if (kind === 'poke') return ['콕 찌르기', `${subject}이 응원을 보냈어요`, '오늘의 이야기를 나눠 보세요.', ''];
   if (kind === 'challenge') return ['도전장', '가족 능력 고사 도전장이 왔어요', '도전 내용을 확인하고 응답해 보세요.', '도전장 보기  ›'];
   return ['새 소식', '가족이 내 답변에 마음을 남겼어요', '서로의 답변을 확인해 보세요.', '답변 보기  ›'];
 }
@@ -28,6 +29,7 @@ function timeLabel(iso: string) {
 }
 
 export default function NotificationsScreen() {
+  const { height } = useWindowDimensions();
   const close = () => router.canGoBack() ? router.back() : router.replace('/home');
   const [items, setItems] = useState<FamilyNotification[] | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
@@ -48,8 +50,8 @@ export default function NotificationsScreen() {
     router.push(item.kind === 'challenge' ? '/home' : item.kind === 'reaction' || item.kind === 'comment' ? '/answers' : '/question');
   };
   return <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>
-    {items ? <View style={styles.sheet}>
-      <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+    {items ? <View style={[styles.sheet, { height: Math.min(168 + Math.max(items.length, 1) * 105, height * 0.8) }]}>
+      <ScrollView nestedScrollEnabled style={styles.list} contentContainerStyle={styles.content} showsVerticalScrollIndicator={items.length > 3}>
         <Text style={styles.title}>알림함</Text>
         <Text style={styles.subtitle}>가족의 새 소식을 확인해 보세요.</Text>
         <Text style={styles.section}>알림</Text>
@@ -61,7 +63,7 @@ export default function NotificationsScreen() {
               <View style={styles.cardTop}><Text style={styles.kind}>{kind}</Text><Text style={styles.time}>{timeLabel(item.created_at)}</Text></View>
               <Text style={styles.cardTitle}>{title}</Text>
               <Text style={styles.description}>{item.kind === 'poke' && item.message ? item.message : description}</Text>
-              <Pressable accessibilityRole="button" onPress={() => void open(item)} style={styles.action}><Text style={styles.actionText}>{action}</Text></Pressable>
+              {!!action && <Pressable accessibilityRole="button" onPress={() => void open(item)} style={styles.action}><Text style={styles.actionText}>{action}</Text></Pressable>}
             </View>
           </View>;
         }) : <View style={styles.empty}><Text style={styles.description}>아직 받은 알림이 없어요.</Text></View>}
@@ -74,7 +76,7 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: 'rgba(52, 36, 30, 0.42)', justifyContent: 'flex-end' },
-  sheet: { height: '50%', maxHeight: '85%', backgroundColor: colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 14 },
+  sheet: { backgroundColor: colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 14 },
   list: { flex: 1 },
   content: { gap: 5, paddingBottom: 8 },
   title: { color: colors.bodyText, fontSize: 20, fontWeight: '700', lineHeight: 28 },

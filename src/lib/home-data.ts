@@ -1,6 +1,7 @@
 import { client } from '@/lib/auth';
+import { getNotifications, type FamilyNotification } from '@/lib/notifications';
 
-export type HomeActivity = { text: string; kind: 'answer' | 'reaction' | 'poke'; createdAt: string };
+export type HomeActivity = { id: string; text: string; kind: FamilyNotification['kind']; createdAt: string };
 export type HomeSummary = { streak: number; recentActivities: HomeActivity[] };
 
 export async function getHomeSummary(familyId: string, partnerName: string): Promise<HomeSummary> {
@@ -12,11 +13,7 @@ export async function getHomeSummary(familyId: string, partnerName: string): Pro
     .select('id,question_date').eq('family_id', familyId)
     .order('question_date', { ascending: false }).limit(100);
   if (daysError) throw daysError;
-  const { data: pokes, error: pokesError } = await client.from('notifications')
-    .select('message,created_at').eq('family_id', familyId)
-    .eq('recipient_id', userData.user.id).eq('kind', 'poke')
-    .order('created_at', { ascending: false }).limit(2);
-  if (pokesError) throw pokesError;
+  const notifications = await getNotifications(familyId);
 
   const { data: answers, error: answersError } = days?.length
     ? await client.from('answers').select('id,question_id,author_id,created_at')
@@ -38,25 +35,16 @@ export async function getHomeSummary(familyId: string, partnerName: string): Pro
     cursor.setUTCDate(cursor.getUTCDate() - 1);
   }
 
-  const myAnswerIds = (answers || []).filter(answer => answer.author_id === userData.user.id).map(answer => answer.id);
-  const { data: reactions, error: reactionsError } = myAnswerIds.length
-    ? await client.from('answer_reactions').select('actor_id,reaction,created_at').eq('family_id', familyId)
-      .in('answer_id', myAnswerIds).order('created_at', { ascending: false }).limit(2)
-    : { data: [], error: null };
-  if (reactionsError) throw reactionsError;
-  const reactionLabel: Record<string, string> = { thanks: '고마워요', funny: '웃겨요', touched: '뭉클해요' };
-  const recentActivities: HomeActivity[] = [
-    ...(pokes || []).map(poke => ({
-      text: `${partnerName}님이 콕 찔렀어요. ${poke.message || ''}`.trim().slice(0, 80),
-      kind: 'poke' as const, createdAt: poke.created_at,
-    })),
-    ...(reactions || []).filter(reaction => reaction.actor_id !== userData.user.id).map(reaction => ({
-      text: `${partnerName}님이 내 답변에 ${reactionLabel[reaction.reaction] || '반응'}를 남겼어요.`,
-      kind: 'reaction' as const, createdAt: reaction.created_at,
-    })),
-    ...(answers || []).filter(answer => answer.author_id !== userData.user.id).map(answer => ({
-      text: `${partnerName}님이 질문에 답변했어요.`, kind: 'answer' as const, createdAt: answer.created_at,
-    })),
-  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 2);
+  const subject = partnerName.endsWith('님') ? partnerName : `${partnerName}님`;
+  const activityText: Record<FamilyNotification['kind'], string> = {
+    answer: `${subject}이 질문에 답변했어요.`,
+    poke: `${subject}이 콕 찔렀어요.`,
+    reaction: `${subject}이 내 답변에 반응했어요.`,
+    comment: `${subject}이 댓글을 남겼어요.`,
+    challenge: `${subject}이 도전장을 보냈어요.`,
+  };
+  const recentActivities: HomeActivity[] = notifications.map(item => ({
+    id: item.id, kind: item.kind, createdAt: item.created_at, text: activityText[item.kind],
+  }));
   return { streak, recentActivities };
 }
