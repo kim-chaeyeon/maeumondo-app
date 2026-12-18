@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { KakaoLogin } from '@/components/KakaoLogin';
 import { client } from '@/lib/auth';
-import { previewInvite, readPendingCode, type InvitePreview } from '@/lib/family';
+import { getMyFamily, previewInvite, readPendingCode, savePendingCode, type InvitePreview } from '@/lib/family';
 import { colors } from '@/theme/colors';
 
 export default function InvitePreviewScreen() {
@@ -12,13 +12,23 @@ export default function InvitePreviewScreen() {
   const [signedIn, setSignedIn] = useState(false);
   const [message, setMessage] = useState('');
   useEffect(() => { let live = true; (async () => {
-    const code = await readPendingCode();
-    if (!code) return router.replace('/invite/code');
     try {
-      const [result, account] = await Promise.all([previewInvite(code), client?.auth.getUser()]);
+      const account = await client?.auth.getUser();
+      const authenticated = !!account?.data.user && !account.error;
+      if (authenticated) {
+        const family = await getMyFamily();
+        if (family?.status === 'connected') {
+          await savePendingCode(null);
+          if (live) router.replace('/invite/connected');
+          return;
+        }
+      }
+      const code = await readPendingCode();
+      if (!code) return router.replace('/invite/code');
+      const result = await previewInvite(code);
       if (!live) return;
       if (result.status !== 'valid') { setMessage(result.status === 'expired' ? '초대 코드가 만료됐어요.' : '사용할 수 없는 초대 코드예요.'); return; }
-      setPreview(result); setSignedIn(!!account?.data.user && !account.error);
+      setPreview(result); setSignedIn(authenticated);
     } catch { if (live) setMessage('초대장을 불러오지 못했어요. 다시 시도해 주세요.'); }
   })(); return () => { live = false; }; }, []);
 

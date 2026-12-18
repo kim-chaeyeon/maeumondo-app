@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
-import { acceptInvite, familyError, getMyFamily, previewInvite, readPendingCode, type Role } from '@/lib/family';
+import { acceptInvite, familyError, getMyFamily, previewInvite, readPendingCode, savePendingCode, type Role } from '@/lib/family';
 import { client } from '@/lib/auth';
 import { colors } from '@/theme/colors';
 
@@ -14,6 +14,12 @@ export default function InviteNicknameScreen() {
   const [busy, setBusy] = useState(false);
   const [accountConflict, setAccountConflict] = useState(false);
   useEffect(() => { let live = true; (async () => {
+    const family = await getMyFamily().catch(() => null);
+    if (family?.status === 'connected') {
+      await savePendingCode(null);
+      if (live) router.replace('/invite/connected');
+      return;
+    }
     const pending = await readPendingCode();
     if (!pending) return router.replace('/invite/code');
     try {

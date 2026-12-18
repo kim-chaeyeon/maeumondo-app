@@ -23,12 +23,32 @@ export default function StartScreen() {
   const [ready, setReady] = useState(!client);
   useEffect(() => {
     if (auth === 'callback') {
-      void completeWebLogin().then(async () => router.replace(await readPendingCode() ? '/invite/nickname' : '/setup'))
+      void completeWebLogin().then(async () => {
+        const family = await getMyFamily();
+        if (family?.status === 'connected') {
+          await savePendingCode(null);
+          return router.replace('/invite/connected');
+        }
+        router.replace(await readPendingCode() ? '/invite/nickname' : '/setup');
+      })
         .catch(() => router.replace('/'));
       return;
     }
     const inviteCode = normalizeCode(typeof code === 'string' ? code : '');
-    if (inviteCode.length === 12) void savePendingCode(inviteCode).then(() => router.replace('/invite/preview'));
+    if (inviteCode.length === 12) void (async () => {
+      try {
+        const { data } = await client?.auth.getUser() ?? { data: null };
+        if (data?.user) {
+          const family = await getMyFamily();
+          if (family?.status === 'connected') {
+            await savePendingCode(null);
+            return router.replace('/invite/connected');
+          }
+        }
+      } catch { /* Guest invite links still open the preview. */ }
+      await savePendingCode(inviteCode);
+      router.replace('/invite/preview');
+    })();
   }, [code, auth]);
   useEffect(() => {
     if (signout !== '1') return;
@@ -51,10 +71,13 @@ export default function StartScreen() {
             setReady(true);
             return;
           }
-          if (await readPendingCode()) return router.replace('/invite/preview');
           const family = await getMyFamily();
-          router.replace(family?.status === 'connected' ? '/invite/connected'
-            : family?.status === 'pending' ? '/invite/waiting' : '/setup');
+          if (family?.status === 'connected') {
+            await savePendingCode(null);
+            return router.replace('/invite/connected');
+          }
+          if (await readPendingCode()) return router.replace('/invite/preview');
+          router.replace(family?.status === 'pending' ? '/invite/waiting' : '/setup');
         } catch { router.replace('/setup'); }
       }, 0);
     });
