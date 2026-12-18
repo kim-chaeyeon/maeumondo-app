@@ -7,11 +7,13 @@ import { LoadingView } from '@/components/LoadingView';
 import { client } from '@/lib/auth';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getTodayQuestion, type TodayQuestion } from '@/lib/questions';
+import { getHomeSummary, type HomeSummary } from '@/lib/home-data';
 import { colors } from '@/theme/colors';
 
 export default function HomeScreen() {
   const [family, setFamily] = useState<Family | null>(null);
   const [question, setQuestion] = useState<TodayQuestion | null>(null);
+  const [summary, setSummary] = useState<HomeSummary>({ streak: 0, recentActivities: [] });
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
 
@@ -25,15 +27,19 @@ export default function HomeScreen() {
         const result = await getMyFamily();
         if (!active) return;
         if (result?.status !== 'connected') return router.replace(result?.status === 'pending' ? '/invite/waiting' : '/setup');
+        const today = await getTodayQuestion();
+        const homeSummary = await getHomeSummary(result.family_id, result.nickname_for_partner || '가족');
+        if (!active) return;
         setFamily(result);
-        setQuestion(await getTodayQuestion());
+        setQuestion(today);
+        setSummary(homeSummary);
       } catch { if (active) setError('가족 정보를 불러오지 못했어요. 다시 시도해 주세요.'); }
     })();
     return () => { active = false; };
   }, [retry]));
 
   return <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-    {family && question ? <HomeView family={family} question={question} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    {family && question ? <HomeView family={family} question={question} summary={summary} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
   </SafeAreaView>;
 }
 

@@ -2,6 +2,7 @@ import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Family } from '@/lib/family';
 import type { TodayQuestion } from '@/lib/questions';
+import type { HomeActivity, HomeSummary } from '@/lib/home-data';
 import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
 
@@ -41,7 +42,7 @@ function Icon({ source, size }: { source: number; size: number }) {
   return <Image source={source} resizeMode="contain" style={{ width: size, height: size }} />;
 }
 
-export function HomeView({ family, question }: { family: Family; question: TodayQuestion }) {
+export function HomeView({ family, question, summary }: { family: Family; question: TodayQuestion; summary: HomeSummary }) {
   const insets = useSafeAreaInsets();
   const myName = family.partner_nickname_for_me || '나';
   const partnerName = family.nickname_for_partner || '가족';
@@ -49,10 +50,10 @@ export function HomeView({ family, question }: { family: Family; question: Today
   return <View style={styles.page}>
       <HomeHeader role={family.role} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <FamilySummaryCard role={family.role} myName={myName} />
+        <FamilySummaryCard role={family.role} myName={myName} streak={summary.streak} />
         <DailyQuestionCard date={date} partnerName={partnerName} question={question} />
         <HeartShortcut />
-        <RecentActivity />
+        <RecentActivity activities={summary.recentActivities} partnerRole={family.partner_role} />
       </ScrollView>
       <HomeTabBar bottomInset={insets.bottom} />
   </View>;
@@ -70,12 +71,12 @@ function HomeHeader({ role }: { role: Family['role'] }) {
       </View>;
 }
 
-function FamilySummaryCard({ role, myName }: { role: Family['role']; myName: string }) {
+function FamilySummaryCard({ role, myName, streak }: { role: Family['role']; myName: string; streak: number }) {
   return <View style={styles.familyCard}>
           <View style={styles.familyAvatar}><Character role={role} size={53} /></View>
           <View style={styles.familyInfo}>
             <Text style={styles.familyName} numberOfLines={1}>{myName}</Text>
-            <View style={styles.streak}><Icon source={assets.flame} size={15} /><Text style={styles.streakText}>함께 첫 문답을 시작해요</Text></View>
+            <View style={styles.streak}><Icon source={assets.flame} size={15} /><Text style={styles.streakText}>{streak > 0 ? `${streak}일 연속 문답 중!` : '함께 첫 문답을 시작해요'}</Text></View>
           </View>
           <Pressable accessibilityRole="button" onPress={() => soon('콕 찌르기')} style={styles.poke}><Icon source={assets.spark} size={14} /><Text style={styles.pokeText}>콕 찌르기</Text></Pressable>
         </View>;
@@ -114,10 +115,13 @@ function HeartShortcut() {
         </Pressable>;
 }
 
-function RecentActivity() {
+function RecentActivity({ activities, partnerRole }: { activities: HomeActivity[]; partnerRole: Family['partner_role'] }) {
   return <View style={styles.activitySection}>
           <Text style={styles.activityTitle}>가족의 최근 활동</Text>
-          <View style={styles.activityCard}><Text style={styles.emptyActivity}>아직 가족의 활동이 없어요. 첫 이야기를 남겨 보세요.</Text></View>
+          <View style={styles.activityCard}>{activities.length ? activities.map((activity, index) => <View key={`${activity.kind}-${activity.createdAt}`}>
+            {index > 0 && <View style={styles.activityDivider} />}
+            <View style={styles.activityRow}><View style={styles.activityAvatar}><Character role={partnerRole || 'parent'} size={30} /></View><Text style={styles.activityText}>{activity.text}</Text><Icon source={activity.kind === 'reaction' ? assets.heart : assets.spark} size={16} /></View>
+          </View>) : <Text style={styles.emptyActivity}>아직 가족의 활동이 없어요. 첫 이야기를 남겨 보세요.</Text>}</View>
         </View>;
 }
 
@@ -177,8 +181,12 @@ const styles = StyleSheet.create({
   chevron: { color: colors.titleText, fontSize: 22 },
   activitySection: { gap: 9 },
   activityTitle: { color: colors.bodyText, fontSize: 17, fontWeight: '700', lineHeight: 25 },
-  activityCard: { minHeight: 97, backgroundColor: '#FFFEFB', borderColor: '#EEE4D9', borderWidth: 1, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  emptyActivity: { color: colors.secondaryText, fontSize: 12, textAlign: 'center', lineHeight: 20 },
+  activityCard: { minHeight: 97, backgroundColor: '#FFFEFB', borderColor: '#EEE4D9', borderWidth: 1, borderRadius: 16, justifyContent: 'center', overflow: 'hidden' },
+  activityRow: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, paddingRight: 11 },
+  activityAvatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.unansweredBackground, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  activityText: { flex: 1, minWidth: 0, color: colors.bodyText, fontSize: 12, lineHeight: 18 },
+  activityDivider: { height: 1, marginHorizontal: 12, backgroundColor: '#EEE4D9' },
+  emptyActivity: { color: colors.secondaryText, fontSize: 12, textAlign: 'center', lineHeight: 20, paddingHorizontal: 20 },
   tabBar: { height: 84, borderTopColor: colors.divider, borderTopWidth: 1, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 12, paddingTop: 4 },
   tab: { flex: 1, height: 52, alignItems: 'center', justifyContent: 'center', gap: 2 },
   tabIcon: { width: 50, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
