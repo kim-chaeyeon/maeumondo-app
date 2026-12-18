@@ -1,0 +1,2 @@
+[functions.invite-landing]
+verify_jwt = false
