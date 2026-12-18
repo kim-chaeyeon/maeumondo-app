@@ -1,0 +1,31 @@
+import { client } from '@/lib/auth';
+import { getAnswerMedia, type Answer, type AnswerMedia } from '@/lib/questions';
+
+export type Memory = { id: string; date: string; prompt: string; answers: Answer[]; photos: (AnswerMedia & { url: string })[] };
+
+export async function getMemories(familyId: string): Promise<Memory[]> {
+  if (!client) throw new Error('데이터베이스 연결을 확인해 주세요.');
+  const questions: { id: string; question_date: string; prompt: string }[] = [];
+  for (let start = 0; ; start += 100) {
+    const { data, error } = await client.from('daily_questions').select('id,question_date,prompt')
+      .eq('family_id', familyId).order('question_date', { ascending: false }).range(start, start + 99);
+    if (error) throw error;
+    questions.push(...(data || []));
+    if (!data || data.length < 100) break;
+  }
+  const result: Memory[] = [];
+  for (let start = 0; start < questions.length; start += 50) {
+    const batch = questions.slice(start, start + 50);
+    const { data, error } = await client.from('answers').select('*').in('question_id', batch.map(q => q.id));
+    if (error) throw error;
+    const answers = data as Answer[];
+    const complete = batch.filter(q => answers.filter(a => a.question_id === q.id).length === 2);
+    const photos = (await getAnswerMedia(answers.filter(a => complete.some(q => q.id === a.question_id)).map(a => a.id)))
+      .filter(file => file.kind === 'photo');
+    result.push(...complete.map(q => {
+      const pair = answers.filter(a => a.question_id === q.id);
+      return { id: q.id, date: q.question_date, prompt: q.prompt, answers: pair, photos: photos.filter(file => pair.some(a => a.id === file.answer_id)) };
+    }));
+  }
+  return result;
+}

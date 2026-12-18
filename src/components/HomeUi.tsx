@@ -134,7 +134,7 @@ function RecentActivity({ activities, partnerRole }: { activities: HomeActivity[
 function HomeTabBar({ bottomInset }: { bottomInset: number }) {
   return <View style={[styles.tabBar, { paddingBottom: Math.max(bottomInset, Platform.OS === 'web' ? 24 : 0) }]}>
         <Tab icon={assets.home} label="홈" active onPress={() => {}} />
-        <Tab icon={assets.photo} label="추억" onPress={() => soon('추억')} />
+        <Tab icon={assets.photo} label="추억" onPress={() => router.push('/memories')} />
         <Tab icon={assets.sheet} label="시험" onPress={() => soon('시험')} />
         <Tab icon={assets.user} label="마이" onPress={() => soon('마이')} />
       </View>;
