@@ -13,7 +13,7 @@ export type TodayQuestion = {
   partner_answered: boolean;
 };
 export type Answer = { id: string; question_id: string; family_id: string; author_id: string; content: string; created_at: string; updated_at: string };
-export type AnswerMedia = { id: string; answer_id: string; family_id: string; owner_id: string; kind: 'photo' | 'audio'; storage_path: string; mime_type: string };
+export type AnswerMedia = { id: string; answer_id: string; family_id: string; owner_id: string; kind: 'photo' | 'audio'; storage_path: string; mime_type: string; caption: string | null };
 export type Reaction = 'thanks' | 'funny' | 'touched';
 export type AnswerReaction = { id: string; answer_id: string; actor_id: string; reaction: Reaction };
 export type AnswerComment = { id: string; answer_id: string; author_id: string; content: string; created_at: string };
@@ -28,13 +28,20 @@ async function userId() {
 function draftKey(questionId: string, authorId: string) { return `answer-draft-${questionId}-${authorId}`; }
 export async function getAnswerDraft(questionId: string, authorId: string) {
   const key = draftKey(questionId, authorId);
-  return Platform.OS === 'web' ? globalThis.localStorage?.getItem(key) ?? null : SecureStore.getItemAsync(key);
+  if (Platform.OS !== 'web') return SecureStore.getItemAsync(key);
+  try { return globalThis.localStorage?.getItem(key) ?? null; }
+  catch { return globalThis.sessionStorage?.getItem(key) ?? null; }
 }
 export async function setAnswerDraft(questionId: string, authorId: string, content: string | null) {
   const key = draftKey(questionId, authorId);
   if (Platform.OS === 'web') {
-    if (content === null) globalThis.localStorage?.removeItem(key);
-    else globalThis.localStorage?.setItem(key, content);
+    try {
+      if (content === null) globalThis.localStorage?.removeItem(key);
+      else globalThis.localStorage?.setItem(key, content);
+    } catch {
+      if (content === null) globalThis.sessionStorage?.removeItem(key);
+      else globalThis.sessionStorage?.setItem(key, content);
+    }
   } else if (content === null) await SecureStore.deleteItemAsync(key);
   else await SecureStore.setItemAsync(key, content);
 }
@@ -60,15 +67,15 @@ export async function saveAnswer(question: TodayQuestion, content: string): Prom
   return data as Answer;
 }
 
-export async function uploadAnswerMedia(answer: Answer, kind: AnswerMedia['kind'], uri: string, mimeType: string) {
+export async function uploadAnswerMedia(answer: Answer, kind: AnswerMedia['kind'], uri: string, mimeType: string, webFile?: globalThis.File, caption = '') {
   const owner_id = await userId();
   const extension = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : mimeType === 'audio/webm' ? 'webm' : mimeType === 'audio/mpeg' ? 'mp3' : mimeType === 'audio/mp4' ? 'm4a' : 'jpg';
   const path = `${answer.family_id}/${answer.id}/${Crypto.randomUUID()}.${extension}`;
-  const bytes = Platform.OS === 'web' ? await (await fetch(uri)).arrayBuffer() : await new File(uri).arrayBuffer();
+  const bytes = Platform.OS === 'web' ? await (webFile ? webFile.arrayBuffer() : (await fetch(uri)).arrayBuffer()) : await new File(uri).arrayBuffer();
   if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('첨부 파일은 10MB 이하로 선택해 주세요.');
   const { error: uploadError } = await db().storage.from('answer-media').upload(path, bytes, { contentType: mimeType, upsert: false });
   if (uploadError) throw uploadError;
-  const { data, error } = await db().from('answer_media').insert({ answer_id: answer.id, family_id: answer.family_id, owner_id, kind, storage_path: path, mime_type: mimeType }).select('*').single();
+  const { data, error } = await db().from('answer_media').insert({ answer_id: answer.id, family_id: answer.family_id, owner_id, kind, storage_path: path, mime_type: mimeType, caption: caption.trim() || null }).select('*').single();
   if (error) { await db().storage.from('answer-media').remove([path]); throw error; }
   return data as AnswerMedia;
 }

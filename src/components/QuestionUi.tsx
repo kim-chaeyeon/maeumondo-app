@@ -2,10 +2,10 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
 
-export function QuestionScreenFrame({ title, children, footer, headerAction }: { title: string; children: React.ReactNode; footer?: React.ReactNode; headerAction?: React.ReactNode }) {
+export function QuestionScreenFrame({ title, children, footer, headerAction, backAction }: { title: string; children: React.ReactNode; footer?: React.ReactNode; headerAction?: React.ReactNode; backAction?: () => void }) {
   return <View style={styles.frame}>
     <View style={[styles.header, Platform.OS === 'web' && styles.webHeader]}>
-      <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel="뒤로 가기"><Text style={styles.backText}>‹</Text></Pressable>
+      <Pressable onPress={backAction ?? (() => router.back())} style={styles.back} accessibilityRole="button" accessibilityLabel="뒤로 가기"><Text style={styles.backText}>‹</Text></Pressable>
       <Text style={styles.headerTitle}>{title}</Text><View style={styles.back}>{headerAction}</View>
     </View>
     <View style={styles.body}>{children}</View>

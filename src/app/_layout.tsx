@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { colors } from '@/theme/colors';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 export default function RootLayout() {
   useEffect(() => {
@@ -15,7 +15,14 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      <View style={Platform.OS === 'web' ? styles.webDevice : styles.nativeRoot}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      </View>
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  nativeRoot: { flex: 1 },
+  webDevice: { flex: 1, width: '100%', maxWidth: 393, maxHeight: 852, alignSelf: 'center' },
+});

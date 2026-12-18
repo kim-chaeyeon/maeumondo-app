@@ -12,7 +12,9 @@ import { colors } from '@/theme/colors';
 export default function AnswerScreen() {
   const [question, setQuestion] = useState<TodayQuestion | null>(null);
   const [content, setContent] = useState('');
-  const [photo, setPhoto] = useState<{ uri: string; mime: string } | null>(null);
+  const [photo, setPhoto] = useState<{ uri: string; mime: string; file?: File } | null>(null);
+  const [photoCaption, setPhotoCaption] = useState('');
+  const [preview, setPreview] = useState(false);
   const [recording, setRecording] = useState(false);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const manualStopRef = useRef(false);
@@ -23,7 +25,6 @@ export default function AnswerScreen() {
   const [error, setError] = useState('');
   const [submitError, setSubmitError] = useState(false);
   const [permissionError, setPermissionError] = useState<'photo' | 'audio' | null>(null);
-  const [speechUnavailable, setSpeechUnavailable] = useState(false);
   const [mode, setMode] = useState<'text' | 'audio' | 'photo'>('text');
   const [authorId, setAuthorId] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -46,27 +47,29 @@ export default function AnswerScreen() {
   async function pickPhoto() {
     if (recording) { manualStopRef.current = true; recognitionRef.current?.stop(); setRecording(false); }
     setMode('photo');
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) { setPermissionError('photo'); return; }
+    if (Platform.OS !== 'web') {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) { setPermissionError('photo'); return; }
+    }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.75 });
     if (!result.canceled) {
       const asset = result.assets[0];
       const mime = asset.mimeType || 'image/jpeg';
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) { setError('JPG, PNG, WebP 사진을 선택해 주세요.'); return; }
-      setPhoto({ uri: asset.uri, mime }); setMode('photo'); setError('');
+      setPhoto({ uri: asset.uri, mime, file: Platform.OS === 'web' ? asset.file : undefined }); setMode('photo'); setError('');
     }
   }
   function toggleRecording() {
     setMode('audio');
     if (recording) { manualStopRef.current = true; recognitionRef.current?.stop(); setRecording(false); return; }
     if (Platform.OS !== 'web') {
-      setMode('text'); setSpeechUnavailable(true);
+      openKeyboardDictation();
       return;
     }
     type Recognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: ((event: { error: string }) => void) | null; onend: (() => void) | null; start: () => void; stop: () => void };
     const browserWindow = window as typeof window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
     const Constructor = browserWindow.SpeechRecognition ?? browserWindow.webkitSpeechRecognition;
-    if (!Constructor) { setMode('text'); setSpeechUnavailable(true); return; }
+    if (!Constructor) { openKeyboardDictation(); return; }
     try {
       const recognition = new Constructor();
       recognition.lang = 'ko-KR'; recognition.continuous = true; recognition.interimResults = true;
@@ -81,6 +84,11 @@ export default function AnswerScreen() {
       recognition.start(); recognitionRef.current = recognition; setSeconds(0); setRecording(true); setError('');
     } catch { setRecording(false); setError('받아쓰기를 시작하지 못했어요. 직접 입력해 주세요.'); }
   }
+  function openKeyboardDictation() {
+    setMode('text');
+    setError('이 환경에서는 자동 받아쓰기를 지원하지 않아요. 열린 키보드의 마이크를 누르면 말한 내용이 답변에 입력돼요.');
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }
   function selectTextMode() {
     if (recording) { manualStopRef.current = true; recognitionRef.current?.stop(); setRecording(false); }
     setMode('text'); inputRef.current?.focus();
@@ -90,7 +98,7 @@ export default function AnswerScreen() {
     setBusy(true); setError('');
     try {
       const answer = await saveAnswer(question, content);
-      if (photo) { await uploadAnswerMedia(answer, 'photo', photo.uri, photo.mime); setPhoto(null); }
+      if (photo) { await uploadAnswerMedia(answer, 'photo', photo.uri, photo.mime, photo.file, photoCaption); setPhoto(null); }
       if (authorId) await setAnswerDraft(question.id, authorId, null);
       router.replace('/question');
     } catch (e) { setError(e instanceof Error ? e.message : '등록에 실패했어요.'); setSubmitError(true); }
@@ -99,27 +107,39 @@ export default function AnswerScreen() {
   async function saveDraft() {
     if (!question || !authorId) return;
     try { await setAnswerDraft(question.id, authorId, content); setError('임시 저장했어요.'); }
-    catch { setError('임시 저장에 실패했어요.'); }
+    catch (e) { setError(`임시 저장에 실패했어요: ${e instanceof Error ? e.message : String(e)}`); }
+  }
+  function goToPreview() {
+    if (!content.trim()) { setError('답변을 입력해 주세요.'); return; }
+    if (recording) { manualStopRef.current = true; recognitionRef.current?.stop(); setRecording(false); }
+    setError(''); setPreview(true);
   }
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question ? <QuestionScreenFrame title="답변 작성" headerAction={<Pressable onPress={() => void saveDraft()}><Text style={styles.draft}>▤ 저장</Text></Pressable>} footer={<><PrimaryButton label={recording ? '받아쓰기 끝내고 내용 확인  →' : busy ? '저장 중…' : question.my_answered ? '답변 수정하기  →' : '답변 등록하기  →'} onPress={() => recording ? toggleRecording() : void submit()} disabled={busy || (!content.trim() && !recording)} /><Text style={styles.footnote}>{recording ? '받아쓴 문장은 답변을 올리기 전에 확인할 수 있어요.' : '두 사람 모두 답하면 서로의 답변이 열려요.'}</Text></>}>
+    {question ? <QuestionScreenFrame title="답변 작성" backAction={preview ? () => setPreview(false) : undefined} headerAction={preview ? <Pressable onPress={() => setPreview(false)}><Text style={styles.draft}>수정</Text></Pressable> : <Pressable onPress={() => void saveDraft()}><Text style={styles.draft}>▤ 저장</Text></Pressable>} footer={<><PrimaryButton label={preview ? busy ? '저장 중…' : '답변 등록하기' : '답변 확인하기  →'} onPress={() => preview ? void submit() : goToPreview()} disabled={busy || !content.trim()} /><Text style={styles.footnote}>{preview ? '등록 전 답변과 사진을 확인해 주세요.' : '두 사람 모두 답하면 서로의 답변이 열려요.'}</Text></>}>
+      {preview ? <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
+        <View style={styles.previewAnswer}><Text style={styles.label}>나의 답변</Text><Text style={styles.previewContent}>{content.trim()}</Text></View>
+        {photo && <><View style={styles.photoSectionHead}><Text style={styles.photoSectionTitle}>추억 사진</Text><Text style={styles.count}>1장 첨부됨</Text></View><View style={styles.previewPhotoCard}><Image source={{ uri: photo.uri }} style={styles.previewPhoto} /><View style={styles.previewPhotoFoot}><TextInput value={photoCaption} onChangeText={setPhotoCaption} maxLength={60} placeholder="사진에 이름을 붙여 주세요" placeholderTextColor={colors.secondaryText} style={styles.captionInput} /><Pressable onPress={() => setPhoto(null)} style={styles.photoDelete}><Text style={styles.photoDeleteText}>삭제</Text></Pressable></View></View><Text style={styles.photoFootnote}>서로 답변을 남기면 사진도 함께 볼 수 있어요.</Text></>}
+      </ScrollView> :
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact variant="answer" />
-        <View style={[styles.inputCard, photo && styles.photoCard]}>
+        <View style={[styles.inputCard, mode === 'audio' && styles.audioCard]}>
           <View style={styles.answerHead}><Text style={styles.label}>{mode === 'audio' ? '실시간 받아쓰기' : '나의 답변'}</Text><Text style={mode === 'audio' ? styles.recordingChip : styles.count}>{mode === 'audio' && recording ? '● 듣는 중' : `${content.length} / 500`}</Text></View>
-          <TextInput ref={inputRef} value={content} onChangeText={setContent} multiline maxLength={500} placeholder={mode === 'audio' ? '편하게 말씀해 주세요.' : '기억나는 순간을 적어 보세요.'} placeholderTextColor={colors.secondaryText} textAlignVertical="top" style={[styles.input, mode === 'audio' && styles.speechInput, photo && styles.photoInput]} accessibilityLabel="나의 답변" />
+          <TextInput ref={inputRef} value={content} onChangeText={setContent} multiline maxLength={500} placeholder={mode === 'audio' ? '편하게 말씀해 주세요.' : '기억나는 순간을 적어 보세요.'} placeholderTextColor={colors.secondaryText} textAlignVertical="top" style={[styles.input, mode === 'audio' && styles.speechInput, photo && mode !== 'audio' && styles.photoInput]} accessibilityLabel="나의 답변" />
           {mode === 'audio' && <View style={styles.speechControls}><View style={styles.wave}>{[9,17,26,13,21,31,13,24,16,29,12,20,10,25,15,9].map((height, index) => <View key={index} style={[styles.waveBar, { height }]} />)}</View><Text style={styles.timer}>{String(Math.floor(seconds / 60)).padStart(2,'0')}:{String(seconds % 60).padStart(2,'0')}</Text><Pressable onPress={toggleRecording} style={styles.mic}><Text style={styles.micText}>{recording ? '■' : '♩'}</Text></Pressable><Text style={styles.speechHint}>{recording ? '듣고 있어요. 편하게 말해 주세요.' : '마이크를 누르면 말한 내용이 글자로 들어가요.'}</Text></View>}
-          {photo && <View style={styles.photoPreview}><Image source={{ uri: photo.uri }} style={styles.photo} /><Pressable onPress={() => setPhoto(null)} style={styles.removePhoto}><Text style={styles.remove}>×</Text></Pressable></View>}
+          {photo && mode !== 'audio' && <View style={styles.photoPreview}><Image source={{ uri: photo.uri }} style={styles.photo} /><Pressable onPress={() => setPhoto(null)} style={styles.removePhoto}><Text style={styles.remove}>×</Text></Pressable></View>}
         </View>
+        {photo && mode === 'audio' && <View style={styles.audioPhotoPreview}><Image source={{ uri: photo.uri }} style={styles.photo} /><Pressable onPress={() => setPhoto(null)} style={styles.removePhoto}><Text style={styles.remove}>×</Text></Pressable></View>}
         <View style={styles.tools}><Pressable onPress={selectTextMode} style={[styles.tool, mode === 'text' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>텍스트 입력</Text></Pressable><Pressable onPress={toggleRecording} style={[styles.tool, mode === 'audio' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>음성으로 말하기</Text></Pressable><Pressable onPress={() => void pickPhoto()} style={[styles.tool, mode === 'photo' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>사진 첨부</Text></Pressable></View>
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
+      }
     </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.remove}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
-    <Modal transparent visible={submitError || permissionError !== null || speechUnavailable} animationType="slide" onRequestClose={() => { setSubmitError(false); setPermissionError(null); setSpeechUnavailable(false); }}><View style={styles.overlay}><View style={styles.sheet}>
-      <Text style={styles.sheetTitle}>{submitError ? '답변을 올리지 못했어요' : speechUnavailable ? '이 환경에서는 자동 받아쓰기를 사용할 수 없어요' : permissionError === 'audio' ? '마이크 접근이 꺼져 있어요' : '사진 접근이 꺼져 있어요'}</Text>
-      <Text style={styles.sheetBody}>{submitError ? '작성한 내용은 이 화면에 그대로 있어요. 연결 상태를 확인한 뒤 다시 시도해 주세요.' : speechUnavailable ? '입력칸을 열고 휴대폰 키보드의 마이크를 누르면 말한 내용이 글자로 들어가요. 브라우저에 따라 자동 받아쓰기 지원 여부가 달라요.' : permissionError === 'audio' ? '기기 설정에서 마이크 접근을 허용해 주세요. 키보드 마이크로도 받아쓸 수 있어요.' : '사진을 첨부하려면 기기 설정에서 사진 접근을 허용해 주세요. 사진 없이도 답변할 수 있어요.'}</Text>
-      <PrimaryButton label={submitError ? '다시 등록하기' : speechUnavailable ? '입력칸 열기' : permissionError === 'audio' ? '텍스트로 계속하기' : '사진 없이 계속하기'} onPress={() => { if (submitError) { setSubmitError(false); void submit(); } else if (speechUnavailable) { setSpeechUnavailable(false); requestAnimationFrame(() => inputRef.current?.focus()); } else setPermissionError(null); }} />
-      <Pressable onPress={() => { if (submitError) setSubmitError(false); else if (speechUnavailable) setSpeechUnavailable(false); else { setPermissionError(null); void Linking.openSettings(); } }} style={styles.secondary}><Text style={styles.secondaryText}>{submitError ? '작성 화면으로 돌아가기' : speechUnavailable ? '닫기' : '기기 설정 열기'}</Text></Pressable>
+    <Modal transparent visible={submitError || permissionError !== null} animationType="slide" onRequestClose={() => { setSubmitError(false); setPermissionError(null); }}><View style={styles.overlay}><View style={styles.sheet}>
+      <Text style={styles.sheetTitle}>{submitError ? '답변을 올리지 못했어요' : permissionError === 'audio' ? '마이크 접근이 꺼져 있어요' : '사진 접근이 꺼져 있어요'}</Text>
+      <Text style={styles.sheetBody}>{submitError ? `작성한 내용은 이 화면에 그대로 있어요. ${error || '연결 상태를 확인한 뒤 다시 시도해 주세요.'}` : permissionError === 'audio' ? '기기 설정에서 마이크 접근을 허용해 주세요. 키보드 마이크로도 받아쓸 수 있어요.' : '사진을 첨부하려면 기기 설정에서 사진 접근을 허용해 주세요. 사진 없이도 답변할 수 있어요.'}</Text>
+      <PrimaryButton label={submitError ? '다시 등록하기' : permissionError === 'audio' ? '텍스트로 계속하기' : '사진 없이 계속하기'} onPress={() => { if (submitError) { setSubmitError(false); void submit(); } else setPermissionError(null); }} />
+      <Pressable onPress={() => { if (submitError) setSubmitError(false); else { setPermissionError(null); void Linking.openSettings(); } }} style={styles.secondary}><Text style={styles.secondaryText}>{submitError ? '작성 화면으로 돌아가기' : '기기 설정 열기'}</Text></Pressable>
     </View></View></Modal>
   </SafeAreaView>;
 }
@@ -127,15 +147,15 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   scroll: { gap: 16, paddingBottom: 24 },
   draft: { color: colors.secondaryText, fontSize: 11, fontWeight: '700' },
-  inputCard: { backgroundColor: '#FFFFFF', borderColor: colors.inputBorder, borderWidth: 1, borderRadius: 18, minHeight: 322, padding: 15 },
-  photoCard: { position: 'relative' },
+  inputCard: { backgroundColor: '#FFFFFF', borderColor: colors.inputBorder, borderWidth: 1, borderRadius: 18, height: 322, padding: 15, overflow: 'hidden' },
+  audioCard: { height: 310 },
   answerHead: { flexDirection: 'row', justifyContent: 'space-between' },
   label: { fontSize: 13, fontWeight: '700', color: colors.secondaryText },
   count: { color: colors.secondaryText, fontSize: 12 },
-  input: { minHeight: 210, paddingTop: 16, color: colors.bodyText, fontSize: 15, lineHeight: 24, textAlignVertical: 'top' },
-  speechInput: { minHeight: 85, fontSize: 17, lineHeight: 28 },
-  photoInput: { minHeight: 250, paddingBottom: 110 },
-  speechControls: { alignItems: 'center', gap: 12, paddingVertical: 12 },
+  input: { height: 255, paddingTop: 16, color: colors.bodyText, fontSize: 15, lineHeight: 24, textAlignVertical: 'top' },
+  speechInput: { height: 70, fontSize: 17, lineHeight: 28 },
+  photoInput: { height: 155 },
+  speechControls: { alignItems: 'center', gap: 8, paddingVertical: 4 },
   wave: { flexDirection: 'row', height: 42, alignItems: 'center', gap: 4 },
   waveBar: { width: 4, borderRadius: 5, backgroundColor: colors.primary },
   timer: { color: colors.questionAccent, fontWeight: '700', fontSize: 15 },
@@ -148,10 +168,22 @@ const styles = StyleSheet.create({
   selectedTool: { backgroundColor: colors.nudgeBackground },
   toolText: { color: colors.bodyText, fontWeight: '700', fontSize: 10 },
   photoPreview: { width: 92, height: 92, position: 'absolute', left: 15, bottom: 15 },
+  audioPhotoPreview: { width: 92, height: 92, marginLeft: 15 },
   photo: { width: 92, height: 92, borderRadius: 12 },
   removePhoto: { position: 'absolute', top: -6, right: -6, backgroundColor: colors.card, borderRadius: 15, width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
   remove: { color: colors.questionAccent, fontWeight: '700' },
   error: { color: colors.questionAccent, fontSize: 14, lineHeight: 22 },
+  previewAnswer: { borderRadius: 18, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.card, padding: 18, gap: 10 },
+  previewContent: { color: colors.bodyText, fontSize: 17, lineHeight: 28 },
+  photoSectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
+  photoSectionTitle: { color: colors.bodyText, fontSize: 18, fontWeight: '700' },
+  previewPhotoCard: { borderRadius: 18, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.card, padding: 12, gap: 10 },
+  previewPhoto: { width: '100%', height: 190, borderRadius: 14 },
+  previewPhotoFoot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  captionInput: { flex: 1, minHeight: 44, color: colors.bodyText, fontSize: 15 },
+  photoDelete: { borderRadius: 12, borderWidth: 1, borderColor: colors.inputBorder, paddingHorizontal: 12, paddingVertical: 8 },
+  photoDeleteText: { color: colors.bodyText, fontWeight: '700' },
+  photoFootnote: { color: colors.secondaryText, fontSize: 12 },
   footnote: { textAlign: 'center', color: colors.secondaryText, fontSize: 12 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#34241E88' },
