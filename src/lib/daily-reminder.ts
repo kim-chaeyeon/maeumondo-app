@@ -19,6 +19,7 @@ export async function saveReminder(enabled: boolean, hour: number, minute: numbe
   const previous = await readReminder();
   if (Platform.OS === 'web') throw new Error('휴대폰 앱에서 알림을 설정해 주세요.');
   const Notifications = await import('expo-notifications');
+  if (enabled && Platform.OS === 'android') await Notifications.setNotificationChannelAsync('daily-question', { name: '오늘의 질문', importance: Notifications.AndroidImportance.DEFAULT });
   if (enabled) {
     const permission = await Notifications.requestPermissionsAsync();
     if (!permission.granted) throw new Error('휴대폰 설정에서 마음온도 알림을 허용해 주세요.');
@@ -26,7 +27,6 @@ export async function saveReminder(enabled: boolean, hour: number, minute: numbe
   if (previous.notificationId) await Notifications.cancelScheduledNotificationAsync(previous.notificationId);
   let notificationId: string | null = null;
   if (enabled) {
-    if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync('daily-question', { name: '오늘의 질문', importance: Notifications.AndroidImportance.DEFAULT });
     notificationId = await Notifications.scheduleNotificationAsync({
       content: { title: '오늘의 질문이 도착했어요', body: '가족과 나눌 이야기를 남겨 보세요.', data: { route: '/question' }, ...(Platform.OS === 'android' ? { channelId: 'daily-question' } : {}) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute },
