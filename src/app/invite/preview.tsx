@@ -15,20 +15,21 @@ export default function InvitePreviewScreen() {
     const code = await readPendingCode();
     if (!code) return router.replace('/invite/code');
     try {
-      const [result, session] = await Promise.all([previewInvite(code), client?.auth.getSession()]);
+      const [result, account] = await Promise.all([previewInvite(code), client?.auth.getUser()]);
       if (!live) return;
       if (result.status !== 'valid') { setMessage(result.status === 'expired' ? '초대 코드가 만료됐어요.' : '사용할 수 없는 초대 코드예요.'); return; }
-      setPreview(result); setSignedIn(!!session?.data.session);
+      setPreview(result); setSignedIn(!!account?.data.user && !account.error);
     } catch { if (live) setMessage('초대장을 불러오지 못했어요. 다시 시도해 주세요.'); }
   })(); return () => { live = false; }; }, []);
 
   const inviter = preview?.inviter_role === 'parent' ? '부모님' : '자녀';
   return <InvitePage title="가족 초대 받기" step="01 / 02" bottom={preview ? (
     signedIn ? <ActionButton label="애칭 설정하기" yellow onPress={() => router.push('/invite/nickname')} />
-      : <KakaoLogin afterLogin="/invite/preview" label="카카오로 초대 수락하기" />
+      : <><KakaoLogin afterLogin="/invite/nickname" label="카카오로 초대 수락하기" compact />
+        <Text style={styles.loginHint}>카카오 계정으로 간편하게 연결할 수 있어요.</Text></>
   ) : <ActionButton label="코드 다시 입력하기" secondary onPress={() => router.replace('/invite/code')} />}>
     <View style={styles.pill}><Text style={styles.pillText}>마음온도 초대장</Text></View>
-    <Text style={styles.title}>{preview ? `${inviter}이(가)\n초대장을 보냈어요!` : '초대장 확인 중…'}</Text>
+    <Text style={styles.title}>{preview ? `${inviter}님이\n초대장을 보냈어요!` : '초대장 확인 중…'}</Text>
     <Text style={styles.subtitle}>우리 가족만의 따뜻한 대화방이 기다리고 있어요.</Text>
     <Image source={preview?.inviter_role === 'parent' ? require('../../../assets/figma/characters/clover-parent-note.png') : require('../../../assets/figma/characters/sprout-child-note.png')} resizeMode="contain" style={styles.image} />
     <Text style={styles.note}>초대를 수락하면 상대를 부를 애칭을 정해요.</Text>
@@ -42,4 +43,5 @@ const styles = StyleSheet.create({
   subtitle: { color: colors.stepText, fontSize: 15, lineHeight: 24, textAlign: 'center', marginTop: 14, paddingHorizontal: 18 },
   image: { width: 188, height: 185, alignSelf: 'center', marginTop: 28 },
   note: { color: '#654B3F', fontSize: 14, lineHeight: 22, textAlign: 'center', marginTop: 20 },
+  loginHint: { color: colors.stepText, fontSize: 13, textAlign: 'center', marginTop: 2 },
 });

@@ -46,7 +46,7 @@ export const inviteStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   fill: { flex: 1 }, screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
-  content: { width: '100%', maxWidth: 420, alignSelf: 'center', flexGrow: 1, paddingHorizontal: 24, paddingTop: Platform.OS === 'web' ? 56 : 12, paddingBottom: 12 },
+  content: { width: '100%', maxWidth: 420, alignSelf: 'center', flexGrow: 1, paddingHorizontal: 24, paddingTop: Platform.OS === 'web' ? 56 : 12, paddingBottom: Platform.OS === 'web' ? 40 : 12 },
   stepRow: { flexDirection: 'row', justifyContent: 'space-between' },
   eyebrow: { color: colors.inviteText, fontSize: 13, fontWeight: '700', lineHeight: 20 },
   step: { color: colors.stepText, fontSize: 12, fontWeight: '700', lineHeight: 20 },

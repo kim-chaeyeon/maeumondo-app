@@ -26,19 +26,19 @@ export default function InviteCodeScreen() {
 
   return <InvitePage title="가족 초대 받기" bottom={<ActionButton label={busy ? '확인 중…' : error ? '코드 다시 확인하기' : '초대장 확인하기'} disabled={busy || code.length !== 12} onPress={() => void check()} />}>
     <Text style={[inviteStyles.title, styles.title]}>{'가족의 초대 코드를\n입력해 주세요'}</Text>
-    <Text style={inviteStyles.subtitle}>가족이 보내준 코드를 입력하거나 붙여넣으면 초대장을 확인할 수 있어요.</Text>
+    <Text style={inviteStyles.subtitle}>초대 코드를 붙여넣어 빠르게 참여할 수 있어요.</Text>
     <View style={[inviteStyles.card, styles.card]}>
       <Text style={styles.label}>초대 코드</Text>
       <TextInput accessibilityLabel="초대 코드" autoCapitalize="characters" autoCorrect={false} maxLength={12}
         onChangeText={value => { setCode(normalizeCode(value)); setError(''); }}
-        placeholder="예: A4B9C2D5E8F1" placeholderTextColor={colors.secondaryText}
+        placeholder="예: 59FE6A169430" placeholderTextColor={colors.secondaryText}
         style={[inviteStyles.input, styles.input, error ? styles.inputError : null]} value={code} />
       {error ? <Text accessibilityLiveRegion="polite" style={inviteStyles.error}>{error}</Text> : null}
     </View>
   </InvitePage>;
 }
 const styles = StyleSheet.create({
-  title: { marginTop: 36 }, card: { marginTop: 56, paddingBottom: 28 },
+  title: { marginTop: 32 }, card: { marginTop: 54, paddingBottom: 28 },
   label: { color: colors.titleText, fontSize: 14, fontWeight: '700' },
   input: { backgroundColor: colors.background, borderColor: '#E8D1C3', height: 53, borderRadius: 13 },
   inputError: { borderColor: colors.primary },

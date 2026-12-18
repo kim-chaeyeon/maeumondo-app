@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { familyError, getMyFamily, readOwnCode, reissueInvite, type Family } from '@/lib/family';
-import { copyInviteCode, shareInviteCode } from '@/lib/invite-sharing';
+import { copyInviteCode, prepareKakaoShare, shareInviteCode } from '@/lib/invite-sharing';
 import { colors } from '@/theme/colors';
 
 export default function InviteWaiting() {
@@ -11,6 +11,11 @@ export default function InviteWaiting() {
   const [code, setCode] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [shareReady, setShareReady] = useState(Platform.OS !== 'web');
+  useEffect(() => { let live = true; void prepareKakaoShare().then(() => {
+    if (live) setShareReady(true);
+  }).catch(() => { if (live) setMessage('카카오톡 공유를 준비하지 못했어요. 초대 코드를 복사해 보내 주세요.'); });
+  return () => { live = false; }; }, []);
   useEffect(() => {
     let live = true;
     const check = async () => {
@@ -36,7 +41,7 @@ export default function InviteWaiting() {
   }
 
   return <InvitePage title="가족 초대" bottom={<>
-    <ActionButton label={code ? '초대장 다시 공유하기' : '새 초대 코드 만들기'} disabled={busy || !family} onPress={() => code
+    <ActionButton label={code ? '초대장 다시 공유하기' : '새 초대 코드 만들기'} disabled={busy || !family || (!!code && !shareReady)} onPress={() => code
       ? void shareInviteCode(code).catch(() => setMessage('공유하지 못했어요. 다시 시도해 주세요.'))
       : void renew()} />
     {code ? <ActionButton label="초대 코드 복사하기" secondary onPress={() => void copyInviteCode(code).then(() => setMessage('초대 코드를 복사했어요.')).catch(() => setMessage('복사하지 못했어요.'))} /> : null}
@@ -48,17 +53,24 @@ export default function InviteWaiting() {
       <Image source={family?.role === 'parent' ? require('../../../assets/figma/characters/clover-parent-note.png') : require('../../../assets/figma/characters/sprout-child-note.png')} resizeMode="contain" style={styles.image} />
     </View>
     <View style={[inviteStyles.card, styles.status]}>
-      <Text style={inviteStyles.label}>{family?.role === 'parent' ? '자녀와 연결' : '부모님과 연결'}  ·  수락 대기</Text>
+      <View style={styles.statusRow}>
+        <Image source={family?.role === 'parent' ? require('../../../assets/figma/characters/sprout-child.png') : require('../../../assets/figma/characters/clover-parent.png')} resizeMode="contain" style={styles.statusIcon} />
+        <Text style={styles.statusLabel}>{family?.role === 'parent' ? '자녀와 연결' : '부모님과 연결'}</Text>
+        <Text style={styles.statusBadge}>수락 대기</Text>
+      </View>
       <Text style={inviteStyles.hint}>초대장을 이미 보냈다면 답변을 기다려 주세요.</Text>
     </View>
-    {code ? <Text style={styles.code}>초대 코드 {code}</Text> : null}
     {message ? <Text accessibilityLiveRegion="polite" style={inviteStyles.error}>{message}</Text> : null}
   </InvitePage>;
 }
 const styles = StyleSheet.create({
-  hero: { marginTop: 24, backgroundColor: colors.waitingBackground, borderRadius: 22, padding: 18 },
+  hero: { marginTop: 10, backgroundColor: colors.waitingBackground, borderRadius: 22, padding: 18 },
   pill: { alignSelf: 'flex-start', backgroundColor: colors.selectionCard, color: colors.inviteText, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, fontSize: 12, fontWeight: '700' },
   title: { color: colors.introText, fontSize: 26, lineHeight: 35, fontWeight: '700', marginVertical: 12 },
   image: { width: 165, height: 165, alignSelf: 'center', marginTop: 6 },
-  status: { marginTop: 16 }, code: { color: colors.inviteText, textAlign: 'center', marginTop: 18, letterSpacing: 2, fontWeight: '700' },
+  status: { marginTop: 16 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  statusIcon: { width: 32, height: 32 },
+  statusLabel: { flex: 1, color: colors.introText, fontSize: 15, fontWeight: '700' },
+  statusBadge: { color: colors.inviteText, backgroundColor: '#FCE5DA', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5, fontSize: 12, fontWeight: '700' },
 });

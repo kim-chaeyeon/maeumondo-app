@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
-import { acceptInvite, familyError, previewInvite, readPendingCode, type Role } from '@/lib/family';
+import { acceptInvite, familyError, getMyFamily, previewInvite, readPendingCode, type Role } from '@/lib/family';
+import { client } from '@/lib/auth';
 import { colors } from '@/theme/colors';
 
 export default function InviteNicknameScreen() {
@@ -11,6 +12,7 @@ export default function InviteNicknameScreen() {
   const [nickname, setNickname] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [accountConflict, setAccountConflict] = useState(false);
   useEffect(() => { let live = true; (async () => {
     const pending = await readPendingCode();
     if (!pending) return router.replace('/invite/code');
@@ -25,12 +27,34 @@ export default function InviteNicknameScreen() {
   async function connect() {
     if (!nickname.trim()) return setMessage('애칭을 입력해 주세요.');
     setBusy(true); setMessage('');
-    try { await acceptInvite(code, nickname); router.replace('/invite/connected'); }
+    try {
+      const account = await client?.auth.getUser();
+      if (!account?.data.user || account.error) {
+        setMessage('로그인이 만료됐어요. 카카오로 다시 로그인해 주세요.');
+        return setAccountConflict(true);
+      }
+      const family = await getMyFamily();
+      if (family) {
+        setMessage('이 카카오 계정은 이미 가족 초대장을 만들었어요. 초대받은 분의 다른 카카오 계정으로 로그인해 주세요.');
+        return setAccountConflict(true);
+      }
+      const current = await previewInvite(code);
+      if (current.status !== 'valid') {
+        setMessage('이 초대 코드는 더 이상 사용할 수 없어요. 새 초대 코드를 받아 주세요.');
+        return;
+      }
+      await acceptInvite(code, nickname); router.replace('/invite/connected');
+    }
     catch (error) { setMessage(familyError(error)); }
     finally { setBusy(false); }
   }
 
-  return <InvitePage title="가족 초대 받기" step="02 / 02" bottom={<ActionButton label={busy ? '연결 중…' : '가족과 연결하기'} disabled={busy || !code} onPress={() => void connect()} />}>
+  return <InvitePage title="가족 초대 받기" step="02 / 02" bottom={<>
+    <ActionButton label={busy ? '연결 중…' : '가족과 연결하기'} disabled={busy || !code} onPress={() => void connect()} />
+    {accountConflict ? <ActionButton label="다른 카카오 계정으로 로그인" secondary onPress={() => {
+      void client?.auth.signOut({ scope: 'local' }).then(() => router.replace('/invite/preview'));
+    }} /> : null}
+  </>}>
     <Text style={[inviteStyles.title, styles.title]}>{'상대방을 어떻게\n부르고 싶나요?'}</Text>
     <View style={styles.characterWrap}>
       <View style={styles.circle} />

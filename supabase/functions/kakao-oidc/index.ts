@@ -2,13 +2,14 @@
 const projectUrl = Deno.env.get('SUPABASE_URL')!;
 const callback = projectUrl + '/functions/v1/kakao-oidc';
 const webRedirect = 'http://localhost:8081/auth/callback';
+const siteRedirect = 'https://maeumondo-family-invite.smartoffer256.chatgpt.site/?auth=callback';
 const nativeRedirect = 'maeumondo://auth/callback';
 
 Deno.serve(async request => {
   const incoming = new URL(request.url);
   const state = incoming.searchParams.get('state') || '';
-  const destination = state.startsWith('web.') ? webRedirect : state.startsWith('native.') ? nativeRedirect : null;
-  if (!destination || !/^(web|native)\.[a-f0-9]{48}$/.test(state)) return new Response('Invalid state', { status: 400 });
+  const destination = state.startsWith('web.') ? webRedirect : state.startsWith('site.') ? siteRedirect : state.startsWith('native.') ? nativeRedirect : null;
+  if (!destination || !/^(web|site|native)\.[a-f0-9]{48}$/.test(state)) return new Response('Invalid state', { status: 400 });
 
   const target = new URL(destination);
   const output = new URLSearchParams({ state });

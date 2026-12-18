@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { KakaoLogin } from '@/components/KakaoLogin';
-import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
-import { client, watchRefresh } from '@/lib/auth';
-import { getMyFamily, readPendingCode } from '@/lib/family';
+import { client, completeWebLogin, watchRefresh } from '@/lib/auth';
+import { getMyFamily, normalizeCode, readPendingCode, saveOwnCode, savePendingCode } from '@/lib/family';
 
 // Figma 360px 기준. 이미지와 문구의 기준 크기를 여기서 조절합니다.
 const design = {
@@ -14,19 +14,43 @@ const design = {
   familyWidth: 324,
   fontSize: 31,
   lineHeight: 38,
-  gap: 10,
+  gap: 15,
 };
 
 export default function StartScreen() {
+  const { preview, signout, code, auth } = useLocalSearchParams<{ preview?: string; signout?: string; code?: string; auth?: string }>();
+  const showStart = preview === 'start';
   const [ready, setReady] = useState(!client);
   useEffect(() => {
+    if (auth === 'callback') {
+      void completeWebLogin().then(async () => router.replace(await readPendingCode() ? '/invite/nickname' : '/setup'))
+        .catch(() => router.replace('/'));
+      return;
+    }
+    const inviteCode = normalizeCode(typeof code === 'string' ? code : '');
+    if (inviteCode.length === 12) void savePendingCode(inviteCode).then(() => router.replace('/invite/preview'));
+  }, [code, auth]);
+  useEffect(() => {
+    if (signout !== '1') return;
+    void Promise.all([client?.auth.signOut({ scope: 'local' }), saveOwnCode(null), savePendingCode(null)])
+      .then(() => router.replace('/?preview=start'));
+  }, [signout]);
+  useEffect(() => {
+    if (showStart || signout === '1' || auth === 'callback' || (typeof code === 'string' && normalizeCode(code).length === 12)) { setReady(true); return; }
     if (!client) return;
+    const authClient = client;
     const stop = watchRefresh();
-    const { data } = client.auth.onAuthStateChange((_event, session) => {
+    const { data } = authClient.auth.onAuthStateChange((_event, session) => {
       if (!session?.user) { setReady(true); return; }
       // Supabase 이벤트 콜백 안에서 비동기 DB 요청을 기다리면 인증 락과 충돌할 수 있다.
       setTimeout(async () => {
         try {
+          const { data: userResult, error: userError } = await authClient.auth.getUser();
+          if (userError || !userResult.user) {
+            await authClient.auth.signOut({ scope: 'local' });
+            setReady(true);
+            return;
+          }
           if (await readPendingCode()) return router.replace('/invite/preview');
           const family = await getMyFamily();
           router.replace(family?.status === 'connected' ? '/invite/connected'
@@ -35,7 +59,7 @@ export default function StartScreen() {
       }, 0);
     });
     return () => { data.subscription.unsubscribe(); stop?.(); };
-  }, []);
+  }, [showStart, signout, code, auth]);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const safeWidth = width - insets.left - insets.right;
@@ -83,7 +107,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingTop: Platform.OS === 'web' ? 80 : 16,
+    paddingBottom: 16,
     paddingHorizontal: '5%',
   },
   title: { color: colors.introText, textAlign: 'center', fontWeight: '700', width: '100%' },

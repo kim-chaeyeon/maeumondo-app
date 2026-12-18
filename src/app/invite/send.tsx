@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { getMyFamily, readOwnCode } from '@/lib/family';
-import { copyInviteCode, shareInviteCode } from '@/lib/invite-sharing';
+import { copyInviteCode, prepareKakaoShare, shareInviteCode } from '@/lib/invite-sharing';
 import { colors } from '@/theme/colors';
 
 export default function InviteSend() {
   const [code, setCode] = useState('');
   const [role, setRole] = useState<'parent' | 'child'>('child');
   const [message, setMessage] = useState('');
+  const [shareReady, setShareReady] = useState(Platform.OS !== 'web');
+  useEffect(() => { let live = true; void prepareKakaoShare().then(() => {
+    if (live) setShareReady(true);
+  }).catch(() => { if (live) setMessage('카카오톡 공유를 준비하지 못했어요. 초대 코드를 복사해 보내 주세요.'); });
+  return () => { live = false; }; }, []);
   useEffect(() => { let live = true; Promise.all([readOwnCode(), getMyFamily()]).then(([saved, family]) => {
     if (!live) return;
     if (family?.status === 'connected') return router.replace('/invite/connected');
@@ -19,7 +24,7 @@ export default function InviteSend() {
   }).catch(() => setMessage('초대장 정보를 불러오지 못했어요.')); return () => { live = false; }; }, []);
 
   return <InvitePage title="가족 초대하기" step="02 / 02" bottom={<>
-    <ActionButton label="카카오톡 초대장 보내기" yellow disabled={!code} onPress={async () => {
+    <ActionButton label="카카오톡 초대장 보내기" yellow disabled={!code || !shareReady} onPress={async () => {
       try { await shareInviteCode(code); router.replace('/invite/waiting'); }
       catch { setMessage('공유하지 못했어요. 코드를 복사해서 보내 주세요.'); }
     }} />
@@ -35,7 +40,6 @@ export default function InviteSend() {
       <Text style={styles.pill}>가족의 응답을 기다려요</Text>
     </View>
     <Text style={styles.note}>카카오톡을 사용하지 않는 가족에게는 초대 코드를 공유하세요.</Text>
-    {code ? <Text style={styles.code}>초대 코드 {code}</Text> : null}
     {message ? <Text accessibilityLiveRegion="polite" style={inviteStyles.error}>{message}</Text> : null}
   </InvitePage>;
 }
@@ -46,5 +50,4 @@ const styles = StyleSheet.create({
   illustration: { width: 222, height: 218 },
   pill: { position: 'absolute', bottom: 15, paddingVertical: 5, paddingHorizontal: 14, borderRadius: 16, backgroundColor: colors.selectionCard, color: colors.inviteText, fontSize: 12, fontWeight: '700' },
   note: { color: '#654B3F', fontSize: 13, lineHeight: 22, textAlign: 'center', marginTop: 24 },
-  code: { color: colors.inviteText, textAlign: 'center', marginTop: 12, fontSize: 16, fontWeight: '700', letterSpacing: 2 },
 });

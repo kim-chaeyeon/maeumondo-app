@@ -20,8 +20,8 @@ export default function SetupScreen() {
   useEffect(() => {
     if (!client) { router.replace('/'); return; }
     let active = true;
-    client.auth.getSession().then(({ data }) => {
-      const id = data.session?.user.id;
+    client.auth.getUser().then(({ data, error: authError }) => {
+      const id = authError ? null : data.user?.id;
       if (!active) return;
       if (!id) { router.replace('/'); return; }
       client!.from('profiles').upsert({ id }, { onConflict: 'id', ignoreDuplicates: true })
@@ -90,9 +90,6 @@ export default function SetupScreen() {
               }}
               style={styles.next}>
               <Text style={styles.nextText}>{busy ? '초대장 만드는 중…' : '초대장 만들기'}</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => router.push('/invite/code')} style={styles.codeLink}>
-              <Text style={styles.codeLinkText}>초대 코드를 받았나요? 코드 입력하기</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -183,6 +180,4 @@ const styles = StyleSheet.create({
   spacer: { flexGrow: 1, minHeight: 24 },
   next: { height: 54, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   nextText: { color: colors.introText, fontSize: 16, fontWeight: '700' },
-  codeLink: { alignItems: 'center', paddingVertical: 12 },
-  codeLinkText: { color: colors.inviteText, fontSize: 14, textDecorationLine: 'underline' },
 });

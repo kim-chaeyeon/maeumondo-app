@@ -36,6 +36,7 @@ export function familyError(error: unknown) {
   if (message.includes('INVITE_EXPIRED')) return '초대 코드가 만료됐어요. 가족에게 새 코드를 요청해 주세요.';
   if (message.includes('INVITE_USED')) return '이미 사용한 초대 코드예요.';
   if (message.includes('SELF_INVITE')) return '본인이 만든 초대장은 수락할 수 없어요.';
+  if (message.includes('AUTH_REQUIRED') || message.includes('JWT')) return '로그인이 만료됐어요. 카카오로 다시 로그인해 주세요.';
   if (message.includes('ALREADY_IN_FAMILY')) return '이미 가족과 연결되어 있어요.';
   if (message.includes('INVALID_NICKNAME')) return '애칭을 1~20자로 입력해 주세요.';
   if (message.includes('INVITE_INVALID')) return '코드를 올바르게 입력했는지 확인해 주세요.';

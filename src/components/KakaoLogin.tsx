@@ -4,8 +4,8 @@ import { router } from 'expo-router';
 import { client, expoGo, login } from '@/lib/auth';
 import { colors } from '@/theme/colors';
 
-export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작하기' }: {
-  afterLogin?: '/setup' | '/invite/preview'; label?: string;
+export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작하기', compact = false }: {
+  afterLogin?: '/setup' | '/invite/preview' | '/invite/nickname'; label?: string; compact?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -25,9 +25,9 @@ export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작
   }
 
   return (
-    <View style={styles.area}>
-      <Pressable accessibilityRole="button" disabled={busy} onPress={handlePress} style={styles.login}>
-        {!busy && <Image source={require('../../assets/figma/kakao.png')} style={{ width: 34, height: 34 }} />}
+    <View style={[styles.area, compact && styles.compactArea]}>
+      <Pressable accessibilityRole="button" disabled={busy} onPress={handlePress} style={[styles.login, compact && styles.compactLogin]}>
+        {!busy && <Image source={require('../../assets/figma/kakao.png')} style={{ width: compact ? 26 : 34, height: compact ? 26 : 34 }} />}
         <Text style={styles.label}>{busy ? '확인 중…' : label}</Text>
       </Pressable>
       {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
@@ -37,7 +37,9 @@ export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작
 
 const styles = StyleSheet.create({
   area: { width: '96%', maxWidth: 400, marginTop: 14, gap: 10 },
+  compactArea: { width: '100%', maxWidth: 420, marginTop: 0 },
   login: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.kakao, borderRadius: 22, minHeight: 60, justifyContent: 'center', padding: 12 },
+  compactLogin: { minHeight: 54, borderRadius: 16 },
   label: { color: colors.introText, textAlign: 'center', fontWeight: '700', fontSize: 16, flexShrink: 1 },
   message: { color: colors.introText, textAlign: 'center', fontSize: 16 },
 });

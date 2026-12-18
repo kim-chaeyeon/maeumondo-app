@@ -11,6 +11,7 @@ const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 const kakaoKey = process.env.EXPO_PUBLIC_KAKAO_REST_API_KEY?.trim();
 const web = Platform.OS === 'web';
 const nativeRedirect = 'maeumondo://auth/callback';
+const hostedWeb = 'maeumondo-family-invite.smartoffer256.chatgpt.site';
 const stateKey = 'maeumondo-kakao-state';
 export const expoGo = !web && Constants.executionEnvironment === 'storeClient';
 
@@ -62,11 +63,11 @@ export async function login() {
   if (!client || !url || !kakaoKey || expoGo) throw new Error('setup');
   const state = Array.from(await Crypto.getRandomBytesAsync(24),
     b => b.toString(16).padStart(2, '0')).join('');
-  const destination = web ? 'web' : 'native';
+  const destination = web ? (window.location.hostname === hostedWeb ? 'site' : 'web') : 'native';
   const callback = url + '/functions/v1/kakao-oidc';
   const params = new URLSearchParams({
     response_type: 'code', client_id: kakaoKey, redirect_uri: callback,
-    scope: 'openid', state: destination + '.' + state,
+    scope: 'openid', prompt: 'login', state: destination + '.' + state,
   });
   const authUrl = 'https://kauth.kakao.com/oauth/authorize?' + params;
   if (web) {
