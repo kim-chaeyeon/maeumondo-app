@@ -1,7 +1,7 @@
 import { client } from '@/lib/auth';
-import { getAnswerMedia, type Answer, type AnswerMedia } from '@/lib/questions';
+import { getAnswerMedia, type Answer, type AnswerMedia, type Reaction } from '@/lib/questions';
 
-export type Memory = { id: string; date: string; prompt: string; answers: Answer[]; photos: (AnswerMedia & { url: string })[] };
+export type Memory = { id: string; date: string; prompt: string; answers: Answer[]; photos: (AnswerMedia & { url: string })[]; reactions: Reaction[] };
 
 export async function getMemories(familyId: string): Promise<Memory[]> {
   if (!client) throw new Error('데이터베이스 연결을 확인해 주세요.');
@@ -22,9 +22,14 @@ export async function getMemories(familyId: string): Promise<Memory[]> {
     const complete = batch.filter(q => answers.filter(a => a.question_id === q.id).length === 2);
     const photos = (await getAnswerMedia(answers.filter(a => complete.some(q => q.id === a.question_id)).map(a => a.id)))
       .filter(file => file.kind === 'photo');
+    const visibleAnswerIds = answers.filter(a => complete.some(q => q.id === a.question_id)).map(a => a.id);
+    const { data: reactionRows, error: reactionError } = visibleAnswerIds.length
+      ? await client.from('answer_reactions').select('answer_id,reaction').in('answer_id', visibleAnswerIds)
+      : { data: [], error: null };
+    if (reactionError) throw reactionError;
     result.push(...complete.map(q => {
       const pair = answers.filter(a => a.question_id === q.id);
-      return { id: q.id, date: q.question_date, prompt: q.prompt, answers: pair, photos: photos.filter(file => pair.some(a => a.id === file.answer_id)) };
+      return { id: q.id, date: q.question_date, prompt: q.prompt, answers: pair, photos: photos.filter(file => pair.some(a => a.id === file.answer_id)), reactions: (reactionRows || []).filter(row => pair.some(a => a.id === row.answer_id)).map(row => row.reaction as Reaction) };
     }));
   }
   return result;

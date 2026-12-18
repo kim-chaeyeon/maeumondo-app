@@ -1,14 +1,16 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadingView } from '@/components/LoadingView';
 import { getMyFamily } from '@/lib/family';
 import { getMemories, type Memory } from '@/lib/memories';
+import type { Reaction } from '@/lib/questions';
 import { colors } from '@/theme/colors';
 
 const icons = { home: require('../../assets/figma/home/home.png'), photo: require('../../assets/figma/home/photo.png'), sheet: require('../../assets/figma/home/sheet.png'), user: require('../../assets/figma/home/user.png') };
 type Mode = 'records' | 'photos';
+const reactionOptions: { value: Reaction; label: string }[] = [{ value: 'thanks', label: '고마워요' }, { value: 'funny', label: '재밌어요' }, { value: 'touched', label: '감동이에요' }];
 export default function MemoriesScreen() {
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState<Memory[] | null>(null);
@@ -16,6 +18,10 @@ export default function MemoriesScreen() {
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState('');
   const [month, setMonth] = useState('all');
+  const [reaction, setReaction] = useState<Reaction | 'all'>('all');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [draftMonth, setDraftMonth] = useState('all');
+  const [draftReaction, setDraftReaction] = useState<Reaction | 'all'>('all');
   const [error, setError] = useState('');
   const load = useCallback(async () => {
     try {
@@ -26,9 +32,10 @@ export default function MemoriesScreen() {
   }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   const months = useMemo(() => Array.from(new Set((items || []).map(x => x.date.slice(0, 7)))), [items]);
-  const visible = useMemo(() => (items || []).filter(item => (month === 'all' || item.date.startsWith(month)) && (!search || [item.prompt, ...item.answers.map(a => a.content)].some(x => x.toLocaleLowerCase().includes(search.toLocaleLowerCase())))), [items, month, search]);
+  const visible = useMemo(() => (items || []).filter(item => (month === 'all' || item.date.startsWith(month)) && (reaction === 'all' || item.reactions.includes(reaction)) && (!search || [item.prompt, ...item.answers.map(a => a.content)].some(x => x.toLocaleLowerCase().includes(search.toLocaleLowerCase())))), [items, month, reaction, search]);
   const photos = visible.flatMap(item => item.photos.map(file => ({ ...file, memory: item })));
-  const hasFilter = !!search || month !== 'all';
+  const hasFilter = !!search || month !== 'all' || reaction !== 'all';
+  const resetFilter = () => { setQuery(''); setSearch(''); setMonth('all'); setReaction('all'); };
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.heading}><Text style={styles.title}>추억 보관함</Text><Text style={styles.subtitle}>함께 나눈 이야기를 다시 꺼내 보세요.</Text></View>
@@ -36,12 +43,13 @@ export default function MemoriesScreen() {
       {items === null && !error ? <LoadingView /> : error ? <View style={styles.empty}><Text style={styles.emptyTitle}>추억을 불러오지 못했어요</Text><Text style={styles.emptyText}>{error}</Text><Pressable style={styles.primary} onPress={() => void load()}><Text style={styles.primaryText}>다시 시도하기</Text></Pressable></View> : <>
         {mode === 'records' ? <>
           <View style={styles.search}><TextInput accessibilityLabel="질문·답변 검색" placeholder="질문·답변 검색" placeholderTextColor="#654B3F" value={query} onChangeText={setQuery} onSubmitEditing={() => setSearch(query.trim())} style={styles.input} /><Pressable accessibilityRole="button" onPress={() => setSearch(query.trim())} style={styles.searchButton}><Text style={styles.searchButtonText}>검색</Text></Pressable></View>
-          <View style={styles.listHeading}><Text style={styles.monthTitle}>{month === 'all' ? `${new Date().getMonth() + 1}월 문답` : `${Number(month.slice(5))}월 문답`}</Text><Pressable accessibilityRole="button" onPress={() => setMonth(current => current === 'all' ? (months[0] || 'all') : months[(months.indexOf(current) + 1) % (months.length + 1)] || 'all')} style={styles.filter}><Text style={styles.filterText}>필터 설정</Text></Pressable></View>
-          {hasFilter && <View style={styles.chips}><Text style={styles.chip}>{search ? `검색 · ${search}` : `${Number(month.slice(5))}월`}</Text><Text style={styles.chip}>{`결과 ${visible.length}개`}</Text><Pressable onPress={() => { setQuery(''); setSearch(''); setMonth('all'); }}><Text style={styles.clear}>초기화</Text></Pressable></View>}
-          {visible.length ? visible.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/memories/detail', params: { id: item.id } })} style={styles.record}><View style={styles.day}><Text style={styles.dayText}>{Number(item.date.slice(-2))}일</Text></View><View style={styles.recordBody}><Text style={styles.prompt} numberOfLines={2}>{item.prompt}</Text><Text style={styles.recordMeta}>{item.photos.length ? `사진 ${item.photos.length}장` : '함께 답한 문답'}</Text></View><Text style={styles.chevron}>›</Text></Pressable>) : <Empty filtered={hasFilter} onPress={() => { if (hasFilter) { setQuery(''); setSearch(''); setMonth('all'); } else router.push('/question'); }} />}
+          <View style={styles.listHeading}><Text style={styles.monthTitle}>{month === 'all' ? '모든 문답' : `${Number(month.slice(5))}월 문답`}</Text><Pressable accessibilityRole="button" onPress={() => { setDraftMonth(month); setDraftReaction(reaction); setFilterOpen(true); }} style={styles.filter}><Text style={styles.filterText}>필터 설정</Text></Pressable></View>
+          {hasFilter && <View style={styles.chips}>{!!search && <Text style={styles.chip}>검색 · {search}</Text>}{month !== 'all' && <Text style={styles.chip}>{Number(month.slice(5))}월</Text>}{reaction !== 'all' && <Text style={styles.chip}>{reactionOptions.find(x => x.value === reaction)?.label}</Text>}<Text style={styles.chip}>결과 {visible.length}개</Text><Pressable onPress={resetFilter}><Text style={styles.clear}>초기화</Text></Pressable></View>}
+          {visible.length ? visible.map(item => <Pressable key={item.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/memories/detail', params: { id: item.id } })} style={styles.record}><View style={styles.day}><Text style={styles.dayText}>{Number(item.date.slice(-2))}일</Text></View><View style={styles.recordBody}><Text style={styles.prompt} numberOfLines={2}>{item.prompt}</Text><Text style={styles.recordMeta}>{item.photos.length ? `사진 ${item.photos.length}장` : '함께 답한 문답'}</Text></View><Text style={styles.chevron}>›</Text></Pressable>) : <Empty filtered={hasFilter} onPress={() => { if (hasFilter) resetFilter(); else router.push('/question'); }} />}
         </> : photos.length ? <View style={styles.photoGrid}>{photos.map(file => <Pressable key={file.id} accessibilityRole="button" accessibilityLabel={`${file.memory.date} 추억 사진 보기`} onPress={() => router.push({ pathname: '/memories/detail', params: { id: file.memory.id } })} style={styles.photoTile}><Image source={{ uri: file.url }} style={styles.photo} resizeMode="cover" /><Text style={styles.photoDate}>{Number(file.memory.date.slice(5, 7))}월 {Number(file.memory.date.slice(-2))}일</Text></Pressable>)}</View> : <Empty filtered={false} photos onPress={() => router.push('/question')} />}
       </>}
     </ScrollView>
+    <Modal visible={filterOpen} transparent animationType="slide" onRequestClose={() => setFilterOpen(false)}><View style={styles.modalShade}><Pressable style={styles.modalBackdrop} onPress={() => setFilterOpen(false)} /><View style={styles.modalPanel}><Text style={styles.modalTitle}>추억 필터</Text><Text style={styles.modalLabel}>월 선택</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.modalChoices}>{['all', ...months].map(value => <Pressable key={value} accessibilityRole="radio" accessibilityState={{ selected: draftMonth === value }} onPress={() => setDraftMonth(value)} style={[styles.choice, draftMonth === value && styles.choiceActive]}><Text style={styles.choiceText}>{value === 'all' ? '전체' : `${Number(value.slice(5))}월`}</Text></Pressable>)}</ScrollView><Text style={styles.modalLabel}>감정 반응</Text><View style={styles.modalChoices}><Pressable accessibilityRole="radio" accessibilityState={{ selected: draftReaction === 'all' }} onPress={() => setDraftReaction('all')} style={[styles.choice, draftReaction === 'all' && styles.choiceActive]}><Text style={styles.choiceText}>전체</Text></Pressable>{reactionOptions.map(option => <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ selected: draftReaction === option.value }} onPress={() => setDraftReaction(option.value)} style={[styles.choice, draftReaction === option.value && styles.choiceActive]}><Text style={styles.choiceText}>{option.label}</Text></Pressable>)}</View><Text style={styles.filterHint}>두 사람의 답변에 남긴 반응으로 찾을 수 있어요.</Text><Pressable style={styles.primary} onPress={() => { setMonth(draftMonth); setReaction(draftReaction); setFilterOpen(false); }}><Text style={styles.primaryText}>필터 적용하기</Text></Pressable></View></View></Modal>
     <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 12) }]}><Tab icon={icons.home} label="홈" onPress={() => router.replace('/home')} /><Tab icon={icons.photo} label="추억" active onPress={() => {}} /><Tab icon={icons.sheet} label="시험" onPress={() => {}} /><Tab icon={icons.user} label="마이" onPress={() => router.push('/my')} /></View>
   </View></SafeAreaView>;
 }
@@ -58,4 +66,5 @@ const styles = StyleSheet.create({
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, photoTile: { width: '31%', gap: 4 }, photo: { width: '100%', aspectRatio: 1, borderRadius: 12 }, photoDate: { color: '#6F5246', fontSize: 11 },
   empty: { backgroundColor: '#FFFCF6', borderWidth: 1, borderColor: '#E8D1C3', borderRadius: 21, padding: 17, alignItems: 'center', gap: 9 }, emptyImage: { width: 153, height: 114 }, emptyTitle: { color: '#35241E', fontSize: 20, fontWeight: '700', textAlign: 'center' }, emptyText: { color: '#654B3F', fontSize: 14, lineHeight: 23, textAlign: 'center' }, primary: { backgroundColor: '#FA7959', borderRadius: 15, minHeight: 52, width: '100%', justifyContent: 'center', alignItems: 'center' }, primaryText: { color: '#35241E', fontSize: 15, fontWeight: '700' },
   tabBar: { minHeight: 72, borderTopWidth: 1, borderTopColor: '#DDD0BE', backgroundColor: '#FFFAF1', flexDirection: 'row', paddingHorizontal: 12, paddingTop: 4 }, tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 }, tabIcon: { width: 50, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, tabActive: { backgroundColor: '#FBE6D9' }, icon: { width: 21, height: 21 }, tabText: { color: '#6F5246', fontSize: 11 },
+  modalShade: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#35241E66' }, modalBackdrop: { flex: 1 }, modalPanel: { backgroundColor: '#FFF5E5', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 24, paddingBottom: 38, gap: 17 }, modalTitle: { color: '#35241E', fontSize: 23, fontWeight: '700' }, modalLabel: { color: '#35241E', fontSize: 16, fontWeight: '700' }, modalChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, choice: { borderWidth: 1, borderColor: '#E8D1C3', borderRadius: 12, paddingHorizontal: 15, minHeight: 40, justifyContent: 'center', backgroundColor: '#FFFCF6' }, choiceActive: { borderColor: '#FA7959', backgroundColor: '#FBE6D9' }, choiceText: { color: '#753E2E', fontSize: 14, fontWeight: '700' }, filterHint: { color: '#6F5246', fontSize: 13 },
 });
