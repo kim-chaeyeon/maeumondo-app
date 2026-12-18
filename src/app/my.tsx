@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getMyFamily, type Family } from '@/lib/family';
 import { LoadingView } from '@/components/LoadingView';
 import { colors } from '@/theme/colors';
+import { useFontSize } from '@/components/FontSize';
 
 const icons = { home: require('../../assets/figma/home/home.png'), photo: require('../../assets/figma/home/photo.png'), sheet: require('../../assets/figma/home/sheet.png'), user: require('../../assets/figma/home/user.png') };
 export default function MyScreen() {
@@ -14,12 +16,13 @@ export default function MyScreen() {
   const load = useCallback(async () => { try { const f = await getMyFamily(); if (!f || f.status !== 'connected') return router.replace('/home'); setFamily(f); setError(''); } catch { setError('가족 정보를 불러오지 못했어요.'); } }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   const partner = family?.nickname_for_partner || '가족';
+  const { size } = useFontSize();
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
     <View style={styles.header}><Text style={styles.title}>마이페이지</Text></View>
     {family ? <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.profile}><View style={styles.avatar}><Image source={family.role === 'parent' ? require('../../assets/figma/characters/clover-parent.png') : require('../../assets/figma/characters/sprout-child.png')} resizeMode="contain" style={styles.character} /></View><View style={styles.profileBody}><Text style={styles.small}>우리 가족</Text><Text style={styles.profileName}>{family.partner_nickname_for_me || '나'}</Text></View></View>
       <Section title="가족과 문답"><Row label="상대 애칭 재설정" value={partner} onPress={() => router.push('/my/nickname')} /><Row label="매일 질문 알림" value="준비 중" /><Row label="획득한 가족 칭호" value="준비 중" /></Section>
-      <Section title="앱 및 계정"><Row label="글자 크기" value="준비 중" /><Row label="가족 연결 관리" value="연결 중" onPress={() => router.push('/my/family')} /><Row label="개인정보 처리방침" value="준비 중" /></Section>
+      <Section title="앱 및 계정"><Row label="글자 크기" value={size === 'large' ? '크게 20px' : '보통 16px'} onPress={() => router.push('/my/text-size')} /><Row label="가족 연결 관리" value="연결 중" onPress={() => router.push('/my/family')} /><Row label="개인정보 처리방침" value="준비 중" /></Section>
     </ScrollView> : error ? <View style={styles.center}><Text style={styles.small}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.link}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
     <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 12) }]}>{Object.entries(icons).map(([key, icon]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected: key === 'user' }} onPress={() => key === 'home' ? router.replace('/home') : key === 'photo' ? router.push('/memories') : null} style={styles.tab}><View style={[styles.tabIcon, key === 'user' && styles.tabActive]}><Image source={icon} style={styles.icon} /></View><Text style={[styles.tabText, key === 'user' && styles.link]}>{key === 'home' ? '홈' : key === 'photo' ? '추억' : key === 'sheet' ? '시험' : '마이'}</Text></Pressable>)}</View>
   </View></SafeAreaView>;

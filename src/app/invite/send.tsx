@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, View } from 'react-native';
+import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { getMyFamily, readOwnCode } from '@/lib/family';

@@ -1,4 +1,5 @@
-import { StyleProp, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSize';
 import { inviteStyles } from '@/components/InviteUi';
 import { colors } from '@/theme/colors';
 

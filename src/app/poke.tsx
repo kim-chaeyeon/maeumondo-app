@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, SafeAreaView, StyleSheet, View } from 'react-native';
+import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { prepareKakaoShare, sharePokeMessage } from '@/lib/invite-sharing';
 import { sendPoke } from '@/lib/notifications';

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSize';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { LoadingView } from '@/components/LoadingView';
 import { completeWebLogin } from '@/lib/auth';

@@ -1,4 +1,5 @@
-import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppText as Text } from '@/components/FontSize';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Family } from '@/lib/family';
 import type { TodayQuestion } from '@/lib/questions';

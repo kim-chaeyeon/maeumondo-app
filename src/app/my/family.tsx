@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { AppText as Text } from '@/components/FontSize';
 import { useFocusEffect } from 'expo-router';
 import { SettingFrame } from '@/components/SettingFrame';
 import { getMyFamily, type Family } from '@/lib/family';

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { colors } from '@/theme/colors';
 import { useEffect } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import { FontSizeProvider } from '@/components/FontSize';
 
 export default function RootLayout() {
   useEffect(() => {
@@ -13,7 +14,7 @@ export default function RootLayout() {
     return () => style.remove();
   }, []);
   return (
-    <>
+    <FontSizeProvider>
       <StatusBar style="dark" />
       <View style={Platform.OS === 'web' ? styles.webDevice : styles.nativeRoot}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
@@ -21,7 +22,7 @@ export default function RootLayout() {
           <Stack.Screen name="poke" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
         </Stack>
       </View>
-    </>
+    </FontSizeProvider>
   );
 }
 
