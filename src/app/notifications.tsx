@@ -1,0 +1,96 @@
+import { useCallback, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { LoadingView } from '@/components/LoadingView';
+import { getMyFamily, type Family } from '@/lib/family';
+import { getNotifications, readNotification, type FamilyNotification } from '@/lib/notifications';
+import { colors } from '@/theme/colors';
+
+const characters = {
+  parent: require('../../assets/figma/home/parent.png'),
+  child: require('../../assets/figma/characters/sprout-child.png'),
+};
+
+function notificationCopy(kind: FamilyNotification['kind'], partnerName: string) {
+  if (kind === 'answer') return ['새 답변', `${partnerName}이(가) 답했어요`, '내 답변을 남기면 서로의 답변이 열려요.', '질문 보기  ›'];
+  if (kind === 'poke') return ['콕 찌르기', `${partnerName}이(가) 응원을 보냈어요`, '오늘의 이야기를 나눠 보세요.', '질문 보기  ›'];
+  if (kind === 'challenge') return ['도전장', '가족 능력 고사 도전장이 왔어요', '도전 내용을 확인하고 응답해 보세요.', '도전장 보기  ›'];
+  return ['새 소식', '가족이 내 답변에 마음을 남겼어요', '서로의 답변을 확인해 보세요.', '답변 보기  ›'];
+}
+
+function timeLabel(iso: string) {
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+  if (minutes < 1) return '방금 전';
+  if (minutes < 60) return `${minutes}분 전`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}시간 전`;
+  return `${Math.floor(minutes / 1440)}일 전`;
+}
+
+export default function NotificationsScreen() {
+  const [items, setItems] = useState<FamilyNotification[] | null>(null);
+  const [family, setFamily] = useState<Family | null>(null);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    try {
+      setError('');
+      const [nextItems, nextFamily] = await Promise.all([getNotifications(), getMyFamily()]);
+      setItems(nextItems);
+      setFamily(nextFamily);
+    }
+    catch { setError('알림을 불러오지 못했어요. 다시 시도해 주세요.'); }
+  }, []);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const open = async (item: FamilyNotification) => {
+    try { if (!item.read_at) await readNotification(item.id); }
+    catch { setError('읽음 상태를 저장하지 못했어요. 다시 시도해 주세요.'); return; }
+    router.push(item.kind === 'challenge' ? '/home' : item.kind === 'reaction' || item.kind === 'comment' ? '/answers' : '/question');
+  };
+  return <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>
+    {items ? <View style={styles.sheet}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title}>알림함</Text>
+        <Text style={styles.subtitle}>가족의 새 소식을 확인해 보세요.</Text>
+        <Text style={styles.section}>알림</Text>
+        {items.length ? items.map(item => {
+          const [kind, title, description, action] = notificationCopy(item.kind, family?.nickname_for_partner || '가족');
+          return <View key={item.id} style={[styles.card, !item.read_at && styles.unread]}>
+            <Image source={characters[family?.partner_role || 'parent']} resizeMode="contain" style={styles.character} />
+            <View style={styles.cardBody}>
+              <View style={styles.cardTop}><Text style={styles.kind}>{kind}</Text><Text style={styles.time}>{timeLabel(item.created_at)}</Text></View>
+              <Text style={styles.cardTitle}>{title}</Text>
+              <Text style={styles.description}>{description}</Text>
+              <Pressable accessibilityRole="button" onPress={() => void open(item)} style={styles.action}><Text style={styles.actionText}>{action}</Text></Pressable>
+            </View>
+          </View>;
+        }) : <View style={styles.empty}><Text style={styles.description}>아직 받은 알림이 없어요.</Text></View>}
+        {error ? <Pressable onPress={() => void load()}><Text style={styles.error}>{error} 다시 시도하기</Text></Pressable> : null}
+      </ScrollView>
+      <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable>
+    </View> : error ? <Pressable style={styles.empty} onPress={() => void load()}><Text style={styles.error}>{error}</Text><Text>다시 시도하기</Text></Pressable> : <LoadingView />}
+  </SafeAreaView>;
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: 'rgba(52, 36, 30, 0.42)', justifyContent: 'flex-end' },
+  sheet: { maxHeight: '85%', minHeight: '55%', backgroundColor: colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 30, paddingBottom: 25 },
+  content: { gap: 9, paddingBottom: 18 },
+  title: { color: colors.bodyText, fontSize: 26, fontWeight: '700', lineHeight: 36 },
+  subtitle: { color: colors.secondaryText, fontSize: 14, lineHeight: 22, marginBottom: 18 },
+  section: { color: colors.secondaryText, fontSize: 13, fontWeight: '700', lineHeight: 20 },
+  card: { borderRadius: 17, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', padding: 12, flexDirection: 'row', gap: 12, marginBottom: 4 },
+  unread: { backgroundColor: '#FBE6D9' },
+  character: { width: 37, height: 46 },
+  cardBody: { flex: 1, gap: 4 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between' },
+  kind: { color: '#753E2E', fontSize: 13, fontWeight: '700' },
+  time: { color: colors.secondaryText, fontSize: 13 },
+  cardTitle: { color: colors.bodyText, fontSize: 16, fontWeight: '700', lineHeight: 23 },
+  description: { color: colors.secondaryText, fontSize: 14, lineHeight: 21 },
+  action: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', marginTop: 4 },
+  actionText: { color: '#753E2E', fontSize: 14, fontWeight: '700' },
+  empty: { minHeight: 100, alignItems: 'center', justifyContent: 'center' },
+  close: { minHeight: 54, borderRadius: 16, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', alignItems: 'center', justifyContent: 'center' },
+  closeText: { color: '#753E2E', fontSize: 16, fontWeight: '700' },
+  error: { color: colors.questionAccent, textAlign: 'center' },
+});

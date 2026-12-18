@@ -63,7 +63,7 @@ function HomeHeader({ role }: { role: Family['role'] }) {
   return <View style={styles.header}>
         <Image source={assets.logo} resizeMode="contain" style={styles.logo} accessibilityLabel="마음온도" />
         <View style={styles.headerActions}>
-          <Pressable accessibilityRole="button" accessibilityLabel="알림" onPress={() => soon('알림')} style={styles.headerButton}><Icon source={assets.bell} size={22} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="알림" onPress={() => router.push('/notifications')} style={styles.headerButton}><Icon source={assets.bell} size={22} /></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="내 프로필" onPress={() => soon('내 프로필')} style={styles.headerButton}>
             <View style={styles.profile}><Character role={role} size={34} /></View>
           </Pressable>
