@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
@@ -16,6 +16,7 @@ export default function AnswersScreen() {
   const [myAnswer, setMyAnswer] = useState<Answer | null>(null);
   const [partnerAnswer, setPartnerAnswer] = useState<Answer | null>(null);
   const [media, setMedia] = useState<(AnswerMedia & { url: string })[]>([]);
+  const [openPhotos, setOpenPhotos] = useState<(AnswerMedia & { url: string })[] | null>(null);
   const [reactions, setReactions] = useState<AnswerReaction[]>([]);
   const [error, setError] = useState('');
   const load = useCallback(async () => {
@@ -37,21 +38,41 @@ export default function AnswersScreen() {
     catch { setError('반응을 저장하지 못했어요. 다시 눌러 주세요.'); }
   }
   const uid = myAnswer?.author_id;
+  const myMedia = media.filter(item => item.answer_id === myAnswer?.id);
+  const partnerMedia = media.filter(item => item.answer_id === partnerAnswer?.id);
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     {question && family && myAnswer && partnerAnswer ? <QuestionScreenFrame title="서로의 답변" footer={<PrimaryButton label="한 줄 댓글 달기" onPress={() => router.push({ pathname: '/comment', params: { answerId: partnerAnswer.id } })} />}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
-        <AnswerCard label={`${family.role === 'parent' ? '부모' : '자녀'} · 나`} role={family.role} answer={myAnswer} media={media.filter(m => m.answer_id === myAnswer.id)} />
-        <AnswerCard label={`${family.partner_role === 'parent' ? '부모' : '자녀'} · ${family.nickname_for_partner}`} role={family.partner_role} answer={partnerAnswer} media={media.filter(m => m.answer_id === partnerAnswer.id)} />
+        <View style={styles.answerGroup}><AnswerCard label={`${family.role === 'parent' ? '부모' : '자녀'} · 나`} role={family.role} answer={myAnswer} /><AnswerAttachments files={myMedia} onOpenPhotos={setOpenPhotos} /></View>
+        <View style={styles.answerGroup}><AnswerCard label={`${family.partner_role === 'parent' ? '부모' : '자녀'} · ${family.nickname_for_partner}`} role={family.partner_role} answer={partnerAnswer} /><AnswerAttachments files={partnerMedia} onOpenPhotos={setOpenPhotos} /></View>
         <View style={styles.reactions}>{choices.map(c => <Pressable key={c.type} onPress={() => void react(c.type)} style={[styles.reaction, reactions.some(r => r.actor_id === uid && r.reaction === c.type) && styles.selected]}><Text style={styles.reactionText}>{c.label}</Text></Pressable>)}</View>
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
     </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.commentText}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    <Modal transparent visible={openPhotos !== null} animationType="fade" onRequestClose={() => setOpenPhotos(null)}>
+      <View style={styles.photoOverlay}><View style={styles.photoSheet}>
+        <View style={styles.photoHeader}><Text style={styles.photoTitle}>첨부 사진 {openPhotos?.length || 0}장</Text><Pressable accessibilityRole="button" accessibilityLabel="사진 닫기" onPress={() => setOpenPhotos(null)} style={styles.closePhoto}><Text style={styles.closePhotoText}>×</Text></Pressable></View>
+        <ScrollView contentContainerStyle={styles.photoList}>{openPhotos?.map(file => <View key={file.id} style={styles.photoItem}><Image source={{ uri: file.url }} style={styles.fullPhoto} resizeMode="contain" />{!!file.caption && <Text style={styles.caption}>{file.caption}</Text>}</View>)}</ScrollView>
+      </View></View>
+    </Modal>
   </SafeAreaView>;
 }
 
-function AnswerCard({ label, role, answer, media }: { label: string; role: 'parent' | 'child' | null; answer: Answer; media: (AnswerMedia & { url: string })[] }) {
-  return <View style={styles.card}><View style={styles.cardHeading}><Image source={role === 'parent' ? require('../../assets/figma/characters/clover-parent.png') : require('../../assets/figma/characters/sprout-child.png')} style={styles.avatar} resizeMode="contain" /><Text style={styles.cardLabel}>{label}</Text></View><Text style={styles.content}>{answer.content}</Text>{media.map(file => file.kind === 'photo' ? <Image key={file.id} source={{ uri: file.url }} style={styles.photo} resizeMode="cover" /> : <AudioAttachment key={file.id} url={file.url} />)}</View>;
+function AnswerCard({ label, role, answer }: { label: string; role: 'parent' | 'child' | null; answer: Answer }) {
+  return <View style={styles.card}><View style={styles.cardHeading}><Image source={role === 'parent' ? require('../../assets/figma/characters/clover-parent.png') : require('../../assets/figma/characters/sprout-child.png')} style={styles.avatar} resizeMode="contain" /><Text style={styles.cardLabel}>{label}</Text></View><Text style={styles.content}>{answer.content}</Text></View>;
+}
+function AnswerAttachments({ files, onOpenPhotos }: { files: (AnswerMedia & { url: string })[]; onOpenPhotos: (photos: (AnswerMedia & { url: string })[]) => void }) {
+  const photos = files.filter(file => file.kind === 'photo');
+  const audio = files.filter(file => file.kind === 'audio');
+  if (!photos.length && !audio.length) return null;
+  return <View style={styles.attachments}>
+    {!!photos.length && <Pressable accessibilityRole="button" accessibilityLabel={`첨부 사진 ${photos.length}장 보기`} onPress={() => onOpenPhotos(photos)} style={styles.photoRow}>
+      <Image source={{ uri: photos[0].url }} style={styles.thumbnail} resizeMode="cover" />
+      <Text style={styles.photoRowText}>첨부 사진 {photos.length}장 보기</Text><Text style={styles.chevron}>›</Text>
+    </Pressable>}
+    {audio.map(file => <AudioAttachment key={file.id} url={file.url} />)}
+  </View>;
 }
 function AudioAttachment({ url }: { url: string }) {
   return <Pressable onPress={() => void Linking.openURL(url)}><Text style={styles.commentText}>▶ 음성 답변 듣기</Text></Pressable>;
@@ -60,12 +81,27 @@ function AudioAttachment({ url }: { url: string }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   scroll: { gap: 16, paddingBottom: 24 },
+  answerGroup: { gap: 8 },
   card: { backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 17, padding: 16, gap: 12 },
   cardHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   avatar: { width: 24, height: 24 },
   cardLabel: { color: colors.inviteText, fontSize: 13, fontWeight: '700' },
   content: { color: colors.bodyText, fontSize: 16, lineHeight: 25 },
-  photo: { height: 180, borderRadius: 12, width: '100%' },
+  attachments: { gap: 8 },
+  photoRow: { minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.selectionCard, paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  thumbnail: { width: 40, height: 40, borderRadius: 9 },
+  photoRowText: { flex: 1, color: colors.bodyText, fontSize: 13 },
+  chevron: { color: colors.bodyText, fontSize: 22 },
+  photoOverlay: { flex: 1, backgroundColor: '#34241ECC', justifyContent: 'center', paddingHorizontal: 20 },
+  photoSheet: { maxHeight: '85%', borderRadius: 20, backgroundColor: colors.background, padding: 16, gap: 10 },
+  photoHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  photoTitle: { color: colors.bodyText, fontSize: 17, fontWeight: '700' },
+  closePhoto: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  closePhotoText: { color: colors.bodyText, fontSize: 28 },
+  photoList: { gap: 14 },
+  photoItem: { gap: 8 },
+  fullPhoto: { width: '100%', height: 320, borderRadius: 12, backgroundColor: colors.selectionCard },
+  caption: { color: colors.bodyText, fontSize: 14 },
   reactions: { flexDirection: 'row', gap: 6 },
   reaction: { flex: 1, paddingVertical: 11, paddingHorizontal: 2, alignItems: 'center', backgroundColor: colors.selectionCard, borderRadius: 13, borderWidth: 1, borderColor: colors.inputBorder },
   selected: { backgroundColor: colors.nudgeBackground, borderColor: colors.questionAccent },
