@@ -62,10 +62,10 @@ export default function ExamScreen() {
   const partner = family?.nickname_for_partner || '가족';
   const mine = family?.partner_nickname_for_me || '나';
   return <SafeAreaView style={styles.safe} edges={['top','left','right']}><View style={styles.page}>
-    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.replace('/home')} style={styles.back}><Text style={styles.backText}>{state?.status === 'idle' ? '' : '‹'}</Text></Pressable><Text style={styles.headerTitle}>가족 능력 고사</Text><View style={styles.back} /></View>
+    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.replace('/home')} style={styles.back}><Text style={styles.backText}>{state?.status === 'idle' || state?.status === 'playing' ? '' : '‹'}</Text></Pressable><Text style={styles.headerTitle}>가족 능력 고사</Text><View style={styles.back}>{state?.status === 'playing' && <Pressable onPress={() => router.replace('/home')}><Text style={examStyles.closeText}>닫기</Text></Pressable>}</View></View>
     {!state || !family ? error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.link}>다시 시도하기</Text></Pressable></View> : <LoadingView /> : <>
       <ScrollView contentContainerStyle={styles.content}>
-        {['idle','cancelled','declined','expired'].includes(state.status) && <>
+        {state.status === 'idle' && <>
           {state.status !== 'idle' && <View style={styles.notice}><Text style={styles.noticeTitle}>{state.status === 'expired' ? '도전장 만료' : state.status === 'cancelled' ? '도전 취소 완료' : '도전 거절'}</Text><Text style={styles.detail}>{state.status === 'expired' ? '이 도전장은 만료됐어요. 새 도전장을 보낼 수 있어요.' : '원할 때 다시 도전할 수 있어요.'}</Text></View>}
           <View style={styles.hero}><Text style={styles.chip}>티켓 {state.tickets || 0}장 보유</Text><View style={styles.artBox}><Image source={ticketArt} resizeMode="contain" style={[styles.art, !state.tickets && idleStyles.dimArt]} /></View><Text style={styles.heroTitle}>가족 능력 고사</Text><Text style={styles.detail}>서로가 남긴 문답으로 만든 퀴즈예요.</Text></View>
           {!state.tickets && <View style={idleStyles.progressCard}><Text style={idleStyles.progressTitle}>티켓을 모으고 있어요</Text><Text style={idleStyles.progressCount}>함께 답한 문답 {Math.min(state.completed_questions || 0, 5)} / 5개</Text><View style={idleStyles.progressTrack}><View style={[idleStyles.progressFill, { width: `${Math.min((state.completed_questions || 0) / 5, 1) * 100}%` }]} /></View><Text style={idleStyles.progressHelp}>두 사람이 함께 답한 문답 5개마다 티켓 1장을 받아요.</Text></View>}
@@ -73,16 +73,40 @@ export default function ExamScreen() {
           <View style={idleStyles.ruleCard}>{[['3','라운드'],['4','선택지'],['20초','문제당']].map(([number,label]) => <View key={label} style={idleStyles.rule}><Text style={idleStyles.ruleNumber}>{number}</Text><Text style={idleStyles.ruleLabel}>{label}</Text></View>)}</View>
           <View style={idleStyles.startGroup}><Text style={styles.hint}>상대가 수락하면 함께 퀴즈를 시작해요.</Text><Pressable accessibilityRole="button" disabled={busy || !state.tickets} onPress={() => void act('create')} style={[styles.primary, idleStyles.startButton, !state.tickets && styles.disabled]}><Text style={styles.primaryText}>{busy ? '처리 중...' : '도전장 보내기'}</Text></Pressable></View>
         </>}
-        {state.status === 'pending' && <><View style={styles.hero}><Text style={styles.chip}>{state.mine ? '✓ 도전장 전송 완료' : '도전장 도착'}</Text><View style={styles.artBox}><Image source={ticketArt} resizeMode="contain" style={styles.art} /></View><Text style={styles.heroTitle}>{state.mine ? '수락을 기다리고 있어요' : '도전장이 도착했어요'}</Text><Text style={styles.detail}>{state.mine ? `${partner}에게 도전장을 보냈어요.` : `${partner}과 3라운드를 풀어요.`}</Text></View><View style={idleStyles.participants}><Participant name={mine} role={family.role} detail={state.mine ? '나 · 신청 완료' : '나 · 수락 대기 중'} badge={state.mine ? '✓ 신청' : '대기 중'} /><View style={idleStyles.divider} /><Participant name={partner} role={family.partner_role} detail={state.mine ? '상대 · 수락 대기 중' : '상대 · 신청 완료'} badge={state.mine ? '대기 중' : '✓ 신청'} /></View><View style={styles.notice}><Text style={styles.noticeTitle}>{state.mine ? '수락하면 알림으로 알려드릴게요' : '가족의 도전장이 도착했어요'}</Text><Text style={idleStyles.noticeDetail}>{state.mine ? '홈으로 돌아가도 도전은 유지돼요.' : '수락하면 바로 첫 문제가 시작돼요.'}</Text></View></>}
-        {state.status === 'playing' && (feedback ? <><Text style={styles.progress}>{feedback.round} / 3라운드 · 답안 공개</Text><View style={styles.hero}><Text style={styles.mark}>{feedback.timed_out ? '⌛' : feedback.correct ? '✓' : '×'}</Text><Text style={styles.heroTitle}>{feedback.timed_out ? '답변 시간이 끝났어요' : feedback.correct ? '정답이에요!' : '오답이에요'}</Text><Text style={styles.detail}>{feedback.timed_out ? '이번 문제는 미응답으로 기록돼요.' : feedback.correct ? '가족의 기억을 정확히 맞혔어요.' : '괜찮아요. 가족의 새 이야기를 알게 됐어요.'}</Text></View><View style={styles.card}><Text style={styles.cardTitle}>{feedback.prompt}</Text>{feedback.selected_index !== null && <Text style={styles.detail}>내가 고른 답 · {state.options?.[feedback.selected_index]}</Text>}<Text style={styles.correct}>정답 · {feedback.correct_option}</Text><Text style={styles.cardTitle}>{partner}의 실제 답변</Text><Text style={styles.detail}>“{feedback.actual_answer}”</Text></View></> : <><Text style={styles.progress}>전체 3라운드 중 {state.round}라운드</Text><Text style={styles.time}>남은 시간 {seconds}초</Text><View style={styles.hero}><Text style={styles.chip}>문제 {String(state.round).padStart(2,'0')}</Text><Text style={styles.heroTitle}>{subject(partner)} 이 질문에 뭐라고 답했을까요?</Text><Text style={styles.detail}>{state.prompt}</Text></View>{state.options?.map((option, index) => <Pressable key={index} accessibilityRole="radio" accessibilityState={{ selected: selected === index }} onPress={() => setSelected(index)} style={[styles.option, selected === index && styles.optionSelected]}><Text style={styles.optionNumber}>{index + 1}</Text><Text style={styles.optionText}>{option}</Text><Text style={styles.optionText}>{selected === index ? '✓' : '○'}</Text></Pressable>)}<Text style={styles.hint}>제출하기 전까지 답을 바꿀 수 있어요.</Text></>)}
+        {state.status === 'pending' && <>
+          <View style={styles.hero}><Text style={styles.chip}>{state.mine ? '✓ 도전장 전송 완료' : '도전장 도착'}</Text><View style={styles.artBox}><Image source={ticketArt} resizeMode="contain" style={styles.art} /></View><Text style={styles.heroTitle}>{state.mine ? '수락을 기다리고 있어요' : '도전장이 도착했어요'}</Text><Text style={styles.detail}>{state.mine ? `${partner}에게 도전장을 보냈어요.` : `${partner}과 3라운드를 풀어요.`}</Text></View>
+          {state.mine ? <View style={idleStyles.participants}><Participant name={mine} role={family.role} detail="나 · 신청 완료" badge="✓ 신청" /><View style={idleStyles.divider} /><Participant name={partner} role={family.partner_role} detail="상대 · 수락 대기 중" badge="대기 중" /></View> : <View style={examStyles.endPartner}><Participant name={partner} role={family.partner_role} detail="가족 능력 고사에 초대했어요" badge="" /></View>}
+          <View style={styles.notice}><Text style={styles.noticeTitle}>{state.mine ? '수락하면 알림으로 알려드릴게요' : '문제당 20초 · 선택지 4개'}</Text><Text style={idleStyles.noticeDetail}>{state.mine ? '홈으로 돌아가도 도전은 유지돼요.' : '수락하면 바로 첫 문제가 시작돼요.'}</Text></View>
+        </>}
+        {['cancelled','declined','expired'].includes(state.status) && <><View style={[examStyles.endHero,state.status==='expired'&&examStyles.timeoutHero]}><Text style={examStyles.endChip}>{state.status==='expired'?'도전장 만료':state.status==='cancelled'?'도전 취소 완료':'도전 거절'}</Text><Text style={examStyles.endTitle}>{state.status==='expired'?'이 도전장은 만료됐어요':state.status==='cancelled'?'도전을 취소했어요':'도전을 거절했어요'}</Text><Text style={examStyles.endDescription}>{state.status==='expired'?'수락할 수 있는 시간이 지났어요. 같은 가족에게 새 도전장을 보낼 수 있어요.':state.status==='cancelled'?'수락을 기다리던 도전장을 취소했어요. 원할 때 다시 신청할 수 있어요.':'원할 때 다시 도전할 수 있어요.'}</Text><Image source={ticketArt} resizeMode="contain" style={examStyles.endArt} /></View><View style={examStyles.endPartner}><Participant name={partner} role={family.partner_role} detail="대결 상대" badge="" /></View></>}
+        {state.status === 'playing' && (feedback ? <>
+          <View style={[examStyles.feedbackHero, feedback.timed_out ? examStyles.timeoutHero : feedback.correct ? examStyles.correctHero : examStyles.wrongHero]}>
+            <Text style={examStyles.feedbackChip}>{feedback.round} / 3라운드 · 답안 공개</Text>
+            <Text style={examStyles.feedbackMark}>{feedback.timed_out ? '⌛' : feedback.correct ? '✓' : '×'}</Text>
+            <Text style={examStyles.feedbackTitle}>{feedback.timed_out ? '답변 시간이 끝났어요' : feedback.correct ? '정답이에요!' : '오답이에요'}</Text>
+            <Text style={examStyles.feedbackDescription}>{feedback.timed_out ? '답안을 제출하지 않아 이번 문제는 미응답으로 기록돼요.' : feedback.correct ? '가족의 기억을 정확히 맞혔어요.' : '괜찮아요. 가족의 새 이야기를 알게 됐어요.'}</Text>
+          </View>
+          <View style={examStyles.feedbackQuestion}>
+            <Text style={examStyles.feedbackPrompt}>{feedback.prompt}</Text>
+            {feedback.selected_index !== null && <><Text style={examStyles.answerLabel}>{feedback.correct ? '✓  내가 고른 답 · 정답' : '×  내가 고른 답 · 오답'}</Text><Text style={examStyles.answerText}>{state.options?.[feedback.selected_index]}</Text></>}
+            {!feedback.correct && <View style={examStyles.correctAnswer}><Text style={examStyles.answerLabel}>✓  정답</Text><Text style={examStyles.answerText}>{feedback.correct_option}</Text></View>}
+            <Text style={examStyles.actualLabel}>{partner}의 실제 답변</Text><Text style={examStyles.actualText}>“{feedback.actual_answer}”</Text>
+          </View>
+        </> : <>
+          <View style={examStyles.roundHeader}><View style={examStyles.roundProgress}><Text style={examStyles.roundLabel}>전체 3라운드 중 {state.round}라운드</Text><View style={examStyles.progressSegments}>{[1,2,3].map(n => <View key={n} style={[examStyles.segment, n <= (state.round || 1) && examStyles.segmentActive]} />)}</View></View><View style={examStyles.timePill}><Text style={examStyles.timeLabel}>남은 시간 {seconds}초</Text><View style={examStyles.timeTrack}><View style={[examStyles.timeFill,{width: `${Math.max(0,Math.min(100,seconds*5))}%`}]} /></View></View></View>
+          <View style={examStyles.questionCard}><Text style={examStyles.questionNumber}>문제 {String(state.round).padStart(2,'0')}</Text><Text style={examStyles.questionPrompt}>{state.prompt}</Text></View>
+          <View style={examStyles.options}>{state.options?.map((option,index) => <Pressable key={index} accessibilityRole="radio" accessibilityState={{selected:selected===index}} onPress={() => setSelected(index)} style={[examStyles.option,selected===index&&examStyles.optionSelected]}><View style={[examStyles.optionNumber,selected===index&&examStyles.optionNumberSelected]}><Text style={examStyles.optionNumberText}>{index+1}</Text></View><Text style={[examStyles.optionText,selected===index&&examStyles.optionTextSelected]}>{option}</Text><Text style={examStyles.optionMark}>{selected===index?'✓ 선택':'○'}</Text></Pressable>)}</View>
+          <Text style={styles.hint}>제출하기 전까지 답을 바꿀 수 있어요.</Text>
+        </>)}
         {['waiting_result','completed'].includes(state.status) && <><View style={idleStyles.resultHero}><View style={idleStyles.resultTop}><View style={idleStyles.resultIntro}><Text style={styles.chip}>3라운드 완료</Text><Text style={idleStyles.resultTitle}>{state.status === 'completed' ? '함께 풀어서 더 즐거웠어요!' : '가족의 답변을 기다리고 있어요'}</Text><Text style={idleStyles.crown}>👑</Text></View><Image source={celebrationArt} resizeMode="contain" style={idleStyles.resultArt} /></View><View style={idleStyles.scoreRow}><Score name={mine} score={state.my_score || 0} highlight={state.status === 'completed' && (state.my_score || 0) >= (state.partner_score || 0)} /><Score name={partner} score={state.partner_score || 0} highlight={state.status === 'completed' && (state.partner_score || 0) > (state.my_score || 0)} pending={state.status !== 'completed'} /></View></View>{state.status === 'completed' && <><View style={idleStyles.titleCard}><Text style={idleStyles.titleCaption}>가족 칭호 획득</Text><Text style={idleStyles.titleName}>{state.title}</Text></View><View style={idleStyles.summaryCard}><Text style={idleStyles.summaryHeading}>✦  이번 게임 이야기</Text><Text style={idleStyles.summaryBody}>두 사람이 함께 3라운드를 마쳤어요. {subject(mine)} {state.my_score || 0}개, {subject(partner)} {state.partner_score || 0}개를 맞혔어요. 틀린 답에서 새롭게 알게 된 가족의 이야기를 나눠 보세요.</Text><Text style={idleStyles.summaryNote}>두 사람의 시험 점수로 만든 안내예요.</Text></View></>}{state.status === 'waiting_result' && <Text style={styles.hint}>가족이 마지막 문제를 풀면 결과를 함께 볼 수 있어요.</Text>}</>}
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
       </ScrollView>
+      {['cancelled','declined','expired'].includes(state.status) && <><Pressable style={styles.primary} disabled={busy||!state.tickets} onPress={() => void act('create')}><Text style={styles.primaryText}>새 도전장 보내기</Text></Pressable><Pressable style={styles.secondary} onPress={() => router.replace('/home')}><Text style={styles.secondaryText}>홈으로 돌아가기</Text></Pressable></>}
       {state.status === 'pending' && (state.mine ? <><Pressable style={styles.primary} onPress={() => router.replace('/home')}><Text style={styles.primaryText}>홈으로 가기</Text></Pressable><Pressable style={idleStyles.textButton} disabled={busy} onPress={() => void act('cancel')}><Text style={styles.secondaryText}>도전 취소</Text></Pressable></> : <><Pressable style={styles.primary} disabled={busy} onPress={() => void act('accept')}><Text style={styles.primaryText}>수락하고 시작하기</Text></Pressable><Pressable style={idleStyles.textButton} disabled={busy} onPress={() => void act('decline')}><Text style={styles.secondaryText}>나중에 할래요</Text></Pressable></>)}
       {state.status === 'playing' && <Pressable accessibilityRole="button" style={[styles.primary, !feedback && selected === null && styles.disabled]} disabled={busy || (!feedback && selected === null)} onPress={() => feedback ? void nextRound() : void submit(selected)}><Text style={styles.primaryText}>{feedback ? feedback.round === 3 ? '결과 확인하기' : `${feedback.round + 1}라운드 시작하기` : `${state.round}번 답안 제출하기`}</Text></Pressable>}
       {state.status === 'completed' && <Pressable accessibilityRole="button" style={[styles.primary, !state.tickets && styles.disabled]} disabled={busy || !state.tickets} onPress={() => void act('create')}><Text style={styles.primaryText}>재대결 신청하기</Text></Pressable>}
       {['completed','waiting_result'].includes(state.status) && <Pressable style={idleStyles.textButton} onPress={() => router.replace('/home')}><Text style={styles.secondaryText}>홈으로 돌아가기</Text></Pressable>}
-      {['idle','cancelled','declined','expired'].includes(state.status) && <View style={[styles.tabBar,{paddingBottom:Math.max(insets.bottom,12)}]}>{Object.entries(icons).map(([key,icon]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected:key==='sheet' }} onPress={() => key==='home'?router.replace('/home'):key==='photo'?router.push('/memories'):key==='user'?router.push('/my'):undefined} style={styles.tab}><View style={[idleStyles.tabIconWrap,key==='sheet'&&idleStyles.tabIconSelected]}><Image source={icon} style={[styles.tabIcon,{tintColor:key==='sheet'?'#C2452D':'#6F5246'}]} /></View><Text style={[styles.tabText,key==='sheet'&&idleStyles.tabTextSelected]}>{key==='home'?'홈':key==='photo'?'추억':key==='sheet'?'시험':'마이'}</Text></Pressable>)}</View>}
+      {state.status === 'idle' && <View style={[styles.tabBar,{paddingBottom:Math.max(insets.bottom,12)}]}>{Object.entries(icons).map(([key,icon]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected:key==='sheet' }} onPress={() => key==='home'?router.replace('/home'):key==='photo'?router.push('/memories'):key==='user'?router.push('/my'):undefined} style={styles.tab}><View style={[idleStyles.tabIconWrap,key==='sheet'&&idleStyles.tabIconSelected]}><Image source={icon} style={[styles.tabIcon,{tintColor:key==='sheet'?'#C2452D':'#6F5246'}]} /></View><Text style={[styles.tabText,key==='sheet'&&idleStyles.tabTextSelected]}>{key==='home'?'홈':key==='photo'?'추억':key==='sheet'?'시험':'마이'}</Text></Pressable>)}</View>}
     </>}
   </View></SafeAreaView>;
 }
@@ -142,4 +166,51 @@ const idleStyles = StyleSheet.create({
   tabIconWrap: { width: 50, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tabIconSelected: { backgroundColor: '#FBE6D9' },
   tabTextSelected: { color: '#753E2E', fontWeight: '700' },
+});
+
+const examStyles = StyleSheet.create({
+  closeText: { color: '#753E2E', fontSize: 12, fontWeight: '700', textAlign: 'center' },
+  roundHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  roundProgress: { flex: 1, gap: 4 },
+  roundLabel: { color: '#753E2E', fontSize: 14, lineHeight: 22, fontWeight: '700' },
+  progressSegments: { flexDirection: 'row', gap: 5 },
+  segment: { flex: 1, height: 5, borderRadius: 3, backgroundColor: '#E8D1C3' },
+  segmentActive: { backgroundColor: '#FA7959' },
+  timePill: { backgroundColor: '#FFF0D4', borderRadius: 30, paddingHorizontal: 9, paddingTop: 5, paddingBottom: 7, gap: 4, alignItems: 'center' },
+  timeLabel: { color: '#6F5246', fontSize: 14, lineHeight: 21, fontWeight: '700' },
+  timeTrack: { width: 99, height: 4, borderRadius: 2, backgroundColor: '#E7CBB6', overflow: 'hidden' },
+  timeFill: { height: 4, borderRadius: 2, backgroundColor: '#FA7959' },
+  questionCard: { backgroundColor: '#FFFCF6', borderColor: '#E8D1C3', borderWidth: 1, borderRadius: 20, padding: 16, gap: 8 },
+  questionNumber: { color: '#753E2E', fontSize: 12, lineHeight: 18, fontWeight: '700' },
+  questionPrompt: { color: '#35241E', fontSize: 25, lineHeight: 34, fontWeight: '700' },
+  options: { gap: 8 },
+  option: { minHeight: 60, backgroundColor: '#FFFCF6', borderColor: '#E8D1C3', borderWidth: 1, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, paddingVertical: 10 },
+  optionSelected: { backgroundColor: '#FBE6D9', borderColor: '#FA7959', borderWidth: 2 },
+  optionNumber: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#FDF4E4', alignItems: 'center', justifyContent: 'center' },
+  optionNumberSelected: { backgroundColor: '#FA7959' },
+  optionNumberText: { color: '#6F5246', fontSize: 14, fontWeight: '700' },
+  optionText: { flex: 1, color: '#35241E', fontSize: 17, lineHeight: 25, fontWeight: '500' },
+  optionTextSelected: { fontWeight: '700' },
+  optionMark: { color: '#753E2E', fontSize: 12, fontWeight: '700' },
+  feedbackHero: { borderRadius: 24, padding: 16, alignItems: 'center', gap: 4, minHeight: 184 },
+  correctHero: { backgroundColor: '#E5EDDF' },
+  wrongHero: { backgroundColor: '#FBE6D9' },
+  timeoutHero: { backgroundColor: '#F4E7CD' },
+  feedbackChip: { color: '#753E2E', backgroundColor: '#FFFCF6', fontSize: 12, fontWeight: '700', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14, overflow: 'hidden' },
+  feedbackMark: { color: '#36513A', fontSize: 42, lineHeight: 52, fontWeight: '700' },
+  feedbackTitle: { color: '#35241E', fontSize: 26, lineHeight: 35, fontWeight: '800' },
+  feedbackDescription: { color: '#6F5246', fontSize: 14, lineHeight: 22, textAlign: 'center' },
+  feedbackQuestion: { backgroundColor: '#FFFCF6', borderColor: '#E8D1C3', borderWidth: 1, borderRadius: 20, padding: 16, gap: 9 },
+  feedbackPrompt: { color: '#35241E', fontSize: 16, lineHeight: 24, fontWeight: '700' },
+  answerLabel: { color: '#753E2E', fontSize: 12, fontWeight: '700' },
+  answerText: { color: '#35241E', fontSize: 15, lineHeight: 23, fontWeight: '600' },
+  correctAnswer: { backgroundColor: '#E5EDDF', borderRadius: 10, padding: 10, gap: 4 },
+  actualLabel: { color: '#753E2E', fontSize: 12, fontWeight: '700' },
+  actualText: { color: '#35241E', fontSize: 15, lineHeight: 23 },
+  endHero: { backgroundColor: '#FBE6D9', borderRadius: 24, padding: 16, gap: 8 },
+  endChip: { alignSelf: 'flex-start', backgroundColor: '#FFFCF6', color: '#753E2E', borderRadius: 12, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 6, fontSize: 12, fontWeight: '700' },
+  endTitle: { color: '#35241E', fontSize: 25, lineHeight: 34, fontWeight: '800' },
+  endDescription: { color: '#6F5246', fontSize: 14, lineHeight: 22 },
+  endArt: { width: 220, height: 120, alignSelf: 'center' },
+  endPartner: { backgroundColor: '#FFFCF6', borderColor: '#E8D1C3', borderWidth: 1, borderRadius: 16, padding: 12 },
 });
