@@ -49,7 +49,7 @@ export default function NotificationsScreen() {
   };
   return <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>
     {items ? <View style={styles.sheet}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView style={styles.list} contentContainerStyle={styles.content}>
         <Text style={styles.title}>알림함</Text>
         <Text style={styles.subtitle}>가족의 새 소식을 확인해 보세요.</Text>
         <Text style={styles.section}>알림</Text>
@@ -74,24 +74,25 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: 'rgba(52, 36, 30, 0.42)', justifyContent: 'flex-end' },
-  sheet: { maxHeight: '85%', minHeight: '55%', backgroundColor: colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 30, paddingBottom: 25 },
-  content: { gap: 9, paddingBottom: 18 },
-  title: { color: colors.bodyText, fontSize: 26, fontWeight: '700', lineHeight: 36 },
-  subtitle: { color: colors.secondaryText, fontSize: 14, lineHeight: 22, marginBottom: 18 },
-  section: { color: colors.secondaryText, fontSize: 13, fontWeight: '700', lineHeight: 20 },
-  card: { borderRadius: 17, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', padding: 12, flexDirection: 'row', gap: 12, marginBottom: 4 },
+  sheet: { height: '50%', maxHeight: '85%', backgroundColor: colors.background, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 14 },
+  list: { flex: 1 },
+  content: { gap: 5, paddingBottom: 8 },
+  title: { color: colors.bodyText, fontSize: 20, fontWeight: '700', lineHeight: 28 },
+  subtitle: { color: colors.secondaryText, fontSize: 11, lineHeight: 17, marginBottom: 5 },
+  section: { color: colors.secondaryText, fontSize: 11, fontWeight: '700', lineHeight: 17 },
+  card: { borderRadius: 13, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', padding: 9, flexDirection: 'row', gap: 8, marginBottom: 2 },
   unread: { backgroundColor: '#FBE6D9' },
-  character: { width: 37, height: 46 },
-  cardBody: { flex: 1, gap: 4 },
+  character: { width: 29, height: 36 },
+  cardBody: { flex: 1, gap: 2 },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  kind: { color: '#753E2E', fontSize: 13, fontWeight: '700' },
-  time: { color: colors.secondaryText, fontSize: 13 },
-  cardTitle: { color: colors.bodyText, fontSize: 16, fontWeight: '700', lineHeight: 23 },
-  description: { color: colors.secondaryText, fontSize: 14, lineHeight: 21 },
-  action: { alignSelf: 'flex-start', minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', marginTop: 4 },
-  actionText: { color: '#753E2E', fontSize: 14, fontWeight: '700' },
+  kind: { color: '#753E2E', fontSize: 11, fontWeight: '700' },
+  time: { color: colors.secondaryText, fontSize: 10 },
+  cardTitle: { color: colors.bodyText, fontSize: 12, fontWeight: '700', lineHeight: 17 },
+  description: { color: colors.secondaryText, fontSize: 10, lineHeight: 15 },
+  action: { alignSelf: 'flex-start', minHeight: 28, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 9, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', marginTop: 3 },
+  actionText: { color: '#753E2E', fontSize: 11, fontWeight: '700' },
   empty: { minHeight: 100, alignItems: 'center', justifyContent: 'center' },
-  close: { minHeight: 54, borderRadius: 16, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', alignItems: 'center', justifyContent: 'center' },
-  closeText: { color: '#753E2E', fontSize: 16, fontWeight: '700' },
+  close: { minHeight: 43, borderRadius: 12, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  closeText: { color: '#753E2E', fontSize: 12, fontWeight: '700' },
   error: { color: colors.questionAccent, textAlign: 'center' },
 });
