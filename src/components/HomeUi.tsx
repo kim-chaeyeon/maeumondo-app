@@ -1,4 +1,4 @@
-import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Family } from '@/lib/family';
@@ -25,12 +25,6 @@ const assets = {
   user: require('../../assets/figma/home/user.png'),
 };
 
-
-function soon(name: string) {
-  const message = '이 기능은 다음 단계에서 연결할게요.';
-  if (Platform.OS === 'web') window.alert(`${name}\n${message}`);
-  else Alert.alert(name, message);
-}
 
 function Character({ role, size = 53 }: { role: 'child' | 'parent'; size?: number }) {
   if (role === 'parent') return <Image source={assets.parent} resizeMode="contain" style={{ width: size, height: size }} />;
@@ -136,7 +130,7 @@ function HomeTabBar({ bottomInset }: { bottomInset: number }) {
   return <View style={[styles.tabBar, { paddingBottom: Math.max(bottomInset, Platform.OS === 'web' ? 24 : 0) }]}>
         <Tab icon={assets.home} label="홈" active onPress={() => {}} />
         <Tab icon={assets.photo} label="추억" onPress={() => router.push('/memories')} />
-        <Tab icon={assets.sheet} label="시험" onPress={() => soon('시험')} />
+        <Tab icon={assets.sheet} label="시험" onPress={() => router.push('/exam')} />
         <Tab icon={assets.user} label="마이" onPress={() => router.push('/my')} />
       </View>;
 }

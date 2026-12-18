@@ -48,7 +48,7 @@ export default function NotificationsScreen() {
   const open = async (item: FamilyNotification) => {
     try { if (!item.read_at) await readNotification(item.id); }
     catch { setError('읽음 상태를 저장하지 못했어요. 다시 시도해 주세요.'); return; }
-    router.push(item.kind === 'challenge' ? '/home' : item.kind === 'reaction' || item.kind === 'comment' ? '/answers' : '/question');
+    router.push(item.kind === 'challenge' ? '/exam' : item.kind === 'reaction' || item.kind === 'comment' ? '/answers' : '/question');
   };
   return <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>
     {items ? <View style={[styles.sheet, { height: Math.min(168 + Math.max(items.length, 1) * 105, height * 0.8) }]}>
