@@ -82,6 +82,18 @@ function FamilySummaryCard({ role, myName }: { role: Family['role']; myName: str
 }
 
 function DailyQuestionCard({ date, partnerName, question }: { date: string; partnerName: string; question: TodayQuestion }) {
+  const { my_answered: myAnswered, partner_answered: partnerAnswered } = question;
+  const hint = myAnswered && partnerAnswered
+    ? '두 사람의 답변을 함께 볼 수 있어요.'
+    : myAnswered
+      ? `${partnerName}의 답변을 기다리고 있어요.`
+      : partnerAnswered
+        ? '내가 답변하면 상대방의 답변이 열려요.'
+        : '오늘의 이야기를 먼저 남겨 보세요.';
+  const buttonLabel = myAnswered && partnerAnswered
+    ? '서로의 답변 보기'
+    : myAnswered ? '내 답변 보기' : '내 답변 작성하기';
+  const openQuestion = () => router.push(myAnswered && partnerAnswered ? '/answers' : '/question');
   return <View style={styles.questionCard}>
           <View style={styles.questionTop}><Text style={styles.questionTag}>오늘의 질문</Text><Text style={styles.date}>{date}</Text></View>
           <Text style={styles.questionTitle}>{question.prompt}</Text>
@@ -89,8 +101,8 @@ function DailyQuestionCard({ date, partnerName, question }: { date: string; part
             <View style={[styles.answerState, question.my_answered && styles.answeredState]}><Text style={styles.answerPerson}>나</Text><View style={styles.answerStatus}><Icon source={assets.clock} size={15} /><Text style={styles.answerLabel}>{question.my_answered ? '답변 완료' : '미답변'}</Text></View></View>
             <View style={[styles.answerState, question.partner_answered && styles.answeredState]}><Text style={styles.answerPerson} numberOfLines={1}>{partnerName}</Text><View style={styles.answerStatus}><Icon source={assets.clock} size={15} /><Text style={styles.answerLabel}>{question.partner_answered ? '답변 완료' : '미답변'}</Text></View></View>
           </View>
-          <View style={styles.questionHint}><Icon source={assets.pen} size={16} /><Text style={styles.questionHintText}>오늘의 이야기를 먼저 남겨 보세요.</Text></View>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/question')} style={styles.answerButton}><Text style={styles.answerButtonText}>오늘의 질문 보기</Text><Icon source={assets.arrow} size={17} /></Pressable>
+          <View style={styles.questionHint}><Icon source={assets.pen} size={16} /><Text style={styles.questionHintText}>{hint}</Text></View>
+          <Pressable accessibilityRole="button" onPress={openQuestion} style={styles.answerButton}><Text style={styles.answerButtonText}>{buttonLabel}</Text><Icon source={assets.arrow} size={17} /></Pressable>
         </View>;
 }
 
