@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
+import { LoadingView } from '@/components/LoadingView';
 import { normalizeCode, previewInvite, savePendingCode } from '@/lib/family';
 import { colors } from '@/theme/colors';
 
@@ -24,7 +25,8 @@ export default function InviteCodeScreen() {
     finally { setBusy(false); }
   }
 
-  return <InvitePage title="가족 초대 받기" bottom={<ActionButton label={busy ? '확인 중…' : error ? '코드 다시 확인하기' : '초대장 확인하기'} disabled={busy || code.length !== 12} onPress={() => void check()} />}>
+  if (busy) return <LoadingView fullScreen />;
+  return <InvitePage title="가족 초대 받기" bottom={<ActionButton label={error ? '코드 다시 확인하기' : '초대장 확인하기'} disabled={code.length !== 12} onPress={() => void check()} />}>
     <Text style={[inviteStyles.title, styles.title]}>{'가족의 초대 코드를\n입력해 주세요'}</Text>
     <Text style={inviteStyles.subtitle}>초대 코드를 붙여넣어 빠르게 참여할 수 있어요.</Text>
     <View style={[inviteStyles.card, styles.card]}>

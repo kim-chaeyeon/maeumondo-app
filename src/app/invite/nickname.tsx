@@ -6,6 +6,7 @@ import { acceptInvite, familyError, getMyFamily, previewInvite, readPendingCode,
 import { client } from '@/lib/auth';
 import { colors } from '@/theme/colors';
 import { NicknameField } from '@/components/NicknameField';
+import { LoadingView } from '@/components/LoadingView';
 
 export default function InviteNicknameScreen() {
   const [code, setCode] = useState('');
@@ -56,8 +57,9 @@ export default function InviteNicknameScreen() {
     finally { setBusy(false); }
   }
 
+  if (busy) return <LoadingView fullScreen />;
   return <InvitePage title="가족 초대 받기" step="02 / 02" bottom={<>
-    <ActionButton label={busy ? '연결 중…' : '가족과 연결하기'} disabled={busy || !code} onPress={() => void connect()} />
+    <ActionButton label="가족과 연결하기" disabled={!code} onPress={() => void connect()} />
     {accountConflict ? <ActionButton label="다른 카카오 계정으로 로그인" secondary onPress={() => {
       void client?.auth.signOut({ scope: 'local' }).then(() => router.replace('/invite/preview'));
     }} /> : null}

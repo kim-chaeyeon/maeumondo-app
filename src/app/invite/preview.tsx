@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { KakaoLogin } from '@/components/KakaoLogin';
+import { LoadingView } from '@/components/LoadingView';
 import { client } from '@/lib/auth';
 import { getMyFamily, previewInvite, readPendingCode, savePendingCode, type InvitePreview } from '@/lib/family';
 import { colors } from '@/theme/colors';
@@ -33,13 +34,14 @@ export default function InvitePreviewScreen() {
   })(); return () => { live = false; }; }, []);
 
   const inviter = preview?.inviter_role === 'parent' ? '부모님' : '자녀';
+  if (!preview && !message) return <LoadingView fullScreen />;
   return <InvitePage title="가족 초대 받기" step="01 / 02" bottom={preview ? (
     signedIn ? <ActionButton label="애칭 설정하기" yellow onPress={() => router.push('/invite/nickname')} />
       : <><KakaoLogin afterLogin="/invite/nickname" label="카카오로 초대 수락하기" compact />
         <Text style={styles.loginHint}>카카오 계정으로 간편하게 연결할 수 있어요.</Text></>
   ) : <ActionButton label="코드 다시 입력하기" secondary onPress={() => router.replace('/invite/code')} />}>
     <View style={styles.pill}><Text style={styles.pillText}>마음온도 초대장</Text></View>
-    <Text style={styles.title}>{preview ? `${inviter}님이\n초대장을 보냈어요!` : '초대장 확인 중…'}</Text>
+    <Text style={styles.title}>{preview ? `${inviter}님이\n초대장을 보냈어요!` : '초대장을 확인하지 못했어요.'}</Text>
     <Text style={styles.subtitle}>우리 가족만의 따뜻한 대화방이 기다리고 있어요.</Text>
     <Image source={preview?.inviter_role === 'parent' ? require('../../../assets/figma/characters/clover-parent-note.png') : require('../../../assets/figma/characters/sprout-child-note.png')} resizeMode="contain" style={styles.image} />
     <Text style={styles.note}>초대를 수락하면 상대를 부를 애칭을 정해요.</Text>

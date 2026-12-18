@@ -3,6 +3,7 @@ import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { router } from 'expo-router';
 import { client, expoGo, login } from '@/lib/auth';
 import { colors } from '@/theme/colors';
+import { LoadingView } from '@/components/LoadingView';
 
 export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작하기', compact = false }: {
   afterLogin?: '/setup' | '/invite/preview' | '/invite/nickname'; label?: string; compact?: boolean;
@@ -27,8 +28,7 @@ export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작
   return (
     <View style={[styles.area, compact && styles.compactArea]}>
       <Pressable accessibilityRole="button" disabled={busy} onPress={handlePress} style={[styles.login, compact && styles.compactLogin]}>
-        {!busy && <Image source={require('../../assets/figma/kakao.png')} style={{ width: compact ? 26 : 34, height: compact ? 26 : 34 }} />}
-        <Text style={styles.label}>{busy ? '확인 중…' : label}</Text>
+        {busy ? <LoadingView size={42} /> : <><Image source={require('../../assets/figma/kakao.png')} style={{ width: compact ? 26 : 34, height: compact ? 26 : 34 }} /><Text style={styles.label}>{label}</Text></>}
       </Pressable>
       {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
     </View>

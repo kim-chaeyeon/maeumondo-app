@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '@/components/InviteUi';
 import { getMyFamily, saveOwnCode, type Family } from '@/lib/family';
 import { colors } from '@/theme/colors';
+import { LoadingView } from '@/components/LoadingView';
 
 export default function FamilyConnected() {
   const [family, setFamily] = useState<Family | null>(null);
@@ -20,6 +21,7 @@ export default function FamilyConnected() {
   const childNickname = family?.role === 'child' ? family.nickname_for_partner : family?.partner_nickname_for_me;
   const parentNickname = family?.role === 'parent' ? family.nickname_for_partner : family?.partner_nickname_for_me;
 
+  if (!family && !message) return <LoadingView fullScreen />;
   return <SafeAreaView style={styles.screen}>
     <ScrollView contentContainerStyle={styles.scroll}>
       <View style={styles.content}>

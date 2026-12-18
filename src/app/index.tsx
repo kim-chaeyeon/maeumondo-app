@@ -57,32 +57,35 @@ export default function StartScreen() {
       .then(() => router.replace('/?preview=start'));
   }, [signout]);
   useEffect(() => {
-    if (showStart || signout === '1' || auth === 'callback' || (typeof code === 'string' && normalizeCode(code).length === 12)) { setReady(true); return; }
+    if (showStart) { setReady(true); return; }
+    if (signout === '1' || auth === 'callback' || (typeof code === 'string' && normalizeCode(code).length === 12)) return;
     if (!client) return;
     const authClient = client;
     const stop = watchRefresh();
-    const { data } = authClient.auth.onAuthStateChange((_event, session) => {
-      if (!session?.user) { setReady(true); return; }
-      // Supabase 이벤트 콜백 안에서 비동기 DB 요청을 기다리면 인증 락과 충돌할 수 있다.
-      setTimeout(async () => {
-        try {
-          const { data: userResult, error: userError } = await authClient.auth.getUser();
-          if (userError || !userResult.user) {
-            await authClient.auth.signOut({ scope: 'local' });
-            setReady(true);
-            return;
-          }
-          const family = await getMyFamily();
-          if (family?.status === 'connected') {
-            await savePendingCode(null);
-            return router.replace('/home');
-          }
-          if (await readPendingCode()) return router.replace('/invite/preview');
-          router.replace(family?.status === 'pending' ? '/invite/waiting' : '/setup');
-        } catch { router.replace('/setup'); }
-      }, 0);
-    });
-    return () => { data.subscription.unsubscribe(); stop?.(); };
+    let active = true;
+    void (async () => {
+      try {
+        const { data: session } = await authClient.auth.getSession();
+        if (!active) return;
+        if (!session.session?.user) { setReady(true); return; }
+        const { data: userResult, error: userError } = await authClient.auth.getUser();
+        if (!active) return;
+        if (userError || !userResult.user) {
+          await authClient.auth.signOut({ scope: 'local' });
+          if (active) setReady(true);
+          return;
+        }
+        const family = await getMyFamily();
+        if (!active) return;
+        if (family?.status === 'connected') {
+          await savePendingCode(null);
+          return router.replace('/home');
+        }
+        if (await readPendingCode()) return router.replace('/invite/preview');
+        router.replace(family?.status === 'pending' ? '/invite/waiting' : '/setup');
+      } catch { if (active) setReady(true); }
+    })();
+    return () => { active = false; stop?.(); };
   }, [showStart, signout, code, auth]);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();

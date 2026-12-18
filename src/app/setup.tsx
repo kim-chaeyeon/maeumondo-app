@@ -10,6 +10,7 @@ import { createFamily, familyError, getMyFamily } from '@/lib/family';
 import { colors } from '@/theme/colors';
 import { InviteStepHeader } from '@/components/InviteUi';
 import { NicknameField } from '@/components/NicknameField';
+import { LoadingView } from '@/components/LoadingView';
 
 type Role = 'child' | 'parent';
 
@@ -39,6 +40,7 @@ export default function SetupScreen() {
     return () => { active = false; };
   }, []);
 
+  if (busy) return <LoadingView fullScreen />;
   return (
     <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -70,7 +72,7 @@ export default function SetupScreen() {
                 finally { setBusy(false); }
               }}
               style={styles.next}>
-              <Text style={styles.nextText}>{busy ? '초대장 만드는 중…' : '초대장 만들기'}</Text>
+              <Text style={styles.nextText}>초대장 만들기</Text>
             </Pressable>
           </View>
         </ScrollView>
