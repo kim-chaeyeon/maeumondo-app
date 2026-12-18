@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnswerStatus, PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
@@ -38,7 +38,7 @@ export default function QuestionScreen() {
       <QuestionHeading date={question.question_date} prompt={question.prompt} />
       <Text style={styles.sectionTitle}>가족의 답변</Text>
       <View style={styles.statusRow}><AnswerStatus name="나" answered={my} /><AnswerStatus name={family.nickname_for_partner} answered={partner} /></View>
-      <View style={styles.message}><Text style={styles.headline}>{headline}</Text><Text style={styles.description}>{description}</Text>{!my && !partner && <Text style={styles.description}>두 사람 모두 답하면 서로의 답변이 열려요.</Text>}</View>
+      <View style={styles.message}><Text style={styles.headline}>{headline}</Text>{!my && partner && <View style={styles.locked}><View style={styles.lockedLine} /><View style={[styles.lockedLine, { width: '70%' }]} /></View>}<Text style={styles.description}>{description}</Text>{!my && !partner && <Text style={styles.description}>두 사람 모두 답하면 서로의 답변이 열려요.</Text>}{my && !partner && <Image source={require('../../assets/figma/characters/clover-parent.png')} style={styles.character} resizeMode="contain" />}</View>
     </QuestionScreenFrame> : error ? <View style={styles.error}><Text style={styles.description}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
   </SafeAreaView>;
 }
@@ -47,6 +47,9 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.bodyText, fontSize: 18, fontWeight: '700' },
   statusRow: { flexDirection: 'row', gap: 9 },
   message: { backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 16, padding: 17, gap: 8 },
+  locked: { backgroundColor: colors.background, borderRadius: 9, padding: 11, gap: 7 },
+  lockedLine: { width: '85%', height: 7, borderRadius: 5, backgroundColor: colors.unansweredBackground },
+  character: { width: 58, height: 58, position: 'absolute', right: 8, bottom: 8 },
   headline: { color: colors.bodyText, fontSize: 16, fontWeight: '700' },
   description: { color: colors.secondaryText, fontSize: 13, lineHeight: 21 },
   footerText: { color: colors.secondaryText, textAlign: 'center', fontSize: 12 },

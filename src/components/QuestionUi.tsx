@@ -2,11 +2,11 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
 
-export function QuestionScreenFrame({ title, children, footer }: { title: string; children: React.ReactNode; footer?: React.ReactNode }) {
+export function QuestionScreenFrame({ title, children, footer, headerAction }: { title: string; children: React.ReactNode; footer?: React.ReactNode; headerAction?: React.ReactNode }) {
   return <View style={styles.frame}>
     <View style={[styles.header, Platform.OS === 'web' && styles.webHeader]}>
       <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel="뒤로 가기"><Text style={styles.backText}>‹</Text></Pressable>
-      <Text style={styles.headerTitle}>{title}</Text><View style={styles.back} />
+      <Text style={styles.headerTitle}>{title}</Text><View style={styles.back}>{headerAction}</View>
     </View>
     <View style={styles.body}>{children}</View>
     {footer && <View style={styles.footer}>{footer}</View>}
@@ -17,11 +17,11 @@ export function PrimaryButton({ label, onPress, disabled }: { label: string; onP
   return <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[styles.button, disabled && { opacity: 0.5 }]}><Text style={styles.buttonText}>{label}</Text></Pressable>;
 }
 
-export function QuestionHeading({ date, prompt, compact = false }: { date: string; prompt: string; compact?: boolean }) {
+export function QuestionHeading({ date, prompt, compact = false, variant = 'normal' }: { date: string; prompt: string; compact?: boolean; variant?: 'normal' | 'answer' }) {
   const label = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date(`${date}T12:00:00+09:00`));
-  return <View style={[styles.questionCard, compact && styles.compactCard]}>
-    <Text style={styles.eyebrow}>{label} · 오늘의 질문</Text>
-    <Text style={[styles.prompt, compact && styles.compactPrompt]}>{prompt}</Text>
+  return <View style={[styles.questionCard, compact && styles.compactCard, variant === 'answer' && styles.answerCard]}>
+    <Text style={[styles.eyebrow, variant === 'answer' && styles.answerEyebrow]}>{variant === 'answer' ? `오늘의 질문  ·  ${label}` : `${label} · 오늘의 질문`}</Text>
+    <Text style={[styles.prompt, compact && styles.compactPrompt, variant === 'answer' && styles.answerPrompt]}>{prompt}</Text>
   </View>;
 }
 
@@ -41,10 +41,13 @@ const styles = StyleSheet.create({
   button: { minHeight: 54, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   buttonText: { color: colors.titleText, fontSize: 17, fontWeight: '700' },
   questionCard: { width: '100%', backgroundColor: colors.nudgeBackground, borderRadius: 22, padding: 18, gap: 15 },
-  compactCard: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.inputBorder },
+  compactCard: { backgroundColor: colors.nudgeBackground, gap: 9 },
+  answerCard: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.inputBorder, minHeight: 118, justifyContent: 'center' },
+  answerEyebrow: { textAlign: 'center' },
   eyebrow: { color: colors.questionAccent, fontSize: 13, fontWeight: '700' },
   prompt: { color: colors.bodyText, fontSize: 24, lineHeight: 34, fontWeight: '700' },
   compactPrompt: { fontSize: 17, lineHeight: 26 },
+  answerPrompt: { textAlign: 'center' },
   status: { flex: 1, backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 14, padding: 14, gap: 6 },
   statusChip: { alignSelf: 'flex-start', backgroundColor: colors.nudgeBackground, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 13 },
   statusDone: { backgroundColor: colors.answerBackground },

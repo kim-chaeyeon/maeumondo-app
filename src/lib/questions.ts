@@ -2,6 +2,7 @@ import { client } from '@/lib/auth';
 import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 export type TodayQuestion = {
   id: string;
@@ -22,6 +23,20 @@ async function userId() {
   const { data, error } = await db().auth.getUser();
   if (error || !data.user) throw new Error('로그인이 필요해요.');
   return data.user.id;
+}
+
+function draftKey(questionId: string, authorId: string) { return `answer-draft-${questionId}-${authorId}`; }
+export async function getAnswerDraft(questionId: string, authorId: string) {
+  const key = draftKey(questionId, authorId);
+  return Platform.OS === 'web' ? globalThis.localStorage?.getItem(key) ?? null : SecureStore.getItemAsync(key);
+}
+export async function setAnswerDraft(questionId: string, authorId: string, content: string | null) {
+  const key = draftKey(questionId, authorId);
+  if (Platform.OS === 'web') {
+    if (content === null) globalThis.localStorage?.removeItem(key);
+    else globalThis.localStorage?.setItem(key, content);
+  } else if (content === null) await SecureStore.deleteItemAsync(key);
+  else await SecureStore.setItemAsync(key, content);
 }
 
 export async function getTodayQuestion(): Promise<TodayQuestion> {

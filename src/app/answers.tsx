@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAudioPlayer } from 'expo-audio';
-import { QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
+import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
 import { LoadingView } from '@/components/LoadingView';
 import { getMyFamily, type Family } from '@/lib/family';
 import { client } from '@/lib/auth';
@@ -39,21 +39,20 @@ export default function AnswersScreen() {
   }
   const uid = myAnswer?.author_id;
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question && family && myAnswer && partnerAnswer ? <QuestionScreenFrame title="서로의 답변">
+    {question && family && myAnswer && partnerAnswer ? <QuestionScreenFrame title="서로의 답변" footer={<PrimaryButton label="한 줄 댓글 달기" onPress={() => router.push({ pathname: '/comment', params: { answerId: partnerAnswer.id } })} />}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
-        <AnswerCard label={`${family.role === 'parent' ? '부모' : '자녀'} · 나`} answer={myAnswer} media={media.filter(m => m.answer_id === myAnswer.id)} />
-        <AnswerCard label={`${family.partner_role === 'parent' ? '부모' : '자녀'} · ${family.nickname_for_partner}`} answer={partnerAnswer} media={media.filter(m => m.answer_id === partnerAnswer.id)} />
+        <AnswerCard label={`${family.role === 'parent' ? '부모' : '자녀'} · 나`} role={family.role} answer={myAnswer} media={media.filter(m => m.answer_id === myAnswer.id)} />
+        <AnswerCard label={`${family.partner_role === 'parent' ? '부모' : '자녀'} · ${family.nickname_for_partner}`} role={family.partner_role} answer={partnerAnswer} media={media.filter(m => m.answer_id === partnerAnswer.id)} />
         <View style={styles.reactions}>{choices.map(c => <Pressable key={c.type} onPress={() => void react(c.type)} style={[styles.reaction, reactions.some(r => r.actor_id === uid && r.reaction === c.type) && styles.selected]}><Text style={styles.reactionText}>{c.label}</Text></Pressable>)}</View>
-        <Pressable onPress={() => router.push({ pathname: '/comment', params: { answerId: partnerAnswer.id } })} style={styles.commentButton}><Text style={styles.commentText}>한 줄 댓글 달기  ›</Text></Pressable>
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
     </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.commentText}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
   </SafeAreaView>;
 }
 
-function AnswerCard({ label, answer, media }: { label: string; answer: Answer; media: (AnswerMedia & { url: string })[] }) {
-  return <View style={styles.card}><Text style={styles.cardLabel}>{label}</Text><Text style={styles.content}>{answer.content}</Text>{media.map(file => file.kind === 'photo' ? <Image key={file.id} source={{ uri: file.url }} style={styles.photo} resizeMode="cover" /> : <AudioAttachment key={file.id} url={file.url} />)}</View>;
+function AnswerCard({ label, role, answer, media }: { label: string; role: 'parent' | 'child' | null; answer: Answer; media: (AnswerMedia & { url: string })[] }) {
+  return <View style={styles.card}><View style={styles.cardHeading}><Image source={role === 'parent' ? require('../../assets/figma/characters/clover-parent.png') : require('../../assets/figma/characters/sprout-child.png')} style={styles.avatar} resizeMode="contain" /><Text style={styles.cardLabel}>{label}</Text></View><Text style={styles.content}>{answer.content}</Text>{media.map(file => file.kind === 'photo' ? <Image key={file.id} source={{ uri: file.url }} style={styles.photo} resizeMode="cover" /> : <AudioAttachment key={file.id} url={file.url} />)}</View>;
 }
 function AudioAttachment({ url }: { url: string }) {
   const player = useAudioPlayer(url);
@@ -63,7 +62,9 @@ function AudioAttachment({ url }: { url: string }) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   scroll: { gap: 16, paddingBottom: 24 },
-  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 17, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 17, padding: 16, gap: 12 },
+  cardHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  avatar: { width: 24, height: 24 },
   cardLabel: { color: colors.inviteText, fontSize: 13, fontWeight: '700' },
   content: { color: colors.bodyText, fontSize: 16, lineHeight: 25 },
   photo: { height: 180, borderRadius: 12, width: '100%' },
@@ -71,7 +72,6 @@ const styles = StyleSheet.create({
   reaction: { flex: 1, paddingVertical: 11, paddingHorizontal: 2, alignItems: 'center', backgroundColor: colors.selectionCard, borderRadius: 13, borderWidth: 1, borderColor: colors.inputBorder },
   selected: { backgroundColor: colors.nudgeBackground, borderColor: colors.questionAccent },
   reactionText: { color: colors.bodyText, fontSize: 11, fontWeight: '700' },
-  commentButton: { backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 14, padding: 16, alignItems: 'center' },
   commentText: { color: colors.inviteText, fontWeight: '700' },
   error: { color: colors.questionAccent },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 },

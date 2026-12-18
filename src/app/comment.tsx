@@ -6,6 +6,7 @@ import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/component
 import { LoadingView } from '@/components/LoadingView';
 import { getTodayQuestion, getVisibleAnswers, getComments, addComment, type Answer, type AnswerComment, type TodayQuestion } from '@/lib/questions';
 import { client } from '@/lib/auth';
+import { getMyFamily } from '@/lib/family';
 import { colors } from '@/theme/colors';
 
 export default function CommentScreen() {
@@ -16,15 +17,17 @@ export default function CommentScreen() {
   const [content, setContent] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [partnerName, setPartnerName] = useState('가족');
   const load = useCallback(async () => {
     try {
       const q = await getTodayQuestion();
+      const family = await getMyFamily();
       if (!q.my_answered || !q.partner_answered) return router.replace('/question');
       const uid = (await client?.auth.getUser())?.data.user?.id;
       const rows = await getVisibleAnswers(q.id);
       const a = rows.find(row => row.id === answerId && row.author_id !== uid);
       if (!a) return router.replace('/answers');
-      setQuestion(q); setAnswer(a); setComments(await getComments(a.id)); setError('');
+      setQuestion(q); setAnswer(a); setPartnerName(family?.nickname_for_partner || '가족'); setComments(await getComments(a.id)); setError('');
     } catch { setError('댓글을 불러오지 못했어요.'); }
   }, [answerId]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
@@ -39,10 +42,8 @@ export default function CommentScreen() {
     {question && answer ? <QuestionScreenFrame title="한 줄 댓글" footer={<PrimaryButton label={busy ? '등록 중…' : '댓글 등록하기'} onPress={() => void submit()} disabled={busy || !content.trim()} />}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
-        <View style={styles.card}><Text style={styles.label}>가족의 답변</Text><Text style={styles.answerText}>{answer.content}</Text></View>
-        <Text style={styles.label}>내 댓글</Text>
-        <TextInput value={content} onChangeText={setContent} multiline maxLength={100} placeholder="마음을 한 줄로 전해 보세요." placeholderTextColor={colors.secondaryText} style={styles.input} accessibilityLabel="내 댓글" />
-        <Text style={styles.count}>{content.length} / 100</Text>
+        <View style={styles.card}><Text style={styles.label}>{partnerName}의 답변</Text><Text style={styles.answerText}>{answer.content}</Text></View>
+        <View style={styles.commentCard}><Text style={styles.label}>내 댓글</Text><TextInput value={content} onChangeText={setContent} multiline maxLength={100} placeholder="마음을 한 줄로 전해 보세요." placeholderTextColor={colors.secondaryText} style={styles.input} accessibilityLabel="내 댓글" /><Text style={styles.count}>{content.length} / 100</Text></View>
         <Text style={styles.note}>등록한 댓글은 가족에게 보여요.</Text>
         {comments.map(c => <View style={styles.card} key={c.id}><Text style={styles.answerText}>{c.content}</Text></View>)}
         {!!error && <Text style={styles.error}>{error}</Text>}
@@ -53,10 +54,11 @@ export default function CommentScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   scroll: { gap: 13, paddingBottom: 24 },
-  card: { backgroundColor: colors.card, borderRadius: 17, borderWidth: 1, borderColor: colors.inputBorder, padding: 16, gap: 10 },
+  card: { backgroundColor: colors.selectionCard, borderRadius: 17, borderWidth: 1, borderColor: colors.inputBorder, padding: 16, gap: 10 },
+  commentCard: { backgroundColor: colors.selectionCard, borderRadius: 17, borderWidth: 1, borderColor: colors.inputBorder, padding: 16, gap: 10 },
   label: { fontWeight: '700', color: colors.bodyText, fontSize: 15 },
   answerText: { color: colors.bodyText, fontSize: 15, lineHeight: 24 },
-  input: { minHeight: 118, backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 16, padding: 15, fontSize: 15, color: colors.bodyText, textAlignVertical: 'top' },
+  input: { minHeight: 50, fontSize: 15, color: colors.bodyText, textAlignVertical: 'top' },
   count: { color: colors.secondaryText, textAlign: 'right', fontSize: 12 },
   note: { color: colors.secondaryText, fontSize: 12 },
   error: { color: colors.questionAccent },
