@@ -1,6 +1,6 @@
 import { client } from '@/lib/auth';
 
-export type HomeActivity = { text: string; kind: 'answer' | 'reaction'; createdAt: string };
+export type HomeActivity = { text: string; kind: 'answer' | 'reaction' | 'poke'; createdAt: string };
 export type HomeSummary = { streak: number; recentActivities: HomeActivity[] };
 
 export async function getHomeSummary(familyId: string, partnerName: string): Promise<HomeSummary> {
@@ -12,11 +12,16 @@ export async function getHomeSummary(familyId: string, partnerName: string): Pro
     .select('id,question_date').eq('family_id', familyId)
     .order('question_date', { ascending: false }).limit(100);
   if (daysError) throw daysError;
-  if (!days?.length) return { streak: 0, recentActivities: [] };
+  const { data: pokes, error: pokesError } = await client.from('notifications')
+    .select('message,created_at').eq('family_id', familyId)
+    .eq('recipient_id', userData.user.id).eq('kind', 'poke')
+    .order('created_at', { ascending: false }).limit(2);
+  if (pokesError) throw pokesError;
 
-  const { data: answers, error: answersError } = await client.from('answers')
-    .select('id,question_id,author_id,created_at').eq('family_id', familyId)
-    .in('question_id', days.map(day => day.id));
+  const { data: answers, error: answersError } = days?.length
+    ? await client.from('answers').select('id,question_id,author_id,created_at')
+      .eq('family_id', familyId).in('question_id', days.map(day => day.id))
+    : { data: [], error: null };
   if (answersError) throw answersError;
 
   const counts = new Map<string, number>();
@@ -41,6 +46,10 @@ export async function getHomeSummary(familyId: string, partnerName: string): Pro
   if (reactionsError) throw reactionsError;
   const reactionLabel: Record<string, string> = { thanks: '고마워요', funny: '웃겨요', touched: '뭉클해요' };
   const recentActivities: HomeActivity[] = [
+    ...(pokes || []).map(poke => ({
+      text: `${partnerName}님이 콕 찔렀어요. ${poke.message || ''}`.trim().slice(0, 80),
+      kind: 'poke' as const, createdAt: poke.created_at,
+    })),
     ...(reactions || []).filter(reaction => reaction.actor_id !== userData.user.id).map(reaction => ({
       text: `${partnerName}님이 내 답변에 ${reactionLabel[reaction.reaction] || '반응'}를 남겼어요.`,
       kind: 'reaction' as const, createdAt: reaction.created_at,
