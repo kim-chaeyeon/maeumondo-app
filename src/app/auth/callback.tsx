@@ -1,16 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { LoadingView } from '@/components/LoadingView';
 import { completeWebLogin } from '@/lib/auth';
-import { readPendingCode } from '@/lib/family';
+import { getMyFamily, readPendingCode, savePendingCode } from '@/lib/family';
 
 export default function AuthCallback() {
-  const [message, setMessage] = useState('로그인 확인 중…');
+  const [message, setMessage] = useState('');
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    completeWebLogin().then(async () => router.replace(await readPendingCode() ? '/invite/nickname' : '/setup')).catch(() => {
+    completeWebLogin().then(async () => {
+      const family = await getMyFamily();
+      if (family?.status === 'connected') {
+        await savePendingCode(null);
+        return router.replace('/home');
+      }
+      router.replace(await readPendingCode() ? '/invite/nickname' : family?.status === 'pending' ? '/invite/waiting' : '/setup');
+    }).catch(() => {
       setMessage('로그인을 완료하지 못했어요. 처음 화면에서 다시 시도해 주세요.');
     });
   }, []);
-  return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text>{message}</Text></View>;
+  return message ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Text>{message}</Text></View> : <LoadingView fullScreen />;
 }
