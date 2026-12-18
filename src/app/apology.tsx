@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getMyFamily } from '@/lib/family';
+import { shareApologyMessage } from '@/lib/invite-sharing';
 import { colors } from '@/theme/colors';
 
 const examples = [
@@ -24,9 +25,7 @@ export default function ApologyScreen() {
   const close = () => router.canGoBack() ? router.back() : router.replace('/home');
   const openMessages = async () => {
     try {
-      const webIos = Platform.OS === 'web' && /iPad|iPhone|iPod/.test(navigator.userAgent);
-      const url = `sms:${Platform.OS === 'ios' || webIos ? '&' : '?'}body=${encodeURIComponent(message.trim())}`;
-      await Linking.openURL(url);
+      await shareApologyMessage(message.trim());
     } catch { setPhase('failed'); }
   };
   const review = () => {
@@ -38,28 +37,28 @@ export default function ApologyScreen() {
       <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" onPress={phase === 'write' ? close : () => setPhase('write')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>마음 전하기</Text><View style={styles.back} /></View>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.intro}>
-          <Text style={styles.eyebrow}>{phase === 'write' ? '사과 문자' : phase === 'review' ? '전송 전 확인' : '문자 앱 열기 실패'}</Text>
-          <Text style={styles.title}>{phase === 'write' ? '미처 전하지 못한 말' : phase === 'review' ? '이 문구로 보낼까요?' : '문자 앱을 열지 못했어요'}</Text>
-          <Text style={styles.helper}>{phase === 'write' ? '예시에서 시작해도, 처음부터 직접 써도 좋아요.' : phase === 'review' ? '마음온도에서는 문자를 자동으로 보내지 않아요.' : '아직 문자는 보내지지 않았어요.'}</Text>
+          <Text style={styles.eyebrow}>{phase === 'write' ? '사과 메시지' : phase === 'review' ? '전송 전 확인' : '카카오톡 열기 실패'}</Text>
+          <Text style={styles.title}>{phase === 'write' ? '미처 전하지 못한 말' : phase === 'review' ? '이 문구로 보낼까요?' : '카카오톡을 열지 못했어요'}</Text>
+          <Text style={styles.helper}>{phase === 'write' ? '예시에서 시작해도, 처음부터 직접 써도 좋아요.' : phase === 'review' ? '마음온도에서는 카카오톡 메시지를 자동으로 보내지 않아요.' : '아직 메시지는 보내지지 않았어요.'}</Text>
         </View>
         {phase === 'write' ? <>
           <Text style={styles.label}>시작 문구 고르기 · 선택 사항</Text>
           <View style={styles.choices}>{examples.map(example => <Pressable key={example.label} accessibilityRole="button" onPress={() => { setMessage(example.text); setError(''); }} style={styles.choice}><Text style={styles.choiceText}>{example.label}</Text></Pressable>)}<Pressable accessibilityRole="button" onPress={() => { setMessage(''); setError(''); }} style={styles.choice}><Text style={styles.choiceText}>직접 쓰기</Text></Pressable></View>
           <Text style={styles.label}>내 말로 다듬기</Text>
           <TextInput multiline maxLength={1000} value={message} onChangeText={setMessage} placeholder="전하고 싶은 마음을 직접 적어 주세요." placeholderTextColor={colors.secondaryText} textAlignVertical="top" style={styles.input} accessibilityLabel="사과 문구 직접 작성" />
-          <Text style={styles.note}>아직 문자가 보내지지 않아요.</Text>
+          <Text style={styles.note}>아직 메시지가 보내지지 않아요.</Text>
           {error ? <Text style={styles.error}>{error}</Text> : null}
         </> : phase === 'review' ? <>
-          <View style={styles.info}><Text style={styles.label}>받는 가족</Text><Text style={styles.infoText}>{partnerName}</Text><Text style={styles.helper}>전화번호는 문자 앱에서 직접 선택해 주세요.</Text></View>
+          <View style={styles.info}><Text style={styles.label}>받는 가족</Text><Text style={styles.infoText}>{partnerName}</Text><Text style={styles.helper}>카카오톡에서 받는 사람을 직접 선택해 주세요.</Text></View>
           <View style={styles.info}><Text style={styles.label}>보낼 문구</Text><Text style={styles.infoText}>{message.trim()}</Text></View>
-          <Text style={styles.note}>문자 앱에서 수신자를 확인한 다음 전송을 눌러 주세요.</Text>
+          <Text style={styles.note}>카카오톡에서 받는 사람과 문구를 확인한 다음 전송해 주세요.</Text>
         </> : <>
-          <Text style={styles.helper}>작성한 문구는 그대로 있어요. 다시 시도하거나 문구를 복사해 원하는 메시지 앱에 붙여넣으세요.</Text>
+          <Text style={styles.helper}>작성한 문구는 그대로 있어요. 다시 시도하거나 문구를 복사해 카카오톡에 붙여넣으세요.</Text>
           <View style={styles.info}><Text style={styles.infoText}>{message.trim()}</Text></View>
         </>}
       </ScrollView>
       <View style={styles.actions}>
-        {phase === 'write' ? <PrimaryButton label="보내기 전 확인" onPress={review} /> : phase === 'review' ? <><PrimaryButton label="문자 앱 열기" onPress={() => void openMessages()} /><SecondaryButton label="문구 수정하기" onPress={() => setPhase('write')} /></> : <><PrimaryButton label="문구 복사하기" onPress={() => void Clipboard.setStringAsync(message.trim())} /><SecondaryButton label="문자 앱 다시 열기" onPress={() => void openMessages()} /></>}
+        {phase === 'write' ? <PrimaryButton label="보내기 전 확인" onPress={review} /> : phase === 'review' ? <><PrimaryButton label="카카오톡 열기" onPress={() => void openMessages()} /><SecondaryButton label="문구 수정하기" onPress={() => setPhase('write')} /></> : <><PrimaryButton label="문구 복사하기" onPress={() => void Clipboard.setStringAsync(message.trim())} /><SecondaryButton label="카카오톡 다시 열기" onPress={() => void openMessages()} /></>}
       </View>
     </KeyboardAvoidingView>
   </SafeAreaView>;

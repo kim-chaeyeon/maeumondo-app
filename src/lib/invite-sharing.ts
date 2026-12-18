@@ -72,3 +72,16 @@ export async function sharePokeMessage(message: string) {
   }
   await Share.share({ message: `${text}\n${inviteBase}` });
 }
+
+export async function shareApologyMessage(message: string) {
+  if (Platform.OS === 'web') {
+    await prepareKakaoShare();
+    window.Kakao!.Share.sendDefault({
+      objectType: 'text', text: message,
+      link: { webUrl: inviteBase, mobileWebUrl: inviteBase },
+      buttonTitle: '마음온도 열기',
+    });
+    return;
+  }
+  await Share.share({ message });
+}
