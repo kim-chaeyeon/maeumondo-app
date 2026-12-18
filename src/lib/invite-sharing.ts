@@ -62,3 +62,13 @@ export async function shareInviteCode(code: string) {
   }
   await Share.share({ message });
 }
+
+export async function sharePokeMessage(message: string) {
+  const text = `마음온도에서 가족이 응원을 보냈어요.\n${message}`;
+  if (Platform.OS === 'web') {
+    await prepareKakaoShare();
+    window.Kakao!.Share.sendDefault({ objectType: 'text', text, link: { webUrl: inviteBase, mobileWebUrl: inviteBase }, buttonTitle: '마음온도 열기' });
+    return;
+  }
+  await Share.share({ message: `${text}\n${inviteBase}` });
+}

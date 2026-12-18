@@ -28,6 +28,7 @@ function timeLabel(iso: string) {
 }
 
 export default function NotificationsScreen() {
+  const close = () => router.canGoBack() ? router.back() : router.replace('/home');
   const [items, setItems] = useState<FamilyNotification[] | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
   const [error, setError] = useState('');
@@ -59,14 +60,14 @@ export default function NotificationsScreen() {
             <View style={styles.cardBody}>
               <View style={styles.cardTop}><Text style={styles.kind}>{kind}</Text><Text style={styles.time}>{timeLabel(item.created_at)}</Text></View>
               <Text style={styles.cardTitle}>{title}</Text>
-              <Text style={styles.description}>{description}</Text>
+              <Text style={styles.description}>{item.kind === 'poke' && item.message ? item.message : description}</Text>
               <Pressable accessibilityRole="button" onPress={() => void open(item)} style={styles.action}><Text style={styles.actionText}>{action}</Text></Pressable>
             </View>
           </View>;
         }) : <View style={styles.empty}><Text style={styles.description}>아직 받은 알림이 없어요.</Text></View>}
         {error ? <Pressable onPress={() => void load()}><Text style={styles.error}>{error} 다시 시도하기</Text></Pressable> : null}
       </ScrollView>
-      <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={close} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable>
     </View> : error ? <Pressable style={styles.empty} onPress={() => void load()}><Text style={styles.error}>{error}</Text><Text>다시 시도하기</Text></Pressable> : <LoadingView />}
   </SafeAreaView>;
 }

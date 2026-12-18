@@ -78,7 +78,7 @@ function FamilySummaryCard({ role, myName, streak }: { role: Family['role']; myN
             <Text style={styles.familyName} numberOfLines={1}>{myName}</Text>
             <View style={styles.streak}><Icon source={assets.flame} size={15} /><Text style={styles.streakText}>{streak > 0 ? `${streak}일 연속 문답 중!` : '함께 첫 문답을 시작해요'}</Text></View>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => soon('콕 찌르기')} style={styles.poke}><Icon source={assets.spark} size={14} /><Text style={styles.pokeText}>콕 찌르기</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/poke')} style={styles.poke}><Icon source={assets.spark} size={14} /><Text style={styles.pokeText}>콕 찌르기</Text></Pressable>
         </View>;
 }
 
