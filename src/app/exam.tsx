@@ -10,6 +10,7 @@ import { colors } from '@/theme/colors';
 
 const icons = { home: require('../../assets/figma/home/home.png'), photo: require('../../assets/figma/home/photo.png'), sheet: require('../../assets/figma/home/sheet.png'), user: require('../../assets/figma/home/user.png') };
 const art = require('../../assets/figma/characters/holding-hands.png');
+const ticketArt = require('../../assets/figma/exam/ticket.png');
 export default function ExamScreen() {
   const insets = useSafeAreaInsets();
   const [family, setFamily] = useState<Family | null>(null);
@@ -64,7 +65,7 @@ export default function ExamScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {['idle','cancelled','declined','expired'].includes(state.status) && <>
           {state.status !== 'idle' && <View style={styles.notice}><Text style={styles.noticeTitle}>{state.status === 'expired' ? '도전장 만료' : state.status === 'cancelled' ? '도전 취소 완료' : '도전 거절'}</Text><Text style={styles.detail}>{state.status === 'expired' ? '이 도전장은 만료됐어요. 새 도전장을 보낼 수 있어요.' : '원할 때 다시 도전할 수 있어요.'}</Text></View>}
-          <View style={styles.hero}><Text style={styles.chip}>티켓 {state.tickets || 0}장 보유</Text><View style={styles.artBox}><Image source={art} resizeMode="contain" style={styles.art} /></View><Text style={styles.heroTitle}>가족 능력 고사</Text><Text style={styles.detail}>서로가 남긴 문답으로 만든 퀴즈예요.</Text></View>
+          <View style={styles.hero}><Text style={styles.chip}>티켓 {state.tickets || 0}장 보유</Text><View style={styles.artBox}><Image source={ticketArt} resizeMode="contain" style={styles.art} /></View><Text style={styles.heroTitle}>가족 능력 고사</Text><Text style={styles.detail}>서로가 남긴 문답으로 만든 퀴즈예요.</Text></View>
           <View style={styles.card}><Text style={styles.cardTitle}>도전을 보낼 가족</Text><Text style={styles.partner}>{partner}</Text><View style={styles.stats}><Text style={styles.stat}>3{`\n`}라운드</Text><Text style={styles.stat}>4{`\n`}선택지</Text><Text style={styles.stat}>20초{`\n`}문제당</Text></View></View>
           <Text style={styles.hint}>상대가 수락하면 함께 퀴즈를 시작해요.</Text>
           {(state.tickets || 0) < 1 && <Text style={styles.hint}>함께 끝낸 문답 {state.completed_questions || 0}개 · 5개마다 티켓 1장</Text>}
