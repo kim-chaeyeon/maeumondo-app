@@ -13,6 +13,9 @@
     },
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "web": {
+      "favicon": "./assets/figma/characters/clover-parent.png"
+    },
     "plugins": [
       "expo-router",
       [

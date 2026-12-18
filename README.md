@@ -8,6 +8,10 @@ Grok Build(Cursor)에서 이 폴더를 엽니다. Expo SDK 58, Expo Router, Type
 
 1. 새로 받은 환경에서는 `npm ci`로 의존성을 설치합니다.
 2. `npm start`로 Expo Go용 개발 서버를 실행합니다. 웹에서 확인하려면 `npm run web`을 실행합니다. iPhone 전용 개발 앱을 설치한 뒤에는 `npm run start:dev`를 사용합니다.
+
+폰의 Expo Go에 개발 서버가 보이지 않으면 Mac과 폰을 같은 Wi-Fi에 연결하고 `npm start -- --lan --port 8081`로 실행합니다. Expo Go에서 터미널의 QR을 다시 스캔하거나 `exp://<Mac의 Wi-Fi 주소>:8081`을 입력합니다. `--localhost`로 시작한 서버는 폰에서 찾을 수 없습니다.
+
+무료로 카카오 로그인을 계속 사용하려면 iPhone Safari에서 [공개 마음온도 웹 앱](https://maeumondo-family-invite.smartoffer256.chatgpt.site)을 엽니다. Safari 공유 메뉴에서 홈 화면에 추가할 수 있습니다. iOS가 ‘웹 앱으로 열기’를 제안하면 끄고 Safari 바로가기로 추가해야 Safari 로그인 기록을 계속 사용할 수 있습니다. 웹 배포는 `npm run export:web`으로 홈 화면 아이콘을 포함해 만듭니다.
 3. `npm run typecheck`로 타입을 검사합니다.
 
 시작 화면에서 카카오 로그인을 검증할 수 있습니다. 처음 로그인하면 역할·애칭 설정으로, 가족 연결을 완료한 뒤 다시 열면 홈 화면으로 이동합니다. Expo Go에서는 카카오 버튼이 공개 웹 앱을 열어 로그인합니다. iPhone 앱 안으로 인증 결과가 돌아오려면 전용 개발 앱이 필요합니다. 현재 Apple 개발자 서명 설정이 없어 iPhone 개발 빌드의 로그인 복귀는 아직 검증하지 않았습니다.
