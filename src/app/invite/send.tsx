@@ -17,7 +17,7 @@ export default function InviteSend() {
   return () => { live = false; }; }, []);
   useEffect(() => { let live = true; Promise.all([readOwnCode(), getMyFamily()]).then(([saved, family]) => {
     if (!live) return;
-    if (family?.status === 'connected') return router.replace('/invite/connected');
+    if (family?.status === 'connected') return router.replace('/home');
     if (family?.status !== 'pending') return router.replace('/setup');
     if (!saved) return router.replace('/invite/waiting');
     setCode(saved); setRole(family.role);

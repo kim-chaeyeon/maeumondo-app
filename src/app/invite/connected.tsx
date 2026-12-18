@@ -36,7 +36,7 @@ export default function FamilyConnected() {
             <Text style={styles.questionTag}>01  첫 질문 미리보기</Text>
             <Text style={styles.question}>{'가장 행복했던 순간은\n언제였나요?'}</Text>
           </View>
-          <ActionButton label="첫 질문에 답하러 가기  →" onPress={() => setMessage('첫 질문은 홈 화면 단계에서 열려요.')} />
+          <ActionButton label="홈으로 가기  →" onPress={() => router.replace('/home')} />
           {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
         </View>
       </View>

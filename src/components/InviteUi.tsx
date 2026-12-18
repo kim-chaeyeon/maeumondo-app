@@ -11,9 +11,7 @@ export function InvitePage({ children, bottom, title, step, back = true }: {
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
-          {step ? <><View style={styles.stepRow}>
-            <Text style={styles.eyebrow}>{title || '가족 초대하기'}</Text><Text style={styles.step}>{step}</Text>
-          </View><View style={styles.progress}><View style={styles.progressOn} /><View style={step === '02 / 02' ? styles.progressOn : styles.progressOff} /></View></>
+          {step ? <InviteStepHeader title={title || '가족 초대하기'} step={step} />
             : <View style={styles.nav}><Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>{back ? '‹' : ''}</Text></Pressable><Text style={styles.navTitle}>{title || '가족 초대'}</Text><View style={styles.back} /></View>}
           <View style={styles.body}>{children}</View>
           {bottom ? <View style={styles.bottom}>{bottom}</View> : null}
@@ -21,6 +19,12 @@ export function InvitePage({ children, bottom, title, step, back = true }: {
       </ScrollView>
     </KeyboardAvoidingView>
   </SafeAreaView>;
+}
+
+export function InviteStepHeader({ title, step }: { title: string; step: string }) {
+  return <><View style={styles.stepRow}>
+    <Text style={styles.eyebrow}>{title}</Text><Text style={styles.step}>{step}</Text>
+  </View><View style={styles.progress}><View style={styles.progressOn} /><View style={step === '02 / 02' ? styles.progressOn : styles.progressOff} /></View></>;
 }
 
 export function ActionButton({ label, onPress, secondary = false, disabled = false, yellow = false }: {

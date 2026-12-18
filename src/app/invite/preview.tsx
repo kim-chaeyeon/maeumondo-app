@@ -19,7 +19,7 @@ export default function InvitePreviewScreen() {
         const family = await getMyFamily();
         if (family?.status === 'connected') {
           await savePendingCode(null);
-          if (live) router.replace('/invite/connected');
+          if (live) router.replace('/home');
           return;
         }
       }

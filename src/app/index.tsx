@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { KakaoLogin } from '@/components/KakaoLogin';
+import { LoadingView } from '@/components/LoadingView';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
@@ -27,7 +28,7 @@ export default function StartScreen() {
         const family = await getMyFamily();
         if (family?.status === 'connected') {
           await savePendingCode(null);
-          return router.replace('/invite/connected');
+          return router.replace('/home');
         }
         router.replace(await readPendingCode() ? '/invite/nickname' : '/setup');
       })
@@ -42,7 +43,7 @@ export default function StartScreen() {
           const family = await getMyFamily();
           if (family?.status === 'connected') {
             await savePendingCode(null);
-            return router.replace('/invite/connected');
+            return router.replace('/home');
           }
         }
       } catch { /* Guest invite links still open the preview. */ }
@@ -74,7 +75,7 @@ export default function StartScreen() {
           const family = await getMyFamily();
           if (family?.status === 'connected') {
             await savePendingCode(null);
-            return router.replace('/invite/connected');
+            return router.replace('/home');
           }
           if (await readPendingCode()) return router.replace('/invite/preview');
           router.replace(family?.status === 'pending' ? '/invite/waiting' : '/setup');
@@ -92,7 +93,7 @@ export default function StartScreen() {
   const fontSize = Math.round(Math.max(24, Math.min(36, design.fontSize * scale)));
   const lineHeight = Math.ceil(fontSize * design.lineHeight / design.fontSize);
 
-  if (!ready) return <SafeAreaView style={styles.screen} />;
+  if (!ready) return <LoadingView fullScreen />;
 
   return (
     <SafeAreaView style={styles.screen}>

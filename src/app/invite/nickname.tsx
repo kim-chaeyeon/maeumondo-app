@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { acceptInvite, familyError, getMyFamily, previewInvite, readPendingCode, savePendingCode, type Role } from '@/lib/family';
 import { client } from '@/lib/auth';
 import { colors } from '@/theme/colors';
+import { NicknameField } from '@/components/NicknameField';
 
 export default function InviteNicknameScreen() {
   const [code, setCode] = useState('');
@@ -17,7 +18,7 @@ export default function InviteNicknameScreen() {
     const family = await getMyFamily().catch(() => null);
     if (family?.status === 'connected') {
       await savePendingCode(null);
-      if (live) router.replace('/invite/connected');
+      if (live) router.replace('/home');
       return;
     }
     const pending = await readPendingCode();
@@ -66,11 +67,7 @@ export default function InviteNicknameScreen() {
       <View style={styles.circle} />
       <Image source={partnerRole === 'parent' ? require('../../../assets/figma/characters/clover-parent.png') : require('../../../assets/figma/characters/sprout-child.png')} resizeMode="contain" style={styles.character} />
     </View>
-    <View style={[inviteStyles.card, styles.card]}>
-      <Text style={inviteStyles.label}>상대방에게 지어줄 애칭</Text>
-      <TextInput accessibilityLabel="상대방에게 지어줄 애칭" autoCorrect={false} maxLength={20} placeholder="우리집 보물" placeholderTextColor={colors.secondaryText} onChangeText={setNickname} value={nickname} style={inviteStyles.input} />
-      <Text style={inviteStyles.hint}>서로 연결되면 애칭이 공개돼요.</Text>
-    </View>
+    <NicknameField style={styles.card} value={nickname} onChangeText={setNickname} placeholder="우리집 보물" />
     <Text style={[inviteStyles.note, styles.note]}>애칭은 연결 후에도 언제든 바꿀 수 있어요.</Text>
     {message ? <Text accessibilityLiveRegion="polite" style={inviteStyles.error}>{message}</Text> : null}
   </InvitePage>;

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { LoadingView } from '@/components/LoadingView';
 import { router, useLocalSearchParams } from 'expo-router';
 import { normalizeCode, savePendingCode } from '@/lib/family';
 
@@ -11,5 +11,5 @@ export default function InviteLink() {
     savePendingCode(normalized).then(() => router.replace('/invite/preview'))
       .catch(() => router.replace('/invite/code'));
   }, [code]);
-  return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}><Text>초대장을 여는 중…</Text></View>;
+  return <LoadingView fullScreen />;
 }
