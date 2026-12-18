@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { client, expoGo, login } from '@/lib/auth';
 import { colors } from '@/theme/colors';
 import { LoadingView } from '@/components/LoadingView';
+import { readPendingCode } from '@/lib/family';
 
 export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작하기', compact = false }: {
   afterLogin?: '/setup' | '/invite/preview' | '/invite/nickname'; label?: string; compact?: boolean;
@@ -14,14 +15,19 @@ export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작
   async function handlePress() {
     if (busy) return;
     if (!client) return setMessage('카카오 로그인 연결을 준비하고 있어요.');
-    if (expoGo) return setMessage('로그인은 개발용 앱이나 웹에서 확인해 주세요.');
     setBusy(true);
     setMessage('');
     try {
+      if (expoGo) {
+        const code = await readPendingCode();
+        const site = 'https://maeumondo-family-invite.smartoffer256.chatgpt.site/';
+        await Linking.openURL(code ? `${site}?code=${encodeURIComponent(code)}` : site);
+        return;
+      }
       if (!(await login())) setMessage('로그인을 취소했어요.');
       else if (Platform.OS !== 'web') router.replace(afterLogin);
     } catch {
-      setMessage('로그인에 실패했어요. 다시 시도해 주세요.');
+      setMessage(expoGo ? '브라우저를 열지 못했어요. 다시 시도해 주세요.' : '로그인에 실패했어요. 다시 시도해 주세요.');
     } finally { setBusy(false); }
   }
 
