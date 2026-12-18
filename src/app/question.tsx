@@ -28,13 +28,13 @@ export default function QuestionScreen() {
   let headline = '아직 답변이 없어요';
   let description = '기억나는 순간을 한 줄로 적어 보세요.';
   if (!my && partner) { headline = '상대의 답변은 잠겨 있어요'; description = `내 답변을 남기면 ${family?.nickname_for_partner || '가족'}의 이야기를 함께 볼 수 있어요.`; }
-  if (my && !partner) { headline = '내 답변을 남겼어요'; description = `${family?.nickname_for_partner || '가족'}이 답변하면 두 사람의 이야기가 함께 열려요.`; }
+  if (my && !partner) { headline = '내 답변을 남겼어요'; description = `${family?.nickname_for_partner || '가족'}이 답변하기 전에는\n두 사람의 이야기가 열리지 않아요.`; }
   if (my && partner) { headline = '서로의 답변이 열렸어요'; description = '두 사람의 이야기를 함께 확인할 수 있어요.'; }
   const label = my && partner ? '서로의 답변 보기' : my ? '내 답변 보기' : '내 답변 작성하기';
   const next = () => router.push(my && partner ? '/answers' : '/answer');
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question && family ? <QuestionScreenFrame title="오늘의 질문" footer={<><PrimaryButton label={label} onPress={next} /><Text style={styles.footerText}>두 사람 모두 답하면 서로의 답변이 열려요.</Text></>}>
+    {question && family ? <QuestionScreenFrame title="오늘의 질문" footer={<PrimaryButton label={label} onPress={next} />}>
       <QuestionHeading date={question.question_date} prompt={question.prompt} />
       <Text style={styles.sectionTitle}>가족의 답변</Text>
       <View style={styles.statusRow}><AnswerStatus name="나" answered={my} /><AnswerStatus name={family.nickname_for_partner} answered={partner} /></View>
@@ -46,13 +46,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   sectionTitle: { color: colors.bodyText, fontSize: 18, fontWeight: '700' },
   statusRow: { flexDirection: 'row', gap: 9 },
-  message: { backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 16, padding: 17, gap: 8 },
+  message: { backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 16, padding: 17, gap: 8, minHeight: 112 },
   locked: { backgroundColor: colors.background, borderRadius: 9, padding: 11, gap: 7 },
   lockedLine: { width: '85%', height: 7, borderRadius: 5, backgroundColor: colors.unansweredBackground },
   character: { width: 58, height: 58, position: 'absolute', right: 8, bottom: 8 },
   headline: { color: colors.bodyText, fontSize: 16, fontWeight: '700' },
   description: { color: colors.secondaryText, fontSize: 13, lineHeight: 21 },
-  footerText: { color: colors.secondaryText, textAlign: 'center', fontSize: 12 },
   error: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 20 },
   retry: { color: colors.questionAccent, fontWeight: '700' },
 });

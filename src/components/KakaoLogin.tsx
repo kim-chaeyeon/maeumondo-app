@@ -42,7 +42,7 @@ export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작
 }
 
 const styles = StyleSheet.create({
-  area: { width: '96%', maxWidth: 400, marginTop: 14, gap: 10 },
+  area: { width: '100%', maxWidth: 400, gap: 10 },
   compactArea: { width: '100%', maxWidth: 420, marginTop: 0 },
   login: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.kakao, borderRadius: 22, minHeight: 60, justifyContent: 'center', padding: 12 },
   compactLogin: { minHeight: 54, borderRadius: 16 },

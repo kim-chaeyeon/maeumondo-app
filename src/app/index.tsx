@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { KakaoLogin } from '@/components/KakaoLogin';
 import { LoadingView } from '@/components/LoadingView';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 import { client, completeWebLogin, watchRefresh } from '@/lib/auth';
@@ -14,8 +14,7 @@ const design = {
   logoWidth: 242,
   familyWidth: 324,
   fontSize: 31,
-  lineHeight: 38,
-  gap: 15,
+  lineHeight: 40,
 };
 
 export default function StartScreen() {
@@ -92,7 +91,7 @@ export default function StartScreen() {
   const safeWidth = width - insets.left - insets.right;
   const safeHeight = height - insets.top - insets.bottom;
   // 짧은 화면에서는 그림부터 줄이고 글자 확대 시에는 스크롤을 허용합니다.
-  const scale = Math.min(safeWidth / design.width, Math.max(0.72, safeHeight / 600), 1.2);
+  const scale = Math.min(safeWidth / design.width, Math.max(0.72, safeHeight / 782), 1.2);
   const fontSize = Math.round(Math.max(24, Math.min(36, design.fontSize * scale)));
   const lineHeight = Math.ceil(fontSize * design.lineHeight / design.fontSize);
 
@@ -101,7 +100,7 @@ export default function StartScreen() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[styles.content, { gap: Math.round(design.gap * scale) }]}
+        contentContainerStyle={[styles.content, { paddingTop: (Platform.OS === 'web' ? 128 : 84) * scale }]}
         contentInsetAdjustmentBehavior="never"
         alwaysBounceVertical={false}>
         <Image
@@ -111,16 +110,16 @@ export default function StartScreen() {
           resizeMode="contain"
           style={{ width: design.logoWidth * scale, height: 112 * scale }}
         />
-        <Text accessibilityRole="header" style={[styles.title, { fontSize, lineHeight }]}>
+        <Text accessibilityRole="header" style={[styles.title, { fontSize, lineHeight, marginTop: 10 * scale }]}>
           {'우리가 서로를\n알아가는 시간'}
         </Text>
         <Image
           source={require('../../assets/figma/characters/holding-hands.png')}
           resizeMode="contain"
-          style={{ width: design.familyWidth * scale, height: 230 * scale }}
+          style={{ width: design.familyWidth * scale, height: 230 * scale, marginTop: 7 * scale }}
         />
-        <KakaoLogin />
-        <Pressable accessibilityRole="button" onPress={() => router.push('/invite/code')} style={styles.codeLink}>
+        <View style={{ width: 312 * scale, marginTop: 39 * scale }}><KakaoLogin /></View>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/invite/code')} style={[styles.codeLink, { width: 265 * scale, marginTop: 12 * scale }]}>
           <Text style={styles.codeText}>가족에게 초대 코드를 받았나요?  <Text style={styles.underline}>코드 입력하기</Text></Text>
         </Pressable>
       </ScrollView>
@@ -132,14 +131,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.primary },
   content: {
     flexGrow: 1,
-    justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: Platform.OS === 'web' ? 80 : 16,
     paddingBottom: 16,
     paddingHorizontal: '5%',
   },
   title: { color: colors.introText, textAlign: 'center', fontWeight: '700', width: '100%' },
-  codeLink: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10 },
+  codeLink: { minHeight: 48, justifyContent: 'center' },
   codeText: { color: colors.introText, fontSize: 13, textAlign: 'center' },
   underline: { textDecorationLine: 'underline', fontWeight: '700' },
 });

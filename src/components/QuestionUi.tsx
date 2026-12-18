@@ -48,10 +48,10 @@ const styles = StyleSheet.create({
   prompt: { color: colors.bodyText, fontSize: 24, lineHeight: 34, fontWeight: '700' },
   compactPrompt: { fontSize: 17, lineHeight: 26 },
   answerPrompt: { textAlign: 'center' },
-  status: { flex: 1, backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 14, padding: 14, gap: 6 },
+  status: { flex: 1, minHeight: 82, backgroundColor: colors.selectionCard, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 14, padding: 14, gap: 6 },
   statusChip: { alignSelf: 'flex-start', backgroundColor: colors.nudgeBackground, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 13 },
   statusDone: { backgroundColor: colors.answerBackground },
   statusName: { fontSize: 12, color: colors.secondaryText },
-  statusLabel: { fontSize: 14, fontWeight: '700', color: colors.bodyText },
+  statusLabel: { fontSize: 11, lineHeight: 16, fontWeight: '700', color: colors.bodyText },
   statusDoneText: { color: colors.completedText },
 });

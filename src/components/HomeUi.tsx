@@ -99,12 +99,17 @@ function DailyQuestionCard({ date, partnerName, question }: { date: string; part
           <View style={styles.questionTop}><Text style={styles.questionTag}>오늘의 질문</Text><Text style={styles.date}>{date}</Text></View>
           <Text style={styles.questionTitle}>{question.prompt}</Text>
           <View style={styles.answerRow}>
-            <View style={[styles.answerState, question.my_answered && styles.answeredState]}><Text style={styles.answerPerson}>나</Text><View style={styles.answerStatus}><Icon source={assets.clock} size={15} /><Text style={styles.answerLabel}>{question.my_answered ? '답변 완료' : '미답변'}</Text></View></View>
-            <View style={[styles.answerState, question.partner_answered && styles.answeredState]}><Text style={styles.answerPerson} numberOfLines={1}>{partnerName}</Text><View style={styles.answerStatus}><Icon source={assets.clock} size={15} /><Text style={styles.answerLabel}>{question.partner_answered ? '답변 완료' : '미답변'}</Text></View></View>
+            <View style={[styles.answerState, myAnswered && styles.answeredState]}><Text style={[styles.answerPerson, myAnswered && styles.answeredText]}>나</Text><View style={styles.answerStatus}><AnswerStateIcon answered={myAnswered} /><Text style={[styles.answerLabel, myAnswered && styles.answeredText]}>{myAnswered ? '답변 완료' : '미답변'}</Text></View></View>
+            <View style={[styles.answerState, partnerAnswered && styles.answeredState]}><Text style={[styles.answerPerson, partnerAnswered && styles.answeredText]} numberOfLines={1}>{partnerName}</Text><View style={styles.answerStatus}><AnswerStateIcon answered={partnerAnswered} /><Text style={[styles.answerLabel, partnerAnswered && styles.answeredText]}>{partnerAnswered ? '답변 완료' : '미답변'}</Text></View></View>
           </View>
-          <View style={styles.questionHint}><Icon source={assets.pen} size={16} /><Text style={styles.questionHintText}>{hint}</Text></View>
+          <View style={[styles.questionHint, myAnswered && partnerAnswered && styles.completedHint]}><Icon source={assets.pen} size={16} /><Text style={[styles.questionHintText, myAnswered && partnerAnswered && styles.answeredText]}>{hint}</Text></View>
           <Pressable accessibilityRole="button" onPress={openQuestion} style={styles.answerButton}><Text style={styles.answerButtonText}>{buttonLabel}</Text><Icon source={assets.arrow} size={17} /></Pressable>
         </View>;
+}
+
+function AnswerStateIcon({ answered }: { answered: boolean }) {
+  if (!answered) return <Icon source={assets.clock} size={15} />;
+  return <View style={styles.completedIcon}><Text style={styles.completedCheck}>✓</Text></View>;
 }
 
 function HeartShortcut() {
@@ -165,10 +170,14 @@ const styles = StyleSheet.create({
   answerRow: { flexDirection: 'row', gap: 8 },
   answerState: { flex: 1, minWidth: 0, borderRadius: 12, backgroundColor: colors.unansweredBackground, paddingHorizontal: 11, paddingVertical: 7, gap: 2 },
   answeredState: { backgroundColor: colors.answerBackground },
+  answeredText: { color: '#375841' },
+  completedIcon: { width: 12, height: 12, borderWidth: 1, borderColor: '#375841', borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  completedCheck: { color: '#375841', fontSize: 9, lineHeight: 11, fontWeight: '700' },
   answerPerson: { color: colors.secondaryText, fontSize: 11, lineHeight: 16 },
   answerStatus: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   answerLabel: { color: colors.bodyText, fontSize: 12, fontWeight: '700', lineHeight: 19 },
   questionHint: { height: 39, borderRadius: 10, backgroundColor: colors.unansweredBackground, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  completedHint: { backgroundColor: colors.answerBackground },
   questionHintText: { color: colors.secondaryText, fontSize: 12 },
   answerButton: { height: 48, borderRadius: 15, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   answerButtonText: { color: colors.titleText, fontSize: 15, fontWeight: '700' },
