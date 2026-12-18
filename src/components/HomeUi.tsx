@@ -108,7 +108,7 @@ function DailyQuestionCard({ date, partnerName, question }: { date: string; part
 }
 
 function HeartShortcut() {
-  return <Pressable accessibilityRole="button" onPress={() => soon('마음 전하기')} style={styles.heartCard}>
+  return <Pressable accessibilityRole="button" onPress={() => router.push('/apology')} style={styles.heartCard}>
           <View style={styles.heartIcon}><Image source={assets.letter} resizeMode="contain" style={styles.letter} /></View>
           <View style={styles.heartText}><Text style={styles.heartTitle}>마음 전하기</Text><Text style={styles.heartSubtitle}>가족에게 사과 문자 쓰기</Text></View>
           <Text style={styles.chevron}>›</Text>
