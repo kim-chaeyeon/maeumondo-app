@@ -42,7 +42,7 @@ export default function MemoriesScreen() {
         </> : photos.length ? <View style={styles.photoGrid}>{photos.map(file => <Pressable key={file.id} accessibilityRole="button" accessibilityLabel={`${file.memory.date} 추억 사진 보기`} onPress={() => router.push({ pathname: '/memories/detail', params: { id: file.memory.id } })} style={styles.photoTile}><Image source={{ uri: file.url }} style={styles.photo} resizeMode="cover" /><Text style={styles.photoDate}>{Number(file.memory.date.slice(5, 7))}월 {Number(file.memory.date.slice(-2))}일</Text></Pressable>)}</View> : <Empty filtered={false} photos onPress={() => router.push('/question')} />}
       </>}
     </ScrollView>
-    <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 12) }]}><Tab icon={icons.home} label="홈" onPress={() => router.replace('/home')} /><Tab icon={icons.photo} label="추억" active onPress={() => {}} /><Tab icon={icons.sheet} label="시험" onPress={() => {}} /><Tab icon={icons.user} label="마이" onPress={() => {}} /></View>
+    <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 12) }]}><Tab icon={icons.home} label="홈" onPress={() => router.replace('/home')} /><Tab icon={icons.photo} label="추억" active onPress={() => {}} /><Tab icon={icons.sheet} label="시험" onPress={() => {}} /><Tab icon={icons.user} label="마이" onPress={() => router.push('/my')} /></View>
   </View></SafeAreaView>;
 }
 function Empty({ filtered, photos = false, onPress }: { filtered: boolean; photos?: boolean; onPress: () => void }) {

@@ -73,6 +73,11 @@ export async function getMyFamily(): Promise<Family | null> {
   return data as Family | null;
 }
 
+export async function updatePartnerNickname(nickname: string) {
+  const { error } = await db().rpc('update_my_partner_nickname', { p_nickname: nickname.trim() });
+  if (error) throw error;
+}
+
 export async function createFamily(role: Role, nickname: string): Promise<Invite> {
   const { data, error } = await db().rpc('create_family_and_invite', { p_role: role, p_nickname: nickname.trim() });
   if (error) throw error;

@@ -1,0 +1,27 @@
+import { useCallback, useState } from 'react';
+import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { SettingButton, SettingFrame } from '@/components/SettingFrame';
+import { getMyFamily, updatePartnerNickname, type Family } from '@/lib/family';
+
+export default function NicknameScreen() {
+  const [family, setFamily] = useState<Family | null>(null);
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  useFocusEffect(useCallback(() => { void getMyFamily().then(f => { setFamily(f); setValue(f?.nickname_for_partner || ''); }).catch(() => setError('가족 정보를 불러오지 못했어요.')); }, []));
+  async function save() {
+    if (!value.trim() || value.trim().length > 20) return setError('애칭을 1~20자로 입력해 주세요.');
+    setBusy(true); setError('');
+    try { await updatePartnerNickname(value); router.back(); }
+    catch { setError('애칭을 저장하지 못했어요. 다시 시도해 주세요.'); }
+    finally { setBusy(false); }
+  }
+  return <SettingFrame title="상대 애칭 재설정" footer={<SettingButton label={busy ? '저장 중…' : '애칭 저장하기'} disabled={busy || !family} onPress={() => void save()} />}>
+    <View style={styles.heading}><Text style={styles.title}>상대방을 어떻게 부를까요?</Text><Text style={styles.helper}>새 애칭은 가족 화면에 바로 반영돼요.</Text></View>
+    <View style={styles.card}><View style={styles.row}><Image source={family?.partner_role === 'parent' ? require('../../../assets/figma/characters/clover-parent.png') : require('../../../assets/figma/characters/sprout-child.png')} resizeMode="contain" style={styles.avatar} /><View><Text style={styles.helper}>지금 쓰는 애칭</Text><Text style={styles.current}>{family?.nickname_for_partner || '불러오는 중…'}</Text></View></View></View>
+    <View style={styles.card}><Text style={styles.label}>새 애칭</Text><TextInput accessibilityLabel="새 애칭" value={value} onChangeText={setValue} maxLength={20} style={styles.input} /><Text style={styles.helper}>1~20자로 입력해 주세요.</Text></View>
+    {!!error && <Text style={styles.error}>{error}</Text>}
+  </SettingFrame>;
+}
+const styles = StyleSheet.create({ heading: { gap: 6 }, title: { color: '#35241E', fontSize: 24, fontWeight: '700' }, helper: { color: '#6F5246', fontSize: 14, lineHeight: 22 }, card: { backgroundColor: '#FFFCF6', borderWidth: 1, borderColor: '#E8D1C3', borderRadius: 20, padding: 16, gap: 8 }, row: { flexDirection: 'row', alignItems: 'center', gap: 10 }, avatar: { width: 48, height: 48 }, current: { color: '#35241E', fontSize: 17, fontWeight: '700' }, label: { color: '#35241E', fontSize: 15, fontWeight: '700' }, input: { height: 48, backgroundColor: '#FFFCF6', borderWidth: 1, borderColor: '#FA7959', borderRadius: 12, paddingHorizontal: 12, color: '#35241E', fontSize: 16 }, error: { color: '#C2452D', fontSize: 14 } });

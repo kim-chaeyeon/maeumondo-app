@@ -64,7 +64,7 @@ function HomeHeader({ role }: { role: Family['role'] }) {
         <Image source={assets.logo} resizeMode="contain" style={styles.logo} accessibilityLabel="마음온도" />
         <View style={styles.headerActions}>
           <Pressable accessibilityRole="button" accessibilityLabel="알림" onPress={() => router.push('/notifications')} style={styles.headerButton}><Icon source={assets.bell} size={22} /></Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="내 프로필" onPress={() => soon('내 프로필')} style={styles.headerButton}>
+          <Pressable accessibilityRole="button" accessibilityLabel="내 프로필" onPress={() => router.push('/my')} style={styles.headerButton}>
             <View style={styles.profile}><Character role={role} size={34} /></View>
           </Pressable>
         </View>
@@ -136,7 +136,7 @@ function HomeTabBar({ bottomInset }: { bottomInset: number }) {
         <Tab icon={assets.home} label="홈" active onPress={() => {}} />
         <Tab icon={assets.photo} label="추억" onPress={() => router.push('/memories')} />
         <Tab icon={assets.sheet} label="시험" onPress={() => soon('시험')} />
-        <Tab icon={assets.user} label="마이" onPress={() => soon('마이')} />
+        <Tab icon={assets.user} label="마이" onPress={() => router.push('/my')} />
       </View>;
 }
 
