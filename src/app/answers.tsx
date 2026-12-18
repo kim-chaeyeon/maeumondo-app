@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAudioPlayer } from 'expo-audio';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
 import { LoadingView } from '@/components/LoadingView';
 import { getMyFamily, type Family } from '@/lib/family';
@@ -55,8 +54,7 @@ function AnswerCard({ label, role, answer, media }: { label: string; role: 'pare
   return <View style={styles.card}><View style={styles.cardHeading}><Image source={role === 'parent' ? require('../../assets/figma/characters/clover-parent.png') : require('../../assets/figma/characters/sprout-child.png')} style={styles.avatar} resizeMode="contain" /><Text style={styles.cardLabel}>{label}</Text></View><Text style={styles.content}>{answer.content}</Text>{media.map(file => file.kind === 'photo' ? <Image key={file.id} source={{ uri: file.url }} style={styles.photo} resizeMode="cover" /> : <AudioAttachment key={file.id} url={file.url} />)}</View>;
 }
 function AudioAttachment({ url }: { url: string }) {
-  const player = useAudioPlayer(url);
-  return <Pressable onPress={() => player.play()}><Text style={styles.commentText}>▶ 음성 답변 듣기</Text></Pressable>;
+  return <Pressable onPress={() => void Linking.openURL(url)}><Text style={styles.commentText}>▶ 음성 답변 듣기</Text></Pressable>;
 }
 
 const styles = StyleSheet.create({
