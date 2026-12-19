@@ -3,6 +3,13 @@ import { getAnswerMedia, type Answer, type AnswerMedia, type Reaction } from '@/
 
 export type Memory = { id: string; date: string; prompt: string; answers: Answer[]; photos: (AnswerMedia & { url: string })[]; reactions: Reaction[] };
 
+export async function getMemorySummary(questionId: string): Promise<string> {
+  if (!client) throw new Error('데이터베이스 연결을 확인해 주세요.');
+  const { data, error } = await client.functions.invoke('memory-summary', { body: { questionId } });
+  if (error || typeof data?.summary !== 'string' || !data.summary.trim()) throw new Error('AI 요약을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.');
+  return data.summary.trim();
+}
+
 export async function getMemories(familyId: string): Promise<Memory[]> {
   if (!client) throw new Error('데이터베이스 연결을 확인해 주세요.');
   const questions: { id: string; question_date: string; prompt: string }[] = [];

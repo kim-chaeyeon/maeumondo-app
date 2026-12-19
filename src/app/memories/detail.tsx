@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadingView } from '@/components/LoadingView';
 import { getMyFamily, type Family } from '@/lib/family';
-import { getMemories, type Memory } from '@/lib/memories';
+import { getMemories, getMemorySummary, type Memory } from '@/lib/memories';
 import { client } from '@/lib/auth';
 import { colors } from '@/theme/colors';
 
@@ -17,6 +17,9 @@ export default function MemoryDetailScreen() {
   const [userId, setUserId] = useState('');
   const [error, setError] = useState('');
   const [photosOpen, setPhotosOpen] = useState(false);
+  const [summary, setSummary] = useState<string | null>(null);
+  const [summaryError, setSummaryError] = useState(false);
+  const [summaryRetry, setSummaryRetry] = useState(0);
   const load = useCallback(async () => {
     try {
       const [f, user] = await Promise.all([getMyFamily(), client?.auth.getUser()]);
@@ -27,6 +30,13 @@ export default function MemoryDetailScreen() {
     } catch (e) { setError(e instanceof Error ? e.message : '지난 문답을 불러오지 못했어요.'); }
   }, [id]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useEffect(() => {
+    if (!memory?.id) return;
+    let active = true;
+    setSummary(null); setSummaryError(false);
+    getMemorySummary(memory.id).then(value => { if (active) setSummary(value); }).catch(() => { if (active) setSummaryError(true); });
+    return () => { active = false; };
+  }, [memory?.id, summaryRetry]);
   const date = memory?.date ? `${Number(memory.date.slice(5, 7))}월 ${Number(memory.date.slice(-2))}일` : '';
   const answers = memory?.answers.slice().sort((a, b) => Number(a.author_id !== userId) - Number(b.author_id !== userId)) || [];
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
@@ -37,7 +47,7 @@ export default function MemoryDetailScreen() {
         const mine = answer.author_id === userId;
         return <View key={answer.id} style={styles.answer}><Text style={styles.name}>{mine ? `나 · ${family.partner_nickname_for_me || '나'}` : family.nickname_for_partner}</Text><Text style={styles.text}>{answer.content}</Text></View>;
       })}
-      <View style={styles.summary}><Text style={styles.summaryTitle}>답변 다시보기</Text><Text style={styles.summaryText}>두 사람이 나눈 이야기를 다시 읽어 보세요.</Text><Text style={styles.summaryNote}>AI 요약은 아직 연결되지 않았어요. 정확한 내용은 위 답변에서 확인해 주세요.</Text></View>
+      <View style={styles.summary}><Text style={styles.summaryTitle}>AI 요약 다시보기</Text>{summary ? <Text style={styles.summaryText}>{summary}</Text> : summaryError ? <><Text style={styles.summaryText}>지금은 요약을 불러오지 못했어요.</Text><Pressable accessibilityRole="button" onPress={() => setSummaryRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></> : <LoadingView size={60} />}<Text style={styles.summaryNote}>AI가 만든 요약이에요. 정확한 내용은 위 답변에서 확인해 주세요.</Text></View>
       {!!memory.photos.length && <Pressable accessibilityRole="button" accessibilityLabel={`첨부 사진 ${memory.photos.length}장 보기`} onPress={() => setPhotosOpen(true)} style={styles.photoRow}><Image source={{ uri: memory.photos[0].url }} style={styles.thumbnail} resizeMode="cover" /><Text style={styles.photoLabel}>첨부 사진 {memory.photos.length}장 보기</Text><Text style={styles.chevron}>›</Text></Pressable>}
     </ScrollView><View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}><Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/memories/share', params: { id } })} style={styles.primary}><Text style={styles.primaryText}>공유 이미지 미리보기</Text></Pressable></View>
       <Modal transparent visible={photosOpen} animationType="fade" onRequestClose={() => setPhotosOpen(false)}><View style={styles.overlay}><View style={styles.sheet}><View style={styles.sheetHeader}><Text style={styles.sheetTitle}>첨부 사진 {memory.photos.length}장</Text><Pressable accessibilityRole="button" accessibilityLabel="사진 닫기" onPress={() => setPhotosOpen(false)}><Text style={styles.close}>×</Text></Pressable></View><ScrollView contentContainerStyle={styles.photoList}>{memory.photos.map(photo => <View key={photo.id} style={styles.photoItem}><Image source={{ uri: photo.url }} resizeMode="contain" style={styles.photo} />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}</ScrollView></View></View></Modal>
