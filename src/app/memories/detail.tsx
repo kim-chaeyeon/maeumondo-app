@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadingView } from '@/components/LoadingView';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getMemories, type Memory } from '@/lib/memories';
@@ -11,10 +11,12 @@ import { colors } from '@/theme/colors';
 
 export default function MemoryDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const insets = useSafeAreaInsets();
   const [memory, setMemory] = useState<Memory | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
   const [userId, setUserId] = useState('');
   const [error, setError] = useState('');
+  const [photosOpen, setPhotosOpen] = useState(false);
   const load = useCallback(async () => {
     try {
       const [f, user] = await Promise.all([getMyFamily(), client?.auth.getUser()]);
@@ -26,16 +28,39 @@ export default function MemoryDetailScreen() {
   }, [id]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   const date = memory?.date ? `${Number(memory.date.slice(5, 7))}월 ${Number(memory.date.slice(-2))}일` : '';
+  const answers = memory?.answers.slice().sort((a, b) => Number(a.author_id !== userId) - Number(b.author_id !== userId)) || [];
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
-    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.replace('/memories')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>지난 문답</Text><Pressable accessibilityRole="button" accessibilityLabel="공유 이미지 저장" onPress={() => router.push({ pathname: '/memories/share', params: { id } })} style={styles.back}><Text style={styles.shareText}>저장</Text></Pressable></View>
-    {memory && family ? <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.question}><Text style={styles.date}>{date} · 오늘의 질문</Text><Text style={styles.prompt}>{memory.prompt}</Text></View>
-      {memory.answers.sort((a, b) => Number(a.author_id !== userId) - Number(b.author_id !== userId)).map(answer => {
+    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="추억 보관함으로 돌아가기" onPress={() => router.replace('/memories')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>지난 문답</Text><View style={styles.back} /></View>
+    {memory && family ? <><ScrollView contentContainerStyle={styles.content}>
+      <View style={styles.question}><Text style={styles.date}>{date} · 가족</Text><Text style={styles.prompt}>{memory.prompt}</Text></View>
+      {answers.map(answer => {
         const mine = answer.author_id === userId;
-        const files = memory.photos.filter(file => file.answer_id === answer.id);
-        return <View key={answer.id} style={styles.answer}><View style={styles.answerHeading}><Image source={mine ? family.role === 'parent' ? require('../../../assets/figma/characters/clover-parent.png') : require('../../../assets/figma/characters/sprout-child.png') : family.partner_role === 'parent' ? require('../../../assets/figma/characters/clover-parent.png') : require('../../../assets/figma/characters/sprout-child.png')} style={styles.avatar} resizeMode="contain" /><Text style={styles.name}>{mine ? '나' : family.nickname_for_partner}</Text></View><Text style={styles.text}>{answer.content}</Text>{files.map(file => <View key={file.id} style={styles.photoBox}><Image source={{ uri: file.url }} resizeMode="contain" style={styles.photo} />{!!file.caption && <Text style={styles.caption}>{file.caption}</Text>}</View>)}</View>;
+        return <View key={answer.id} style={styles.answer}><Text style={styles.name}>{mine ? `나 · ${family.partner_nickname_for_me || '나'}` : family.nickname_for_partner}</Text><Text style={styles.text}>{answer.content}</Text></View>;
       })}
-    </ScrollView> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+      <View style={styles.summary}><Text style={styles.summaryTitle}>답변 다시보기</Text><Text style={styles.summaryText}>두 사람이 나눈 이야기를 다시 읽어 보세요.</Text><Text style={styles.summaryNote}>AI 요약은 아직 연결되지 않았어요. 정확한 내용은 위 답변에서 확인해 주세요.</Text></View>
+      {!!memory.photos.length && <Pressable accessibilityRole="button" accessibilityLabel={`첨부 사진 ${memory.photos.length}장 보기`} onPress={() => setPhotosOpen(true)} style={styles.photoRow}><Image source={{ uri: memory.photos[0].url }} style={styles.thumbnail} resizeMode="cover" /><Text style={styles.photoLabel}>첨부 사진 {memory.photos.length}장 보기</Text><Text style={styles.chevron}>›</Text></Pressable>}
+    </ScrollView><View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}><Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/memories/share', params: { id } })} style={styles.primary}><Text style={styles.primaryText}>공유 이미지 미리보기</Text></Pressable></View>
+      <Modal transparent visible={photosOpen} animationType="fade" onRequestClose={() => setPhotosOpen(false)}><View style={styles.overlay}><View style={styles.sheet}><View style={styles.sheetHeader}><Text style={styles.sheetTitle}>첨부 사진 {memory.photos.length}장</Text><Pressable accessibilityRole="button" accessibilityLabel="사진 닫기" onPress={() => setPhotosOpen(false)}><Text style={styles.close}>×</Text></Pressable></View><ScrollView contentContainerStyle={styles.photoList}>{memory.photos.map(photo => <View key={photo.id} style={styles.photoItem}><Image source={{ uri: photo.url }} resizeMode="contain" style={styles.photo} />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}</ScrollView></View></View></Modal>
+    </> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
   </View></SafeAreaView>;
 }
-const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.background }, page: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center' }, header: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 }, back: { width: 44, height: 44, justifyContent: 'center' }, backText: { fontSize: 30, color: '#35241E' }, shareText: { fontSize: 15, color: '#753E2E', fontWeight: '700' }, headerTitle: { fontSize: 17, fontWeight: '700', color: '#35241E' }, content: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 28, gap: 12 }, question: { backgroundColor: '#FBE6D9', borderRadius: 19, padding: 16, gap: 7 }, date: { color: '#753E2E', fontSize: 12, fontWeight: '700' }, prompt: { color: '#35241E', fontSize: 20, lineHeight: 29, fontWeight: '700' }, answer: { borderWidth: 1, borderColor: '#E8D1C3', borderRadius: 17, padding: 16, backgroundColor: '#FFFCF6', gap: 10 }, answerHeading: { flexDirection: 'row', alignItems: 'center', gap: 7 }, avatar: { width: 24, height: 24 }, name: { color: '#753E2E', fontSize: 13, fontWeight: '700' }, text: { color: '#35241E', fontSize: 15, lineHeight: 24 }, photoBox: { gap: 5 }, photo: { width: '100%', height: 190, borderRadius: 12, backgroundColor: '#F5EADF' }, caption: { color: '#654B3F', fontSize: 12 }, center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 }, error: { color: '#C2452D', textAlign: 'center' }, retry: { color: '#753E2E', fontWeight: '700' } });
+const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.background }, page: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center' }, header: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 }, back: { width: 44, height: 44, justifyContent: 'center' }, backText: { fontSize: 30, color: '#35241E' }, shareText: { fontSize: 15, color: '#753E2E', fontWeight: '700' }, headerTitle: { fontSize: 17, fontWeight: '700', color: '#35241E' }, content: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 28, gap: 12 }, question: { backgroundColor: '#FBE6D9', borderRadius: 19, padding: 16, gap: 7 }, date: { color: '#753E2E', fontSize: 12, fontWeight: '700' }, prompt: { color: '#35241E', fontSize: 20, lineHeight: 29, fontWeight: '700' }, answer: { borderWidth: 1, borderColor: '#E8D1C3', borderRadius: 17, padding: 16, backgroundColor: '#FFFCF6', gap: 10 }, answerHeading: { flexDirection: 'row', alignItems: 'center', gap: 7 }, avatar: { width: 24, height: 24 }, name: { color: '#753E2E', fontSize: 13, fontWeight: '700' }, text: { color: '#35241E', fontSize: 15, lineHeight: 24 }, photoBox: { gap: 5 }, photo: { width: '100%', height: 190, borderRadius: 12, backgroundColor: '#F5EADF' }, caption: { color: '#654B3F', fontSize: 12 }, center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 }, error: { color: '#C2452D', textAlign: 'center' }, retry: { color: '#753E2E', fontWeight: '700' } ,
+  summary: { backgroundColor: '#E8F0E5', borderRadius: 17, padding: 16, gap: 7 },
+  summaryTitle: { color: '#375841', fontSize: 15, fontWeight: '800' },
+  summaryText: { color: '#35241E', fontSize: 14, lineHeight: 22 },
+  summaryNote: { color: '#6F5246', fontSize: 12, lineHeight: 19 },
+  photoRow: { minHeight: 60, borderRadius: 14, borderWidth: 1, borderColor: '#E8D1C3', backgroundColor: '#FFFCF6', paddingHorizontal: 9, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  thumbnail: { width: 42, height: 42, borderRadius: 10 },
+  photoLabel: { flex: 1, color: '#35241E', fontSize: 14 },
+  chevron: { color: '#753E2E', fontSize: 23 },
+  footer: { paddingHorizontal: 24, paddingTop: 8 },
+  primary: { minHeight: 54, borderRadius: 15, backgroundColor: '#FA7959', alignItems: 'center', justifyContent: 'center' },
+  primaryText: { color: '#35241E', fontSize: 16, fontWeight: '800' },
+  overlay: { flex: 1, backgroundColor: '#34241ECC', justifyContent: 'center', paddingHorizontal: 18 },
+  sheet: { maxHeight: '85%', backgroundColor: colors.background, borderRadius: 20, padding: 16, gap: 10 },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sheetTitle: { color: '#35241E', fontSize: 17, fontWeight: '700' },
+  close: { color: '#35241E', fontSize: 28, paddingHorizontal: 8 },
+  photoList: { gap: 14 },
+  photoItem: { gap: 7 },
+});
