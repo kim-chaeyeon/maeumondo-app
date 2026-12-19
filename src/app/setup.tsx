@@ -58,7 +58,6 @@ export default function SetupScreen() {
 
             <NicknameField variant="setup" style={styles.nicknameCard} value={nickname} onChangeText={setNickname} placeholder="우리집 대장님" />
             <Text style={styles.note}>연결 후에도 언제든 애칭을 바꿀 수 있어요.</Text>
-            <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/my/account', params: { from: 'setup' } })} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}><Text style={{ color: '#753E2E', fontSize: 14, fontWeight: '700' }}>계정 관리 · 로그아웃 · 탈퇴</Text></Pressable>
             {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
 
             <View style={styles.spacer} />
