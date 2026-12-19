@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText as Text } from '@/components/FontSize';
 import { LoadingView } from '@/components/LoadingView';
@@ -12,7 +12,11 @@ import { AiResultCard } from '@/components/AiResultCard';
 
 const ticketArt = require('../../assets/figma/exam/ticket.png');
 const celebrationArt = require('../../assets/figma/characters/family-celebration.png');
+const previews = ['locked','ready','sent','received','round1','round2','round3','correct','wrong','completed','timeout','cancelled','expired'] as const;
+const previewLabels = ['티켓 부족','도전 대기','도전장 발송','도전 수락','1라운드','2라운드','3라운드','정답 공개','오답 공개','결과','시간 초과','도전 취소','도전 만료'];
 export default function ExamScreen() {
+  const params = useLocalSearchParams<{ preview?: string; start?: string }>();
+  const preview = __DEV__ && previews.includes(params.preview as typeof previews[number]) ? params.preview : undefined;
   const [family, setFamily] = useState<Family | null>(null);
   const [state, setState] = useState<ExamState | null>(null);
   const [feedback, setFeedback] = useState<ExamFeedback | null>(null);
@@ -22,21 +26,30 @@ export default function ExamScreen() {
   const [error, setError] = useState('');
   const submitLock = useRef(false);
   const load = useCallback(async () => {
+    if (preview) {
+      const round = preview === 'round2' ? 2 : preview === 'round3' ? 3 : 1;
+      const options = ['바다 앞에서 함께 웃었을 때','같이 칼국수를 먹었던 날','눈이 내리던 크리스마스','집에서 영화를 봤던 날'];
+      const prompt = '우리집 대장님이 가장 행복했던 순간은?';
+      setFamily({family_id:'preview',status:'connected',role:'child',partner_role:'parent',nickname_for_partner:'우리집 대장님',partner_nickname_for_me:'우리집 보물'});
+      setState({status: preview === 'sent' || preview === 'received' ? 'pending' : ['round1','round2','round3','correct','wrong','timeout'].includes(preview) ? 'playing' : preview === 'completed' ? 'completed' : preview === 'cancelled' ? 'cancelled' : preview === 'expired' ? 'expired' : 'idle', tickets: preview === 'locked' ? 0 : 1, completed_questions: preview === 'locked' ? 2 : 5, mine: preview === 'sent', round, prompt, options, my_score:3,partner_score:3,title:'추억 척척박사'});
+      setFeedback(['correct','wrong','timeout'].includes(preview) ? {correct:preview==='correct',timed_out:preview==='timeout',selected_index:preview==='timeout'?null:preview==='correct'?0:1,correct_index:0,correct_option:options[0],actual_answer:'바다 앞에서 같이 웃던 순간이 가장 행복했어.',prompt,round:1}:null);
+      setSelected(null); setSeconds(20); return;
+    }
     try {
       const [f, next] = await Promise.all([getMyFamily(), getExamState()]);
       if (!f || f.status !== 'connected') return router.replace('/home');
       setFamily(f); setState(next); setError('');
       if (next.status === 'playing') setSelected(null);
     } catch (e) { setError(examError(e)); }
-  }, []);
+  }, [preview]);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   useEffect(() => {
-    if (!state || !['pending','waiting_result'].includes(state.status)) return;
+    if (preview || !state || !['pending','waiting_result'].includes(state.status)) return;
     const timer = setInterval(() => { void load(); }, 5000);
     return () => clearInterval(timer);
   }, [state?.status, state?.id, load]);
   const submit = useCallback(async (index: number | null) => {
-    if (!state?.id || !state.round || submitLock.current) return;
+    if (preview || !state?.id || !state.round || submitLock.current) return;
     submitLock.current = true; setBusy(true); setError('');
     try { setFeedback(await submitRound(state.id, state.round, index)); }
     catch (e) { setError(examError(e)); }
@@ -52,6 +65,7 @@ export default function ExamScreen() {
     tick(); const timer = setInterval(tick, 250); return () => clearInterval(timer);
   }, [state?.status, state?.deadline, state?.id, feedback, submit]);
   const act = async (action: 'create' | 'accept' | 'cancel' | 'decline') => {
+    if (preview) { setError('화면 미리보기에서는 실제 도전장을 보내지 않아요.'); return; }
     if (busy) return; setBusy(true); setError('');
     try { if (action === 'create') await createChallenge(); else if (state?.id) await changeChallenge(state.id, action); await load(); }
     catch (e) { setError(examError(e)); }
@@ -61,13 +75,14 @@ export default function ExamScreen() {
   const partner = family?.nickname_for_partner || '가족';
   const mine = family?.partner_nickname_for_me || '나';
   return <SafeAreaView style={styles.safe} edges={['top','left','right']}><View style={styles.page}>
+    {preview && <View style={{padding:8,backgroundColor:'#FBE6D9'}}><Text style={{fontSize:12}}>화면 미리보기 · 예시 데이터</Text><ScrollView horizontal>{previews.map((value,index) => <Pressable key={value} onPress={() => router.replace(`/exam?preview=${value}`)} style={{padding:8}}><Text style={{fontSize:12,color:value===preview?'#C2452D':'#35241E'}}>{index+1}. {previewLabels[index]}</Text></Pressable>)}</ScrollView></View>}
     <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="홈으로 뒤로 가기" onPress={() => router.replace('/home')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>가족 능력 고사</Text><View style={styles.back}>{state?.status === 'playing' && <Pressable onPress={() => router.replace('/home')}><Text style={examStyles.closeText}>닫기</Text></Pressable>}</View></View>
     {!state || !family ? error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.link}>다시 시도하기</Text></Pressable></View> : <LoadingView /> : <>
       <ScrollView contentContainerStyle={styles.content}>
         {state.status === 'idle' && <>
           {state.status !== 'idle' && <View style={styles.notice}><Text style={styles.noticeTitle}>{state.status === 'expired' ? '도전장 만료' : state.status === 'cancelled' ? '도전 취소 완료' : '도전 거절'}</Text><Text style={styles.detail}>{state.status === 'expired' ? '이 도전장은 만료됐어요. 새 도전장을 보낼 수 있어요.' : '원할 때 다시 도전할 수 있어요.'}</Text></View>}
-          <View style={styles.hero}><Text style={styles.chip}>티켓 {state.tickets || 0}장 보유</Text><View style={styles.artBox}><Image source={ticketArt} resizeMode="contain" style={[styles.art, !state.tickets && idleStyles.dimArt]} /></View><Text style={styles.heroTitle}>가족 능력 고사</Text><Text style={styles.detail}>서로가 남긴 문답으로 만든 퀴즈예요.</Text></View>
-          {!state.tickets && <View style={idleStyles.progressCard}><Text style={idleStyles.progressTitle}>티켓을 모으고 있어요</Text><Text style={idleStyles.progressCount}>함께 답한 문답 {Math.min(state.completed_questions || 0, 5)} / 5개</Text><View style={idleStyles.progressTrack}><View style={[idleStyles.progressFill, { width: `${Math.min((state.completed_questions || 0) / 5, 1) * 100}%` }]} /></View><Text style={idleStyles.progressHelp}>두 사람이 함께 답한 문답 5개마다 티켓 1장을 받아요.</Text></View>}
+          <View style={styles.hero}><Text style={styles.chip}>문답 5개 완료 · 도전 가능</Text><View style={styles.artBox}><Image source={ticketArt} resizeMode="contain" style={[styles.art, !state.tickets && idleStyles.dimArt]} /></View><Text style={styles.heroTitle}>가족 능력 고사</Text><Text style={styles.detail}>서로가 남긴 문답으로 만든 퀴즈예요.</Text></View>
+          {!state.tickets && <View style={idleStyles.progressCard}><Text style={idleStyles.progressTitle}>문답을 함께 완성해 주세요</Text><Text style={idleStyles.progressCount}>함께 답한 문답 {Math.min(state.completed_questions || 0, 5)} / 5개</Text><View style={idleStyles.progressTrack}><View style={[idleStyles.progressFill, { width: `${Math.min((state.completed_questions || 0) / 5, 1) * 100}%` }]} /></View><Text style={idleStyles.progressHelp}>두 사람이 함께 답한 문답 5개부터 계속 도전할 수 있어요.</Text></View>}
           <View style={idleStyles.partnerCard}><View style={idleStyles.partnerAvatar}><Image source={family.partner_role === 'parent' ? require('../../assets/figma/characters/clover-parent.png') : require('../../assets/figma/characters/sprout-child.png')} resizeMode="contain" style={idleStyles.partnerImage} /></View><View style={idleStyles.partnerInfo}><Text style={idleStyles.partnerName} numberOfLines={1}>{partner}</Text><Text style={idleStyles.partnerCaption}>도전을 보낼 가족</Text></View></View>
           <View style={idleStyles.ruleCard}>{[['3','라운드'],['4','선택지'],['20초','문제당']].map(([number,label]) => <View key={label} style={idleStyles.rule}><Text style={idleStyles.ruleNumber}>{number}</Text><Text style={idleStyles.ruleLabel}>{label}</Text></View>)}</View>
           <View style={idleStyles.startGroup}><Text style={styles.hint}>상대가 수락하면 함께 퀴즈를 시작해요.</Text><Pressable accessibilityRole="button" disabled={busy || !state.tickets} onPress={() => void act('create')} style={[styles.primary, idleStyles.startButton, !state.tickets && styles.disabled]}><Text style={styles.primaryText}>{busy ? '처리 중...' : '도전장 보내기'}</Text></Pressable></View>

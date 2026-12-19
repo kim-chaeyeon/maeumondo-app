@@ -14,7 +14,7 @@ const tabs: { name: NavIconName; label: string; route: '/home' | '/memories' | '
 export function BottomNav({ active }: { active: Exclude<NavIconName, 'bell'> }) {
   const insets = useSafeAreaInsets();
   return <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, Platform.OS === 'web' ? 20 : 10) }]}>
-    {tabs.map(tab => <Pressable key={tab.name} accessibilityRole="tab" accessibilityState={{ selected: tab.name === active }} onPress={() => { if (tab.name !== active) router.replace(tab.route); }} style={styles.tab}>
+    {tabs.map(tab => <Pressable key={tab.name} accessibilityRole="tab" accessibilityState={{ selected: tab.name === active }} onPress={() => { if (tab.name !== active) router.replace(tab.name === 'sheet' ? '/exam-ticket-preview' : tab.route); }} style={styles.tab}>
       <View style={[styles.iconBox, tab.name === active && styles.selected]}><NavIcon name={tab.name} active={tab.name === active} size={22} /></View>
       <Text style={[styles.label, tab.name === active && styles.labelSelected]}>{tab.label}</Text>
     </Pressable>)}

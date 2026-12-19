@@ -17,7 +17,11 @@ export async function readReminder(): Promise<ReminderSetting> {
 
 export async function saveReminder(enabled: boolean, hour: number, minute: number): Promise<ReminderSetting> {
   const previous = await readReminder();
-  if (Platform.OS === 'web') throw new Error('휴대폰 앱에서 알림을 설정해 주세요.');
+  if (Platform.OS === 'web') {
+    const value = { enabled, hour, minute, notificationId: null };
+    window.localStorage.setItem(key, JSON.stringify(value));
+    return value;
+  }
   const Notifications = await import('expo-notifications');
   if (enabled && Platform.OS === 'android') await Notifications.setNotificationChannelAsync('daily-question', { name: '오늘의 질문', importance: Notifications.AndroidImportance.DEFAULT });
   if (enabled) {
