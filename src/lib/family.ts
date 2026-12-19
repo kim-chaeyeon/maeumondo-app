@@ -67,9 +67,10 @@ export async function ensureProfile() {
   if (result.error) throw result.error;
 }
 
-export async function getMyFamily(): Promise<Family | null> {
+export async function getMyFamily(includeArchived = false): Promise<Family | null> {
   const { data, error } = await db().rpc('get_my_family');
   if (error) throw error;
+  if (!data && includeArchived) { const archived = await db().rpc('get_archived_family'); if (archived.error) throw archived.error; return archived.data as Family | null; }
   return data as Family | null;
 }
 

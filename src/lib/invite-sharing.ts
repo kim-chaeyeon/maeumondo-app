@@ -85,3 +85,10 @@ export async function shareApologyMessage(message: string) {
   }
   await Share.share({ message });
 }
+
+export async function shareReconnectRequest(code: string) {
+ const link = `${inviteBase.replace(/\/$/, '')}/reconnect?code=${encodeURIComponent(code)}`;
+ const text = '마음온도에서 가족이 재연결을 요청했어요. 수락하면 예전 기록과 함께 다시 연결돼요.';
+ if (Platform.OS === 'web') { await prepareKakaoShare(); window.Kakao!.Share.sendDefault({ objectType: 'text', text, link: {webUrl:link,mobileWebUrl:link},buttonTitle:'재연결 요청 확인' }); return; }
+ await Share.share({message:`${text}\n${link}`});
+}

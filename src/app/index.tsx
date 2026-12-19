@@ -25,8 +25,8 @@ export default function StartScreen() {
   useEffect(() => {
     if (auth === 'callback') {
       void completeWebLogin().then(async () => {
-        const family = await getMyFamily();
-        if (family?.status === 'connected') {
+        const family = await getMyFamily(true);
+        if ((family?.status === 'connected' || family?.status === 'closed')) {
           await savePendingCode(null);
           return router.replace('/home');
         }
@@ -40,8 +40,8 @@ export default function StartScreen() {
       try {
         const { data } = await client?.auth.getUser() ?? { data: null };
         if (data?.user) {
-          const family = await getMyFamily();
-          if (family?.status === 'connected') {
+          const family = await getMyFamily(true);
+          if ((family?.status === 'connected' || family?.status === 'closed')) {
             await savePendingCode(null);
             return router.replace('/home');
           }
@@ -75,9 +75,9 @@ export default function StartScreen() {
           if (active) setReady(true);
           return;
         }
-        const family = await getMyFamily();
+        const family = await getMyFamily(true);
         if (!active) return;
-        if (family?.status === 'connected') {
+        if ((family?.status === 'connected' || family?.status === 'closed')) {
           await savePendingCode(null);
           return router.replace('/home');
         }

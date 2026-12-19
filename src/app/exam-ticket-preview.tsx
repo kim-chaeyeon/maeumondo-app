@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getMyFamily } from '@/lib/family';
 import { getExamState } from '@/lib/exam';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -10,14 +11,17 @@ export default function TicketPreview() {
   const preview = __DEV__ && (state === 'earned' || state === 'locked');
   const [count, setCount] = useState<number | null>(preview ? state === 'earned' ? 5 : 2 : null);
   const [error, setError] = useState('');
-  useEffect(() => { if (preview) return; void getExamState().then(value => {
+  const [attempt,setAttempt]=useState(0);
+  const [disconnected,setDisconnected] = useState(false);
+  useEffect(() => { if (preview) return; setError(''); void (async()=>{const family=await getMyFamily(true);if(family?.status==='closed'){setDisconnected(true);setError('가족과 다시 연결하면 함께 남긴 문답으로 시험에 도전할 수 있어요.');return null;}return getExamState();})().then(value => {
+    if(!value)return;
     if (['pending','playing','waiting_result','completed'].includes(value.status)) { router.replace('/exam'); return; }
     setCount(value.completed_questions ?? ((value.tickets || 0) > 0 ? 5 : 0));
-  }).catch(() => setError('문답 진행 상황을 불러오지 못했어요. 잠시 후 다시 열어 주세요.')); }, [preview]);
+  }).catch(() => setError('문답 진행 상황을 불러오지 못했어요. 잠시 후 다시 열어 주세요.')); }, [preview,attempt]);
   const earned = (count || 0) >= 5;
   if (count === null && !error) return <View style={{ flex: 1, backgroundColor: '#FDF4E4' }} />;
   return <View style={{ flex: 1 }}><HomeScreen /><View style={s.overlay}><ScrollView contentContainerStyle={s.center}><View style={s.card}>
-    {count === null ? <><Text style={s.description}>{error || '문답 진행 상황을 확인하고 있어요.'}</Text><Pressable onPress={() => router.replace('/home')}><Text>홈으로 돌아가기</Text></Pressable></> : <><Text style={[s.badge, earned && s.green]}>{earned ? '✓ 도전 가능' : '가족 능력 고사'}</Text>
+    {count === null ? <><Text style={s.badge}>가족 능력 고사</Text><Image source={require('../../assets/figma/characters/clover-parent-note.png')} resizeMode="contain" style={{width:100,height:100}}/><Text style={s.title}>{disconnected?'가족과 다시 연결해요':'잠시 연결이 어려워요'}</Text><Text style={s.description}>{error}</Text><Pressable accessibilityRole="button" style={s.primary} onPress={()=>disconnected?router.replace('/reconnect'):setAttempt(n=>n+1)}><Text style={s.primaryText}>{disconnected?'가족에게 재연결 요청하기':'다시 시도하기'}</Text></Pressable><Pressable accessibilityRole="button" style={s.secondary} onPress={() => router.replace('/home')}><Text style={s.secondaryText}>홈으로 돌아가기</Text></Pressable></> : <><Text style={[s.badge, earned && s.green]}>{earned ? '✓ 도전 가능' : '가족 능력 고사'}</Text>
     {earned && <View style={s.artBox}><Image source={require('../../assets/figma/exam/ticket.png')} resizeMode="contain" style={s.art} /></View>}
     <Text style={s.title}>{earned ? '가족 능력 고사' : `문답 ${5 - (count || 0)}개를 더 완성하면\n도전할 수 있어요`}</Text>
     <Text style={s.description}>{earned ? '문답을 모두 채웠어요.\n이제 우리 가족을 더 알아볼 시간이에요!' : '문답 5개를 완성하면\n가족 능력 고사에 도전할 수 있어요.'}</Text>

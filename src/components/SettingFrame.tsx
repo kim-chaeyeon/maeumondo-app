@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 
-export function SettingFrame({ title, children, footer, backTo = '/my' }: { title: string; children: React.ReactNode; footer?: React.ReactNode; backTo?: '/my' | '/setup' }) {
+export function SettingFrame({ title, children, footer, backTo = '/my' }: { title: string; children: React.ReactNode; footer?: React.ReactNode; backTo?: '/my' | '/setup' | '/my/account' | '/home' }) {
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}><View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" onPress={() => router.replace(backTo)} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>{title}</Text><View style={styles.back} /></View><View style={styles.content}>{children}</View>{footer && <View style={styles.footer}>{footer}</View>}</View></SafeAreaView>;
 }
 export function SettingButton({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) { return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[styles.button, disabled && styles.disabled]}><Text style={styles.buttonText}>{label}</Text></Pressable>; }

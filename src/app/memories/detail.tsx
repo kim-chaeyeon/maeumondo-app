@@ -23,8 +23,8 @@ export default function MemoryDetailScreen() {
   const [summaryRetry, setSummaryRetry] = useState(0);
   const load = useCallback(async () => {
     try {
-      const [f, user] = await Promise.all([getMyFamily(), client?.auth.getUser()]);
-      if (!f || f.status !== 'connected') return router.replace('/home');
+      const [f, user] = await Promise.all([getMyFamily(true), client?.auth.getUser()]);
+      if (!f) return router.replace('/home');
       const item = (await getMemories(f.family_id, id)).find(x => x.id === id);
       if (!item) throw new Error('이 문답을 볼 수 없어요. 두 사람의 답변이 모두 모였는지 확인해 주세요.');
       setMemory(item); setFamily(f); setUserId(user?.data.user?.id || ''); setError('');

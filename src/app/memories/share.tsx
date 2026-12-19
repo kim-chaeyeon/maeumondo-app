@@ -26,8 +26,8 @@ export default function MemoryShareScreen() {
     let active = true;
     (async () => {
       try {
-        const [f, user] = await Promise.all([getMyFamily(), client?.auth.getUser()]);
-        if (!f || f.status !== 'connected') return router.replace('/home');
+        const [f, user] = await Promise.all([getMyFamily(true), client?.auth.getUser()]);
+        if (!f) return router.replace('/home');
         const item = (await getMemories(f.family_id, id)).find(x => x.id === id);
         if (!item) throw new Error('두 사람의 답변이 모인 문답만 저장할 수 있어요.');
         if (active) { setFamily(f); setMemory(item); setUserId(user?.data.user?.id || ''); setMessage(''); }

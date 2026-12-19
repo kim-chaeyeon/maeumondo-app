@@ -3,7 +3,7 @@ import { AccessibilityInfo, AppState, Animated, Easing, Platform, ScrollView, St
 import { AppText as Text } from '@/components/FontSize';
 import { BottomNav } from '@/components/BottomNav';
 
-export type SkeletonVariant = 'home' | 'list' | 'profile' | 'question' | 'editor' | 'answers' | 'detail' | 'share' | 'exam' | 'titles' | 'family' | 'notifications' | 'summary' | 'photo' | 'album' | 'invite';
+export type SkeletonVariant = 'home' | 'solo-home' | 'list' | 'profile' | 'question' | 'editor' | 'answers' | 'detail' | 'share' | 'exam' | 'titles' | 'family' | 'notifications' | 'summary' | 'photo' | 'album' | 'invite';
 const Bar = ({ width = '100%', height = 14, round = 7 }: { width?: DimensionValue; height?: number; round?: number }) => <View style={{ width, height, borderRadius: round, backgroundColor: '#EBDCCD' }} />;
 const Lines = () => <><Bar width="84%" /><Bar width="62%" height={12} /></>;
 const Card = ({ children, height }: { children?: ReactNode; height?: number }) => <View style={[styles.card, height ? { minHeight: height } : undefined]}>{children || <Lines />}</View>;
@@ -20,6 +20,12 @@ function Shape({ variant }: { variant: SkeletonVariant }) {
     <Card height={304}><View style={styles.row}><Bar width={85} height={12} /><View style={{ flex: 1 }} /><Bar width={65} height={12} /></View><Bar height={23} /><Bar width="70%" height={23} /><View style={styles.row}>{[0, 1].map(i => <View key={i} style={[styles.grow, styles.status]}><Bar width="40%" height={10} /><Bar width="78%" height={13} /></View>)}</View><Bar height={39} round={10} /><Button /></Card>
     <Card><View style={styles.row}><Bar width={34} height={34} round={10} /><View style={styles.grow}><Lines /></View></View></Card>
     <Bar width="48%" height={19} />{[0, 1].map(i => <Card key={i}><View style={styles.row}><Bar width={30} height={30} round={15} /><Bar width="72%" height={12} /></View></Card>)}
+  </View>;
+  if (variant === 'solo-home') return <View style={styles.stack}>
+    <View style={[styles.row,styles.homeHeader]}><Bar width={102} height={30}/><View style={{flex:1}}/><Bar width={28} height={28} round={14}/><Bar width={36} height={36} round={18}/></View>
+    <Card height={80}><View style={styles.row}><Bar width={48} height={48} round={24}/><View style={styles.grow}><Bar width="54%"/><Bar width="42%" height={10}/></View></View></Card>
+    <Card height={294}><Bar width="40%" height={12}/><View style={{gap:10,marginVertical:14}}><Bar width="66%" height={24}/><Bar width="58%" height={24}/></View><Lines/><View style={{flex:1}}/><Button/></Card>
+    <Card height={218}><View style={styles.row}><Bar width={58} height={64} round={16}/><View style={styles.grow}><Bar width="80%"/><Bar width="92%" height={12}/></View></View><Lines/><View style={{flex:1}}/><Button/></Card>
   </View>;
   if (variant === 'profile') return <View style={styles.stack}><Card><Person /></Card>{[0, 1].map(i => <View key={i} style={styles.stack}><Bar width="32%" /><Card>{Array.from({ length: i === 0 ? 3 : 5 }, (_, j) => <View key={j} style={[styles.row, { minHeight: 42 }]}><Bar width="53%" /><View style={{ flex: 1 }} /><Bar width="22%" height={11} /></View>)}</Card></View>)}</View>;
   if (variant === 'list' || variant === 'notifications') return <View style={styles.stack}>{Array.from({ length: variant === 'list' ? 5 : 3 }, (_, i) => <Card key={i}><View style={styles.row}><Bar width={40} height={40} round={variant === 'list' ? 10 : 20} /><View style={styles.grow}><Bar width={i % 2 ? '70%' : '94%'} /><Bar width="48%" height={10} /></View></View></Card>)}</View>;
@@ -57,14 +63,14 @@ export function ContentSkeleton({ variant = 'list', inset = false, immediate = f
     return () => { animation.stop(); progress.setValue(0); };
   }, [visible, reduceMotion, foreground, progress]);
   const inline = variant === 'summary' || variant === 'photo';
-  const body = <View style={[styles.surface, variant === 'photo' && { height: '100%' }, inset && styles.inset, variant === 'home' && styles.home]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+  const body = <View style={[styles.surface, variant === 'photo' && { height: '100%' }, inset && styles.inset, (variant === 'home' || variant === 'solo-home') && styles.home]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
     <View style={{ opacity: visible ? 1 : 0, ...(variant === 'photo' ? { height: '100%' } : {}) }} accessible={false} importantForAccessibility="no-hide-descendants"><Shape variant={variant} /></View>
     {visible && !reduceMotion && <Animated.View pointerEvents="none" style={[styles.shimmer, { transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-120, width + 120] }) }] }]}>{[0.03, 0.07, 0.12, 0.2, 0.12, 0.07, 0.03].map((opacity, i) => <View key={i} style={{ flex: 1, backgroundColor: `rgba(255,255,255,${opacity})` }} />)}</Animated.View>}
     {slow && variant !== 'photo' && <Text accessibilityLiveRegion="polite" style={styles.explanation}>{message || (inline ? 'AI가 내용을 정리하고 있어요.' : '저장된 내용을 불러오고 있어요. 잠시만 기다려 주세요.')}</Text>}
   </View>;
   return <View style={[styles.root, variant === 'photo' && { height: '100%' }, !inline && variant !== 'list' && variant !== 'album' && styles.screen]} accessibilityLabel="내용을 불러오는 중" accessibilityState={{ busy: true }}>
     {inline || variant === 'list' || variant === 'album' ? body : <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>{body}</ScrollView>}
-    {variant === 'home' && <BottomNav active="home" />}
+    {(variant === 'home' || variant === 'solo-home') && <BottomNav active="home" />}
   </View>;
 }
 const styles = StyleSheet.create({

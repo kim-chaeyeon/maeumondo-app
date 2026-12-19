@@ -41,8 +41,8 @@ export default function MemoriesScreen() {
     const id = ++requestId.current;
     setRefreshing(true);
     try {
-      const family = await getMyFamily();
-      if (!family || family.status !== 'connected') return router.replace('/home');
+      const family = await getMyFamily(true);
+      if (!family) return router.replace('/home');
       const next = await getMemories(family.family_id);
       if (id === requestId.current) { setItems(next); setError(''); }
     } catch (e) { if (id === requestId.current) setError(e instanceof Error ? e.message : '추억을 불러오지 못했어요.'); }

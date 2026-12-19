@@ -34,11 +34,11 @@ export default function AccountScreen() {
       const { error: deleteError } = await client.functions.invoke('delete-account', {
         headers: { Authorization: `Bearer ${session.session.access_token}` }, body: {},
       });
-      if (deleteError) throw deleteError;
+      if (deleteError) { const detail = await deleteError.context?.json?.().catch(() => null); throw new Error(detail?.error || deleteError.message); }
       await client.auth.signOut({ scope: 'local' });
       await Promise.all([saveOwnCode(null), savePendingCode(null)]);
       router.replace('/?preview=start');
-    } catch { setError('탈퇴를 완료하지 못했어요. 계정 상태를 확인한 뒤 다시 시도해 주세요.'); }
+    } catch (e) { setError(`탈퇴를 완료하지 못했어요. 오류 코드: ${e instanceof Error ? e.message : 'unknown'}. 잠시 후 다시 시도해 주세요.`); }
     finally { setBusy(false); }
   }
   return <SettingFrame title="계정 관리" backTo={from === 'setup' ? '/setup' : '/my'}>

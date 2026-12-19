@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { HomeView } from '@/components/HomeUi';
+import { HomeView, SoloHomeView } from '@/components/HomeUi';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { client } from '@/lib/auth';
 import { getMyFamily, type Family } from '@/lib/family';
@@ -11,6 +11,13 @@ import { getTodayQuestion, type TodayQuestion } from '@/lib/questions';
 import { getHomeSummary, type HomeSummary } from '@/lib/home-data';
 import { getUnreadNotificationCount } from '@/lib/notifications';
 import { colors } from '@/theme/colors';
+
+let lastHomeMode: 'home' | 'solo-home' = 'home';
+try { if (Platform.OS==='web' && window.localStorage.getItem('maeumondo-home-layout')==='solo-home') lastHomeMode='solo-home'; } catch { /* Storage can be unavailable. */ }
+function rememberHomeMode(mode: 'home' | 'solo-home') {
+  lastHomeMode=mode;
+  try { if(Platform.OS==='web') window.localStorage.setItem('maeumondo-home-layout',mode); } catch { /* Layout hint only, never required for access. */ }
+}
 
 export default function HomeScreen() {
   const [family, setFamily] = useState<Family | null>(null);
@@ -41,9 +48,11 @@ export default function HomeScreen() {
       try {
         const { data, error: authError } = await client?.auth.getUser() ?? { data: null, error: null };
         if (authError || !data?.user) return router.replace('/');
-        const result = await getMyFamily();
+        const result = await getMyFamily(true);
         if (!active) return;
+        if (result?.status === 'closed') { rememberHomeMode('solo-home'); setFamily(result); setQuestion(null); return; }
         if (result?.status !== 'connected') return router.replace(result?.status === 'pending' ? '/invite/waiting' : '/setup');
+        rememberHomeMode('home');
         const [today, homeSummary] = await Promise.all([
           getTodayQuestion(),
           getHomeSummary(result.family_id, result.nickname_for_partner || '가족'),
@@ -58,7 +67,7 @@ export default function HomeScreen() {
   }, [retry]));
 
   return <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-    {family && question ? <HomeView family={family} question={question} summary={summary} unreadCount={unreadCount} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <ContentSkeleton variant="home" />}
+    {family?.status === 'closed' ? <SoloHomeView family={family} /> : family && question ? <HomeView family={family} question={question} summary={summary} unreadCount={unreadCount} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <ContentSkeleton variant={lastHomeMode} />}
   </SafeAreaView>;
 }
 

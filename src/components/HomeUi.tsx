@@ -50,6 +50,14 @@ export function HomeView({ family, question, summary, unreadCount = 0 }: { famil
   </View>;
 }
 
+export function SoloHomeView({ family }: { family: Family }) {
+ return <View style={styles.page}><HomeHeader role={family.role} unreadCount={0}/><ScrollView contentContainerStyle={[styles.content,{gap:14}]} showsVerticalScrollIndicator={false}>
+ <View style={styles.familyCard}><View style={styles.familyAvatar}><Character role={family.role}/></View><View style={styles.familyInfo}><Text style={styles.familyName}>나의 마음온도</Text><Text style={styles.smallSolo}>연결된 가족 없음</Text></View></View>
+ <View style={[styles.questionCard,{minHeight:0}]}><Text style={styles.questionTag}>소중한 추억은 그대로</Text><Text style={styles.soloTitle}>함께 남긴 이야기를{ '\n' }다시 꺼내 보세요</Text><Text style={styles.soloBody}>가족 연결이 쉬어 가는 동안에도 이전 문답과 사진은 추억 보관함에 남아 있어요.</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/memories')} style={styles.answerButton}><NavIcon name="photo" size={20}/><Text style={styles.answerButtonText}>추억 보관함 보기</Text><Text style={styles.answerButtonText}>→</Text></Pressable></View>
+ <View style={[styles.questionCard,{minHeight:0}]}><View style={{flexDirection:'row',alignItems:'center',gap:12}}><Image source={assets.letter} style={{width:58,height:64}} resizeMode="contain"/><View style={{flex:1}}><Text style={styles.familyName}>가족과 다시 연결해요</Text><Text style={styles.smallSolo}>역할과 애칭은 그대로 이어져요</Text></View></View><Text style={[styles.soloBody,{marginBottom:0}]}>카카오톡으로 요청을 보내고 가족이 수락하면 새 문답과 가족 능력 고사를 함께할 수 있어요.</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/reconnect')} style={[styles.answerButton,{backgroundColor:'#FA7959'}]}><Text style={[styles.answerButtonText,{color:colors.titleText}]}>가족에게 재연결 요청하기 →</Text></Pressable></View>
+ </ScrollView><BottomNav active="home"/></View>;
+}
+
 function HomeHeader({ role, unreadCount }: { role: Family['role']; unreadCount: number }) {
   return <View style={styles.header}>
         <Image source={assets.logo} resizeMode="contain" style={styles.logo} accessibilityLabel="마음온도" />
@@ -125,6 +133,9 @@ function RecentActivity({ activities, partnerRole }: { activities: HomeActivity[
 }
 
 const styles = StyleSheet.create({
+  soloTitle: {fontSize:24,lineHeight:34,fontWeight:"700",color:colors.titleText,marginVertical:14},
+  soloBody: {fontSize:14,lineHeight:23,color:colors.secondaryText,marginBottom:16},
+  smallSolo: {fontSize:12,lineHeight:20,color:colors.secondaryText},
   page: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center' },
   header: { height: 54, paddingLeft: 16, paddingRight: 20, paddingTop: 0, marginTop: Platform.OS === 'web' ? 44 : 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   logo: { width: 102, height: 44 },
