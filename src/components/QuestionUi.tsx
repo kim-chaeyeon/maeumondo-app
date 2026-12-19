@@ -2,12 +2,13 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
+import { SCREEN_HEADER_HEIGHT } from '@/theme/layout';
 
 export function QuestionScreenFrame({ title, children, footer, headerAction, backAction }: { title: string; children: React.ReactNode; footer?: React.ReactNode; headerAction?: React.ReactNode; backAction?: () => void }) {
   return <View style={styles.frame}>
     <View style={[styles.header, Platform.OS === 'web' && styles.webHeader]}>
       <Pressable onPress={backAction ?? (() => router.replace('/home'))} style={styles.back} accessibilityRole="button" accessibilityLabel="뒤로 가기"><Text style={styles.backText}>‹</Text></Pressable>
-      <Text style={styles.headerTitle}>{title}</Text><View style={styles.back}>{headerAction}</View>
+      <Text style={styles.headerTitle}>{title}</Text><View style={styles.headerAction}>{headerAction}</View>
     </View>
     <View style={styles.body}>{children}</View>
     {footer && <View style={styles.footer}>{footer}</View>}
@@ -32,9 +33,10 @@ export function AnswerStatus({ name, answered }: { name: string; answered: boole
 
 const styles = StyleSheet.create({
   frame: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center', backgroundColor: colors.background },
-  header: { minHeight: 52, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center' },
+  header: { height: SCREEN_HEADER_HEIGHT, paddingHorizontal: 24, flexDirection: 'row', alignItems: 'center' },
   webHeader: { marginTop: 44 },
-  back: { width: 44, minHeight: 44, justifyContent: 'center' },
+  back: { width: 84, minHeight: 44, justifyContent: 'center' },
+  headerAction: { width: 84, minHeight: 44, justifyContent: 'center', alignItems: 'flex-end' },
   backText: { fontSize: 30, lineHeight: 34, color: colors.titleText },
   headerTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700', color: colors.titleText },
   body: { flex: 1, paddingHorizontal: 24, paddingTop: 18, gap: 18 },

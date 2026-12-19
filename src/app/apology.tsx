@@ -76,7 +76,7 @@ function SecondaryButton({ label, onPress }: { label: string; onPress: () => voi
 
 const styles = StyleSheet.create({
   flex: { flex: 1 }, page: { flex: 1, backgroundColor: colors.background },
-  header: { height: 62, marginTop: Platform.OS === 'web' ? 44 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24 },
+  header: { height: 54, marginTop: Platform.OS === 'web' ? 44 : 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24 },
   back: { width: 36, height: 44, justifyContent: 'center' }, backText: { fontSize: 36, color: '#35241E', lineHeight: 38 },
   headerTitle: { color: '#35241E', fontSize: 18, fontWeight: '700' },
   content: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24, gap: 14 },

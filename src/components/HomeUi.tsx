@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
 import { BottomNav } from '@/components/BottomNav';
 import { NavIcon } from '@/components/NavIcon';
+import { ActionIcon } from '@/components/ActionIcon';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 const assets = {
@@ -92,7 +93,7 @@ function DailyQuestionCard({ date, partnerName, question }: { date: string; part
             <View style={[styles.answerState, myAnswered && styles.answeredState]}><Text style={[styles.answerPerson, myAnswered && styles.answeredText]}>나</Text><View style={styles.answerStatus}><AnswerStateIcon answered={myAnswered} /><Text style={[styles.answerLabel, myAnswered && styles.answeredText]}>{myAnswered ? '답변 완료' : '미답변'}</Text></View></View>
             <View style={[styles.answerState, partnerAnswered && styles.answeredState]}><Text style={[styles.answerPerson, partnerAnswered && styles.answeredText]} numberOfLines={1}>{partnerName}</Text><View style={styles.answerStatus}><AnswerStateIcon answered={partnerAnswered} /><Text style={[styles.answerLabel, partnerAnswered && styles.answeredText]}>{partnerAnswered ? '답변 완료' : '미답변'}</Text></View></View>
           </View>
-          <View style={[styles.questionHint, myAnswered !== partnerAnswered && styles.lockedHint, myAnswered && partnerAnswered && styles.completedHint]}>{myAnswered !== partnerAnswered ? <LockIcon /> : <Icon source={assets.pen} size={16} />}<Text style={[styles.questionHintText, myAnswered && partnerAnswered && styles.answeredText]}>{hint}</Text></View>
+          <View style={[styles.questionHint, myAnswered !== partnerAnswered && styles.lockedHint, myAnswered && partnerAnswered && styles.completedHint]}>{myAnswered && partnerAnswered ? <ActionIcon name="unlock" size={17} color={colors.completedText} /> : myAnswered !== partnerAnswered ? <LockIcon /> : <Icon source={assets.pen} size={16} />}<Text style={[styles.questionHintText, myAnswered && partnerAnswered && styles.answeredText]}>{hint}</Text></View>
           <Pressable accessibilityRole="button" onPress={openQuestion} style={styles.answerButton}><Text style={styles.answerButtonText}>{buttonLabel}</Text><Text style={styles.answerButtonText}>→</Text></Pressable>
         </View>;
 }

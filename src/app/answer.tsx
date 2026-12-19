@@ -8,6 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { AnswerHint } from '@/components/AnswerHint';
+import { ActionIcon } from '@/components/ActionIcon';
 import { getAnswerDraft, getTodayQuestion, getVisibleAnswers, saveAnswer, setAnswerDraft, uploadAnswerMedia, type TodayQuestion } from '@/lib/questions';
 import { client } from '@/lib/auth';
 import { colors } from '@/theme/colors';
@@ -118,7 +119,7 @@ export default function AnswerScreen() {
     setError(''); setPreview(true);
   }
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question ? <QuestionScreenFrame title="답변 작성" backAction={preview ? () => setPreview(false) : () => router.replace('/question')} headerAction={preview ? <Pressable onPress={() => setPreview(false)}><Text style={styles.draft}>수정</Text></Pressable> : <Pressable onPress={() => void saveDraft()}><Text style={styles.draft}>▤ 저장</Text></Pressable>} footer={<><PrimaryButton label={preview ? busy ? '저장 중…' : '답변 등록하기' : '답변 확인하기  →'} onPress={() => preview ? void submit() : goToPreview()} disabled={busy || !content.trim()} /><Text style={styles.footnote}>{preview ? '등록 전 답변과 사진을 확인해 주세요.' : '두 사람 모두 답하면 서로의 답변이 열려요.'}</Text></>}>
+    {question ? <QuestionScreenFrame title="답변 작성" backAction={preview ? () => setPreview(false) : () => router.replace('/question')} headerAction={preview ? <Pressable onPress={() => setPreview(false)}><Text style={styles.draft}>수정</Text></Pressable> : <Pressable onPress={() => void saveDraft()} style={styles.draftButton} accessibilityLabel="임시 저장"><ActionIcon name="draft" size={15} /><Text style={styles.draft}>임시 저장</Text></Pressable>} footer={<><PrimaryButton label={preview ? busy ? '저장 중…' : '답변 등록하기' : '답변 확인하기  →'} onPress={() => preview ? void submit() : goToPreview()} disabled={busy || !content.trim()} /><Text style={styles.footnote}>{preview ? '등록 전 답변과 사진을 확인해 주세요.' : '두 사람 모두 답하면 서로의 답변이 열려요.'}</Text></>}>
       {preview ? <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
         <View style={styles.previewAnswer}><Text style={styles.label}>나의 답변</Text><Text style={styles.previewContent}>{content.trim()}</Text></View>
@@ -134,7 +135,7 @@ export default function AnswerScreen() {
           <View style={styles.hintSlot}><AnswerHint question={question} draft={content} onApply={value => { selectTextMode(); setContent(value.slice(0, 500)); }} /></View>
         </View>
         {photo && mode === 'audio' && <View style={styles.audioPhotoPreview}><PhotoImage uri={photo.uri} style={styles.photo} compact /><Pressable onPress={() => setPhoto(null)} style={styles.removePhoto}><Text style={styles.remove}>×</Text></Pressable></View>}
-        <View style={styles.tools}><Pressable onPress={selectTextMode} style={[styles.tool, mode === 'text' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>텍스트 입력</Text></Pressable><Pressable onPress={toggleRecording} style={[styles.tool, mode === 'audio' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>음성으로 말하기</Text></Pressable><Pressable onPress={() => void pickPhoto()} style={[styles.tool, mode === 'photo' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>사진 첨부</Text></Pressable></View>
+        <View style={styles.tools}><Pressable onPress={selectTextMode} style={[styles.tool, mode === 'text' && styles.selectedTool]}><ActionIcon name="edit" size={15} color={mode === 'text' ? colors.questionAccent : colors.secondaryText} /><Text numberOfLines={1} style={[styles.toolText, mode === 'text' && styles.selectedToolText]}>텍스트 입력</Text></Pressable><Pressable onPress={toggleRecording} style={[styles.tool, mode === 'audio' && styles.selectedTool]}><ActionIcon name="mic" size={15} color={mode === 'audio' ? colors.questionAccent : colors.secondaryText} /><Text numberOfLines={1} style={[styles.toolText, mode === 'audio' && styles.selectedToolText]}>음성으로 말하기</Text></Pressable><Pressable onPress={() => void pickPhoto()} style={[styles.tool, mode === 'photo' && styles.selectedTool]}><ActionIcon name="image" size={15} color={mode === 'photo' ? colors.questionAccent : colors.secondaryText} /><Text numberOfLines={1} style={[styles.toolText, mode === 'photo' && styles.selectedToolText]}>사진 첨부</Text></Pressable></View>
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
       }
@@ -150,6 +151,7 @@ export default function AnswerScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   scroll: { gap: 16, paddingBottom: 24 },
+  draftButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   draft: { color: colors.secondaryText, fontSize: 11, fontWeight: '700' },
   inputCard: { backgroundColor: '#FFFFFF', borderColor: colors.inputBorder, borderWidth: 1, borderRadius: 18, height: 322, padding: 15, overflow: 'hidden' },
   audioCard: { height: 352 },
@@ -169,9 +171,10 @@ const styles = StyleSheet.create({
   speechHint: { color: colors.secondaryText, fontSize: 12, textAlign: 'center' },
   recordingChip: { color: colors.questionAccent, backgroundColor: colors.nudgeBackground, borderRadius: 12, overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 4, fontSize: 11, fontWeight: '700' },
   tools: { flexDirection: 'row', borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 15, padding: 4, backgroundColor: colors.card },
-  tool: { flex: 1, minWidth: 0, minHeight: 42, borderRadius: 11, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 2 },
+  tool: { flex: 1, minWidth: 0, minHeight: 42, borderRadius: 11, flexDirection: 'row', gap: 3, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 1 },
   selectedTool: { backgroundColor: colors.nudgeBackground },
-  toolText: { color: colors.bodyText, fontWeight: '700', fontSize: 10 },
+  toolText: { color: colors.secondaryText, fontWeight: '700', fontSize: 10, flexShrink: 1 },
+  selectedToolText: { color: colors.questionAccent },
   photoPreview: { width: 92, height: 92, position: 'absolute', left: 15, bottom: 52 },
   audioPhotoPreview: { width: 92, height: 92, marginLeft: 15 },
   photo: { width: 92, height: 92, borderRadius: 12 },
