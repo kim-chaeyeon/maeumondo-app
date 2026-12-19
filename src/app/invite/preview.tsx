@@ -4,7 +4,7 @@ import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { KakaoLogin } from '@/components/KakaoLogin';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { client } from '@/lib/auth';
 import { getMyFamily, previewInvite, readPendingCode, savePendingCode, type InvitePreview } from '@/lib/family';
 import { colors } from '@/theme/colors';
@@ -35,7 +35,7 @@ export default function InvitePreviewScreen() {
   })(); return () => { live = false; }; }, []);
 
   const inviter = preview?.inviter_role === 'parent' ? '부모님' : '자녀';
-  if (!preview && !message) return <LoadingView fullScreen />;
+  if (!preview && !message) return <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 54 }}><ContentSkeleton variant="invite" inset /></View>;
   return <InvitePage title="가족 초대 받기" step="01 / 02" bottom={preview ? (
     signedIn ? <ActionButton label="애칭 설정하기" yellow onPress={() => router.push('/invite/nickname')} />
       : <><KakaoLogin afterLogin="/invite/nickname" label="카카오로 초대 수락하기" compact />

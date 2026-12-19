@@ -1,5 +1,6 @@
+import { PhotoImage } from '@/components/PhotoImage';
 import { useCallback, useRef, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
@@ -17,6 +18,8 @@ export default function MemoryShareScreen() {
   const [memory, setMemory] = useState<Memory | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
   const [userId, setUserId] = useState('');
+  const [readyPhotos, setReadyPhotos] = useState<Record<string, boolean>>({});
+  const allPhotosReady = !!memory && memory.photos.every(photo => readyPhotos[photo.url]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   useFocusEffect(useCallback(() => {
@@ -34,7 +37,7 @@ export default function MemoryShareScreen() {
   }, [id]));
 
   const save = async () => {
-    if (!card.current || !memory || saving) return;
+    if (!card.current || !memory || saving || !allPhotosReady) return;
     setSaving(true); setMessage('');
     try {
       if (Platform.OS !== 'web') {
@@ -63,7 +66,7 @@ export default function MemoryShareScreen() {
       <Text style={styles.intro}>사진첩에 저장하기 전에 내용을 확인해 주세요.</Text>
       <View ref={card} collapsable={false} style={styles.card}>
         <View style={styles.cardTop}><Text style={styles.brand}>마음온도</Text><Text style={styles.date}>{date}</Text></View>
-        {memory.photos.map(photo => <View key={photo.id} style={styles.photoWrap}><Image source={{ uri: photo.url }} style={styles.photo} resizeMode="contain" />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}
+        {memory.photos.map(photo => <View key={photo.id} style={styles.photoWrap}><PhotoImage uri={photo.url} storagePath={photo.storage_path} style={styles.photo} resizeMode="contain" onReady={ready => setReadyPhotos(values => values[photo.url] === ready ? values : { ...values, [photo.url]: ready })} />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}
         <Text style={styles.prompt}>{memory.prompt}</Text>
         {answers.map(answer => {
           const mine = answer.author_id === userId;
@@ -75,7 +78,7 @@ export default function MemoryShareScreen() {
       </View>
       <View style={styles.notice}><Text style={styles.noticeTitle}>저장 전 확인</Text><Text style={styles.noticeText}>두 사람의 애칭·답변·사진이 그대로 담겨요. 다른 사람에게 보내기 전에 가족과 상의해 주세요.</Text></View>
       {!!message && <Text accessibilityRole="alert" style={styles.message}>{message}</Text>}
-    </ScrollView><Pressable accessibilityRole="button" disabled={saving} onPress={() => void save()} style={styles.saveButton}><Text style={styles.saveText}>{saving ? '저장 중...' : '내 사진첩에 저장'}</Text></Pressable></> : message ? <View style={styles.center}><Text style={styles.message}>{message}</Text></View> : <ContentSkeleton variant="share" inset />}
+    </ScrollView><Pressable accessibilityRole="button" disabled={saving || !allPhotosReady} onPress={() => void save()} style={[styles.saveButton, !allPhotosReady && { opacity: 0.55 }]}><Text style={styles.saveText}>{saving ? '저장 중...' : !allPhotosReady ? '사진을 불러오는 중…' : '내 사진첩에 저장'}</Text></Pressable></> : message ? <View style={styles.center}><Text style={styles.message}>{message}</Text></View> : <ContentSkeleton variant="share" inset />}
   </View></SafeAreaView>;
 }
 

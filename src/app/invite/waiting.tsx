@@ -6,6 +6,7 @@ import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { familyError, getMyFamily, readOwnCode, reissueInvite, type Family } from '@/lib/family';
 import { copyInviteCode, prepareKakaoShare, shareInviteCode } from '@/lib/invite-sharing';
 import { colors } from '@/theme/colors';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { LoadingView } from '@/components/LoadingView';
 
 export default function InviteWaiting() {
@@ -42,7 +43,8 @@ export default function InviteWaiting() {
     finally { setBusy(false); }
   }
 
-  if ((!family && !message) || busy) return <LoadingView fullScreen />;
+  if (busy) return <LoadingView fullScreen />;
+  if (!family && !message) return <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 54 }}><ContentSkeleton variant="invite" inset /></View>;
   return <InvitePage title="가족 초대" bottom={<>
     <ActionButton label={code ? '초대장 다시 공유하기' : '새 초대 코드 만들기'} disabled={busy || !family || (!!code && !shareReady)} onPress={() => code
       ? void shareInviteCode(code).catch(() => setMessage('공유하지 못했어요. 다시 시도해 주세요.'))

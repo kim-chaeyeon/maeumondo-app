@@ -13,7 +13,7 @@ import { AiResultCard } from '@/components/AiResultCard';
 const ticketArt = require('../../assets/figma/exam/ticket.png');
 const celebrationArt = require('../../assets/figma/characters/family-celebration.png');
 const previews = ['locked','ready','sent','received','round1','round2','round3','correct','wrong','completed','timeout','cancelled','expired'] as const;
-const previewLabels = ['티켓 부족','도전 대기','도전장 발송','도전 수락','1라운드','2라운드','3라운드','정답 공개','오답 공개','결과','시간 초과','도전 취소','도전 만료'];
+const previewLabels = ['문답 부족','도전 대기','도전장 발송','도전 수락','1라운드','2라운드','3라운드','정답 공개','오답 공개','결과','시간 초과','도전 취소','도전 만료'];
 export default function ExamScreen() {
   const params = useLocalSearchParams<{ preview?: string; start?: string }>();
   const preview = __DEV__ && previews.includes(params.preview as typeof previews[number]) ? params.preview : undefined;
@@ -81,7 +81,7 @@ export default function ExamScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {state.status === 'idle' && <>
           {state.status !== 'idle' && <View style={styles.notice}><Text style={styles.noticeTitle}>{state.status === 'expired' ? '도전장 만료' : state.status === 'cancelled' ? '도전 취소 완료' : '도전 거절'}</Text><Text style={styles.detail}>{state.status === 'expired' ? '이 도전장은 만료됐어요. 새 도전장을 보낼 수 있어요.' : '원할 때 다시 도전할 수 있어요.'}</Text></View>}
-          <View style={styles.hero}><Text style={styles.chip}>문답 5개 완료 · 도전 가능</Text><View style={styles.artBox}><Image source={ticketArt} resizeMode="contain" style={[styles.art, !state.tickets && idleStyles.dimArt]} /></View><Text style={styles.heroTitle}>가족 능력 고사</Text><Text style={styles.detail}>서로가 남긴 문답으로 만든 퀴즈예요.</Text></View>
+          <View style={styles.hero}><Text style={styles.chip}>{(state.completed_questions || 0) >= 5 ? '문답 5개 완료 · 도전 가능' : `함께 답한 문답 ${state.completed_questions || 0} / 5개`}</Text><View style={styles.artBox}><Image source={ticketArt} resizeMode="contain" style={[styles.art, !state.tickets && idleStyles.dimArt]} /></View><Text style={styles.heroTitle}>가족 능력 고사</Text><Text style={styles.detail}>서로가 남긴 문답으로 만든 퀴즈예요.</Text></View>
           {!state.tickets && <View style={idleStyles.progressCard}><Text style={idleStyles.progressTitle}>문답을 함께 완성해 주세요</Text><Text style={idleStyles.progressCount}>함께 답한 문답 {Math.min(state.completed_questions || 0, 5)} / 5개</Text><View style={idleStyles.progressTrack}><View style={[idleStyles.progressFill, { width: `${Math.min((state.completed_questions || 0) / 5, 1) * 100}%` }]} /></View><Text style={idleStyles.progressHelp}>두 사람이 함께 답한 문답 5개부터 계속 도전할 수 있어요.</Text></View>}
           <View style={idleStyles.partnerCard}><View style={idleStyles.partnerAvatar}><Image source={family.partner_role === 'parent' ? require('../../assets/figma/characters/clover-parent.png') : require('../../assets/figma/characters/sprout-child.png')} resizeMode="contain" style={idleStyles.partnerImage} /></View><View style={idleStyles.partnerInfo}><Text style={idleStyles.partnerName} numberOfLines={1}>{partner}</Text><Text style={idleStyles.partnerCaption}>도전을 보낼 가족</Text></View></View>
           <View style={idleStyles.ruleCard}>{[['3','라운드'],['4','선택지'],['20초','문제당']].map(([number,label]) => <View key={label} style={idleStyles.rule}><Text style={idleStyles.ruleNumber}>{number}</Text><Text style={idleStyles.ruleLabel}>{label}</Text></View>)}</View>

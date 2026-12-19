@@ -1,3 +1,4 @@
+import { PhotoImage } from '@/components/PhotoImage';
 import { useCallback, useState } from 'react';
 import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
@@ -56,7 +57,7 @@ export default function AnswersScreen() {
     <Modal transparent visible={openPhotos !== null} animationType="fade" onRequestClose={() => setOpenPhotos(null)}>
       <View style={styles.photoOverlay}><View style={styles.photoSheet}>
         <View style={styles.photoHeader}><Text style={styles.photoTitle}>첨부 사진 {openPhotos?.length || 0}장</Text><Pressable accessibilityRole="button" accessibilityLabel="사진 닫기" onPress={() => setOpenPhotos(null)} style={styles.closePhoto}><Text style={styles.closePhotoText}>×</Text></Pressable></View>
-        <ScrollView contentContainerStyle={styles.photoList}>{openPhotos?.map(file => <View key={file.id} style={styles.photoItem}><Image source={{ uri: file.url }} style={styles.fullPhoto} resizeMode="contain" />{!!file.caption && <Text style={styles.caption}>{file.caption}</Text>}</View>)}</ScrollView>
+        <ScrollView contentContainerStyle={styles.photoList}>{openPhotos?.map(file => <View key={file.id} style={styles.photoItem}><PhotoImage uri={file.url} storagePath={file.storage_path} style={styles.fullPhoto} resizeMode="contain" />{!!file.caption && <Text style={styles.caption}>{file.caption}</Text>}</View>)}</ScrollView>
       </View></View>
     </Modal>
   </SafeAreaView>;
@@ -71,7 +72,7 @@ function AnswerAttachments({ files, onOpenPhotos }: { files: (AnswerMedia & { ur
   if (!photos.length && !audio.length) return null;
   return <View style={styles.attachments}>
     {!!photos.length && <Pressable accessibilityRole="button" accessibilityLabel={`첨부 사진 ${photos.length}장 보기`} onPress={() => onOpenPhotos(photos)} style={styles.photoRow}>
-      <Image source={{ uri: photos[0].url }} style={styles.thumbnail} resizeMode="cover" />
+      <PhotoImage uri={photos[0].url} storagePath={photos[0].storage_path} style={styles.thumbnail} resizeMode="cover" compact />
       <Text style={styles.photoRowText}>첨부 사진 {photos.length}장 보기</Text><Text style={styles.chevron}>›</Text>
     </Pressable>}
     {audio.map(file => <AudioAttachment key={file.id} url={file.url} />)}

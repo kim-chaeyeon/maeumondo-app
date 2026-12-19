@@ -6,7 +6,7 @@ import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { getMyFamily, readOwnCode } from '@/lib/family';
 import { copyInviteCode, prepareKakaoShare, shareInviteCode } from '@/lib/invite-sharing';
 import { colors } from '@/theme/colors';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 
 export default function InviteSend() {
   const [code, setCode] = useState('');
@@ -25,7 +25,7 @@ export default function InviteSend() {
     setCode(saved); setRole(family.role);
   }).catch(() => setMessage('초대장 정보를 불러오지 못했어요.')); return () => { live = false; }; }, []);
 
-  if (!code && !message) return <LoadingView fullScreen />;
+  if (!code && !message) return <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 54 }}><ContentSkeleton variant="invite" inset /></View>;
   return <InvitePage title="가족 초대하기" step="02 / 02" bottom={<>
     <ActionButton label="카카오톡 초대장 보내기" yellow disabled={!code || !shareReady} onPress={async () => {
       try { await shareInviteCode(code); router.replace('/invite/waiting'); }
