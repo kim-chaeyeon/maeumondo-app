@@ -42,7 +42,7 @@ export default function AnswersScreen() {
   const myMedia = media.filter(item => item.answer_id === myAnswer?.id);
   const partnerMedia = media.filter(item => item.answer_id === partnerAnswer?.id);
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question && family && myAnswer && partnerAnswer ? <QuestionScreenFrame title="서로의 답변" footer={<PrimaryButton label="한 줄 댓글 달기" onPress={() => router.push({ pathname: '/comment', params: { answerId: partnerAnswer.id } })} />}>
+    {question && family && myAnswer && partnerAnswer ? <QuestionScreenFrame title="서로의 답변" backAction={() => router.replace('/home')} footer={<PrimaryButton label="한 줄 댓글 달기" onPress={() => router.push({ pathname: '/comment', params: { answerId: partnerAnswer.id } })} />}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
         <View style={styles.answerGroup}><AnswerCard label={`${family.role === 'parent' ? '부모' : '자녀'} · 나`} role={family.role} answer={myAnswer} /><AnswerAttachments files={myMedia} onOpenPhotos={setOpenPhotos} /></View>

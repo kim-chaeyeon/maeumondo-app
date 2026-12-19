@@ -62,7 +62,7 @@ export default function ExamScreen() {
   const partner = family?.nickname_for_partner || '가족';
   const mine = family?.partner_nickname_for_me || '나';
   return <SafeAreaView style={styles.safe} edges={['top','left','right']}><View style={styles.page}>
-    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.replace('/home')} style={styles.back}><Text style={styles.backText}>{state?.status === 'idle' || state?.status === 'playing' ? '' : '‹'}</Text></Pressable><Text style={styles.headerTitle}>가족 능력 고사</Text><View style={styles.back}>{state?.status === 'playing' && <Pressable onPress={() => router.replace('/home')}><Text style={examStyles.closeText}>닫기</Text></Pressable>}</View></View>
+    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="홈으로 뒤로 가기" onPress={() => router.replace('/home')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>가족 능력 고사</Text><View style={styles.back}>{state?.status === 'playing' && <Pressable onPress={() => router.replace('/home')}><Text style={examStyles.closeText}>닫기</Text></Pressable>}</View></View>
     {!state || !family ? error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.link}>다시 시도하기</Text></Pressable></View> : <LoadingView /> : <>
       <ScrollView contentContainerStyle={styles.content}>
         {state.status === 'idle' && <>

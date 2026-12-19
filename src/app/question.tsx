@@ -35,7 +35,7 @@ export default function QuestionScreen() {
   const next = () => router.push(my && partner ? '/answers' : '/answer');
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question && family ? <QuestionScreenFrame title="오늘의 질문" footer={<PrimaryButton label={label} onPress={next} />}>
+    {question && family ? <QuestionScreenFrame title="오늘의 질문" backAction={() => router.replace('/home')} footer={<PrimaryButton label={label} onPress={next} />}>
       <QuestionHeading date={question.question_date} prompt={question.prompt} />
       <Text style={styles.sectionTitle}>가족의 답변</Text>
       <View style={styles.statusRow}><AnswerStatus name="나" answered={my} /><AnswerStatus name={family.nickname_for_partner} answered={partner} /></View>
