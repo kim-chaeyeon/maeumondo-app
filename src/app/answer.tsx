@@ -116,7 +116,7 @@ export default function AnswerScreen() {
     setError(''); setPreview(true);
   }
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question ? <QuestionScreenFrame title="답변 작성" backAction={preview ? () => setPreview(false) : undefined} headerAction={preview ? <Pressable onPress={() => setPreview(false)}><Text style={styles.draft}>수정</Text></Pressable> : <Pressable onPress={() => void saveDraft()}><Text style={styles.draft}>▤ 저장</Text></Pressable>} footer={<><PrimaryButton label={preview ? busy ? '저장 중…' : '답변 등록하기' : '답변 확인하기  →'} onPress={() => preview ? void submit() : goToPreview()} disabled={busy || !content.trim()} /><Text style={styles.footnote}>{preview ? '등록 전 답변과 사진을 확인해 주세요.' : '두 사람 모두 답하면 서로의 답변이 열려요.'}</Text></>}>
+    {question ? <QuestionScreenFrame title="답변 작성" backAction={preview ? () => setPreview(false) : () => router.replace('/question')} headerAction={preview ? <Pressable onPress={() => setPreview(false)}><Text style={styles.draft}>수정</Text></Pressable> : <Pressable onPress={() => void saveDraft()}><Text style={styles.draft}>▤ 저장</Text></Pressable>} footer={<><PrimaryButton label={preview ? busy ? '저장 중…' : '답변 등록하기' : '답변 확인하기  →'} onPress={() => preview ? void submit() : goToPreview()} disabled={busy || !content.trim()} /><Text style={styles.footnote}>{preview ? '등록 전 답변과 사진을 확인해 주세요.' : '두 사람 모두 답하면 서로의 답변이 열려요.'}</Text></>}>
       {preview ? <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
         <View style={styles.previewAnswer}><Text style={styles.label}>나의 답변</Text><Text style={styles.previewContent}>{content.trim()}</Text></View>

@@ -58,7 +58,7 @@ export default function MemoryShareScreen() {
   const date = memory ? `${Number(memory.date.slice(5, 7))}월 ${Number(memory.date.slice(-2))}일` : '';
   const answers = memory?.answers.slice().sort((a, b) => Number(a.author_id !== userId) - Number(b.author_id !== userId)) || [];
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
-    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>공유 이미지 저장</Text><View style={styles.back} /></View>
+    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.replace({ pathname: '/memories/detail', params: { id } })} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>공유 이미지 저장</Text><View style={styles.back} /></View>
     {memory && family ? <><ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.intro}>사진첩에 저장하기 전에 내용을 확인해 주세요.</Text>
       <View ref={card} collapsable={false} style={styles.card}>

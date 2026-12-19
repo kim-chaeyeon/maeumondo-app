@@ -27,7 +27,7 @@ export default function MemoryDetailScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   const date = memory?.date ? `${Number(memory.date.slice(5, 7))}월 ${Number(memory.date.slice(-2))}일` : '';
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
-    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>지난 문답</Text><Pressable accessibilityRole="button" accessibilityLabel="공유 이미지 저장" onPress={() => router.push({ pathname: '/memories/share', params: { id } })} style={styles.back}><Text style={styles.shareText}>저장</Text></Pressable></View>
+    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.replace('/memories')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>지난 문답</Text><Pressable accessibilityRole="button" accessibilityLabel="공유 이미지 저장" onPress={() => router.push({ pathname: '/memories/share', params: { id } })} style={styles.back}><Text style={styles.shareText}>저장</Text></Pressable></View>
     {memory && family ? <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.question}><Text style={styles.date}>{date} · 오늘의 질문</Text><Text style={styles.prompt}>{memory.prompt}</Text></View>
       {memory.answers.sort((a, b) => Number(a.author_id !== userId) - Number(b.author_id !== userId)).map(answer => {

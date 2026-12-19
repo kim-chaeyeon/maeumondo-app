@@ -6,7 +6,7 @@ import { colors } from '@/theme/colors';
 export function QuestionScreenFrame({ title, children, footer, headerAction, backAction }: { title: string; children: React.ReactNode; footer?: React.ReactNode; headerAction?: React.ReactNode; backAction?: () => void }) {
   return <View style={styles.frame}>
     <View style={[styles.header, Platform.OS === 'web' && styles.webHeader]}>
-      <Pressable onPress={backAction ?? (() => router.canGoBack() ? router.back() : router.replace('/home'))} style={styles.back} accessibilityRole="button" accessibilityLabel="뒤로 가기"><Text style={styles.backText}>‹</Text></Pressable>
+      <Pressable onPress={backAction ?? (() => router.replace('/home'))} style={styles.back} accessibilityRole="button" accessibilityLabel="뒤로 가기"><Text style={styles.backText}>‹</Text></Pressable>
       <Text style={styles.headerTitle}>{title}</Text><View style={styles.back}>{headerAction}</View>
     </View>
     <View style={styles.body}>{children}</View>

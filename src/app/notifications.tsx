@@ -31,7 +31,7 @@ function timeLabel(iso: string) {
 
 export default function NotificationsScreen() {
   const { height } = useWindowDimensions();
-  const close = () => router.canGoBack() ? router.back() : router.replace('/home');
+  const close = () => router.replace('/home');
   const [items, setItems] = useState<FamilyNotification[] | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
   const [error, setError] = useState('');

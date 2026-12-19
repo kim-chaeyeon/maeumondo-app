@@ -24,7 +24,7 @@ export default function ApologyScreen() {
   useEffect(() => { void getMyFamily().then(family => {
     if (family?.nickname_for_partner) setPartnerName(family.nickname_for_partner);
   }).catch(() => {}); }, []);
-  const close = () => router.canGoBack() ? router.back() : router.replace('/home');
+  const close = () => router.replace('/home');
   const openMessages = async () => {
     try {
       await shareApologyMessage(message.trim());

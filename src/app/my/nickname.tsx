@@ -14,7 +14,7 @@ export default function NicknameScreen() {
   async function save() {
     if (!value.trim() || value.trim().length > 20) return setError('애칭을 1~20자로 입력해 주세요.');
     setBusy(true); setError('');
-    try { await updatePartnerNickname(value); router.back(); }
+    try { await updatePartnerNickname(value); router.replace('/my'); }
     catch { setError('애칭을 저장하지 못했어요. 다시 시도해 주세요.'); }
     finally { setBusy(false); }
   }

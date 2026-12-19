@@ -9,7 +9,7 @@ import { colors } from '@/theme/colors';
 const messages = ['오늘도 네 이야기가 궁금해!', '천천히, 편할 때 답해 줘.', '우리 오늘 한 줄만 나눠 볼까?'];
 
 export default function PokeScreen() {
-  const close = () => router.canGoBack() ? router.back() : router.replace('/home');
+  const close = () => router.replace('/home');
   const [selected, setSelected] = useState(0);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);

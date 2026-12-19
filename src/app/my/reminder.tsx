@@ -15,9 +15,9 @@ export default function ReminderScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => { void readReminder().then(value => { setEnabled(value.enabled); setHour(value.hour); setMinute(value.minute); }); }, []);
-  const apply = async () => { setSaving(true); setError(''); try { await saveReminder(enabled, hour, minute); router.back(); } catch (e) { setError(e instanceof Error ? e.message : '알림을 저장하지 못했어요.'); } finally { setSaving(false); } };
+  const apply = async () => { setSaving(true); setError(''); try { await saveReminder(enabled, hour, minute); router.replace('/my'); } catch (e) { setError(e instanceof Error ? e.message : '알림을 저장하지 못했어요.'); } finally { setSaving(false); } };
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
-    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.title}>매일 질문 알림</Text><View style={styles.back} /></View>
+    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.replace('/my')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.title}>매일 질문 알림</Text><View style={styles.back} /></View>
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.heading}>가족과 이야기할 시간을 정해요</Text><Text style={styles.description}>선택한 시간에 오늘의 질문을 알려드려요.</Text>
       <Pressable accessibilityRole="switch" accessibilityState={{ checked: enabled }} onPress={() => setEnabled(value => !value)} style={styles.switchRow}><Text style={styles.rowTitle}>매일 알림 받기</Text><View style={[styles.switch, enabled && styles.switchOn]}><View style={[styles.knob, enabled && styles.knobOn]} /></View></Pressable>

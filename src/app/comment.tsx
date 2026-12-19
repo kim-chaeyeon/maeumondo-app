@@ -40,7 +40,7 @@ export default function CommentScreen() {
     finally { setBusy(false); }
   }
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question && answer ? <QuestionScreenFrame title="한 줄 댓글" footer={<PrimaryButton label={busy ? '등록 중…' : '댓글 등록하기'} onPress={() => void submit()} disabled={busy || !content.trim()} />}>
+    {question && answer ? <QuestionScreenFrame title="한 줄 댓글" backAction={() => router.replace('/answers')} footer={<PrimaryButton label={busy ? '등록 중…' : '댓글 등록하기'} onPress={() => void submit()} disabled={busy || !content.trim()} />}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
         <View style={styles.card}><Text style={styles.label}>{partnerName}의 답변</Text><Text style={styles.answerText}>{answer.content}</Text></View>

@@ -13,7 +13,7 @@ export function InvitePage({ children, bottom, title, step, back = true }: {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
           {step ? <InviteStepHeader title={title || '가족 초대하기'} step={step} />
-            : <View style={styles.nav}><Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>{back ? '‹' : ''}</Text></Pressable><Text style={styles.navTitle}>{title || '가족 초대'}</Text><View style={styles.back} /></View>}
+            : <View style={styles.nav}><Pressable accessibilityRole="button" onPress={back ? () => router.replace('/setup') : undefined} disabled={!back} style={styles.back}><Text style={styles.backText}>{back ? '‹' : ''}</Text></Pressable><Text style={styles.navTitle}>{title || '가족 초대'}</Text><View style={styles.back} /></View>}
           <View style={styles.body}>{children}</View>
           {bottom ? <View style={styles.bottom}>{bottom}</View> : null}
         </View>
