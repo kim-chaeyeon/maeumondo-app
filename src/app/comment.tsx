@@ -4,7 +4,7 @@ import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSiz
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getTodayQuestion, getVisibleAnswers, getComments, addComment, type Answer, type AnswerComment, type TodayQuestion } from '@/lib/questions';
 import { client } from '@/lib/auth';
 import { getMyFamily } from '@/lib/family';
@@ -49,7 +49,7 @@ export default function CommentScreen() {
         {comments.map(c => <View style={styles.card} key={c.id}><Text style={styles.answerText}>{c.content}</Text></View>)}
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
-    </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.label}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.label}>다시 시도하기</Text></Pressable></View> : <QuestionScreenFrame title="한 줄 댓글"><ContentSkeleton variant="answers" /></QuestionScreenFrame>}
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({

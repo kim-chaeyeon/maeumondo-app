@@ -3,7 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText as Text } from '@/components/FontSize';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { requestAi, type HintTone } from '@/lib/ai';
 import { type TodayQuestion } from '@/lib/questions';
 import { colors } from '@/theme/colors';
@@ -35,7 +35,7 @@ export function AnswerHint({ question, draft, onApply }: { question: TodayQuesti
           <View style={styles.intro}><Text style={styles.heading}>어떤 말투로 시작해 볼까요?</Text><Text style={styles.description}>힌트는 예시예요. 내 말로 바꿔서 남겨 보세요.</Text></View>
           <View style={styles.tones}>{tones.map(item => <Pressable accessibilityRole="button" accessibilityState={{ selected: tone === item.value }} key={item.value} onPress={() => setTone(item.value)} style={[styles.tone, tone === item.value && styles.selected]}><Text style={styles.toneText}>{item.label}</Text></Pressable>)}</View>
           <View style={styles.example}><Text style={styles.label}>✦  {tones.find(item => item.value === tone)?.label} 톤 예시</Text>
-            {result ? <Text style={styles.result}>{result}</Text> : error ? <><Text style={styles.description}>{error}</Text><Pressable accessibilityRole="button" onPress={() => setAttempt(v => v + 1)} style={styles.link}><Text style={styles.linkText}>다시 시도하기</Text></Pressable></> : <LoadingView size={100} />}
+            {result ? <Text style={styles.result}>{result}</Text> : error ? <><Text style={styles.description}>{error}</Text><Pressable accessibilityRole="button" onPress={() => setAttempt(v => v + 1)} style={styles.link}><Text style={styles.linkText}>다시 시도하기</Text></Pressable></> : <ContentSkeleton variant="summary" />}
             <Text style={styles.note}>내가 겪은 일과 마음에 맞게 고쳐 써 주세요.</Text>
           </View>
         </ScrollView>

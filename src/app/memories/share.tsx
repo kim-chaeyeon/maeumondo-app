@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 import * as MediaLibrary from 'expo-media-library';
 import { AppText as Text } from '@/components/FontSize';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getMemories, type Memory } from '@/lib/memories';
 import { client } from '@/lib/auth';
@@ -25,7 +25,7 @@ export default function MemoryShareScreen() {
       try {
         const [f, user] = await Promise.all([getMyFamily(), client?.auth.getUser()]);
         if (!f || f.status !== 'connected') return router.replace('/home');
-        const item = (await getMemories(f.family_id)).find(x => x.id === id);
+        const item = (await getMemories(f.family_id, id)).find(x => x.id === id);
         if (!item) throw new Error('두 사람의 답변이 모인 문답만 저장할 수 있어요.');
         if (active) { setFamily(f); setMemory(item); setUserId(user?.data.user?.id || ''); setMessage(''); }
       } catch (error) { if (active) setMessage(error instanceof Error ? error.message : '문답을 불러오지 못했어요.'); }
@@ -75,7 +75,7 @@ export default function MemoryShareScreen() {
       </View>
       <View style={styles.notice}><Text style={styles.noticeTitle}>저장 전 확인</Text><Text style={styles.noticeText}>두 사람의 애칭·답변·사진이 그대로 담겨요. 다른 사람에게 보내기 전에 가족과 상의해 주세요.</Text></View>
       {!!message && <Text accessibilityRole="alert" style={styles.message}>{message}</Text>}
-    </ScrollView><Pressable accessibilityRole="button" disabled={saving} onPress={() => void save()} style={styles.saveButton}><Text style={styles.saveText}>{saving ? '저장 중...' : '내 사진첩에 저장'}</Text></Pressable></> : message ? <View style={styles.center}><Text style={styles.message}>{message}</Text></View> : <LoadingView />}
+    </ScrollView><Pressable accessibilityRole="button" disabled={saving} onPress={() => void save()} style={styles.saveButton}><Text style={styles.saveText}>{saving ? '저장 중...' : '내 사진첩에 저장'}</Text></Pressable></> : message ? <View style={styles.center}><Text style={styles.message}>{message}</Text></View> : <ContentSkeleton variant="share" inset />}
   </View></SafeAreaView>;
 }
 

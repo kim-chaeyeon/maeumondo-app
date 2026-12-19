@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } f
 import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getNotifications, readNotification, readNotifications, type FamilyNotification } from '@/lib/notifications';
 import { colors } from '@/theme/colors';
@@ -72,7 +72,7 @@ export default function NotificationsScreen() {
         {error ? <Pressable onPress={() => void load()}><Text style={styles.error}>{error} 다시 시도하기</Text></Pressable> : null}
       </ScrollView>
       <Pressable accessibilityRole="button" onPress={close} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable>
-    </View> : error ? <Pressable style={styles.empty} onPress={() => void load()}><Text style={styles.error}>{error}</Text><Text>다시 시도하기</Text></Pressable> : <LoadingView />}
+    </View> : error ? <Pressable style={styles.empty} onPress={() => void load()}><Text style={styles.error}>{error}</Text><Text>다시 시도하기</Text></Pressable> : <View style={[styles.sheet, { height: Math.min(483, height * 0.8) }]}><Text style={styles.title}>알림함</Text><Text style={styles.subtitle}>가족의 새 소식을 확인해 보세요.</Text><ContentSkeleton variant="notifications" /><Pressable accessibilityRole="button" onPress={close} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable></View>}
   </SafeAreaView>;
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { requestAi, type AiRequest } from '@/lib/ai';
 import { colors } from '@/theme/colors';
 
@@ -20,7 +20,7 @@ export function AiResultCard({ request, variant }: { request: AiRequest; variant
   const interpretation = variant === 'interpret';
   return <View style={[styles.card, interpretation && styles.green]}>
     <Text style={[styles.title, interpretation && styles.greenText]}>✦  {interpretation ? 'AI 다정한 통역' : 'AI 게임 총평'}</Text>
-    {result ? <Text style={[styles.body, !interpretation && styles.reviewBody]}>{result}</Text> : error ? <><Text style={styles.body}>{error}</Text><Pressable accessibilityRole="button" onPress={() => setAttempt(v => v + 1)} style={styles.retry}><Text style={styles.title}>다시 시도하기</Text></Pressable></> : <LoadingView size={90} />}
+    {result ? <Text style={[styles.body, !interpretation && styles.reviewBody]}>{result}</Text> : error ? <><Text style={styles.body}>{error}</Text><Pressable accessibilityRole="button" onPress={() => setAttempt(v => v + 1)} style={styles.retry}><Text style={styles.title}>다시 시도하기</Text></Pressable></> : <ContentSkeleton variant="summary" />}
     <Text style={[styles.note, interpretation && styles.greenText]}>{interpretation ? '답변을 바탕으로 만든 AI 해석이에요.' : '가족 문답을 바탕으로 AI가 작성했어요. 참고용으로 읽어 주세요.'}</Text>
   </View>;
 }

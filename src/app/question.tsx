@@ -4,7 +4,7 @@ import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnswerStatus, PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getTodayQuestion, type TodayQuestion } from '@/lib/questions';
 import { colors } from '@/theme/colors';
@@ -40,7 +40,7 @@ export default function QuestionScreen() {
       <Text style={styles.sectionTitle}>가족의 답변</Text>
       <View style={styles.statusRow}><AnswerStatus name="나" answered={my} /><AnswerStatus name={family.nickname_for_partner} answered={partner} /></View>
       <View style={styles.message}><Text style={styles.headline}>{headline}</Text>{!my && partner && <View style={styles.locked}><View style={styles.lockedLine} /><View style={[styles.lockedLine, { width: '70%' }]} /></View>}<Text style={styles.description}>{description}</Text>{!my && !partner && <Text style={styles.description}>두 사람 모두 답하면 서로의 답변이 열려요.</Text>}{my && !partner && <Image source={require('../../assets/figma/characters/clover-parent.png')} style={styles.character} resizeMode="contain" />}</View>
-    </QuestionScreenFrame> : error ? <View style={styles.error}><Text style={styles.description}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    </QuestionScreenFrame> : error ? <View style={styles.error}><Text style={styles.description}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <QuestionScreenFrame title="오늘의 질문"><ContentSkeleton variant="question" /></QuestionScreenFrame>}
   </SafeAreaView>;
 }
 const styles = StyleSheet.create({

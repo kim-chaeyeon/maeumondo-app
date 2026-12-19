@@ -3,7 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText as Text } from '@/components/FontSize';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getMyFamily, type Family } from '@/lib/family';
 import { changeChallenge, createChallenge, examError, getExamState, submitRound, type ExamFeedback, type ExamState } from '@/lib/exam';
 import { colors } from '@/theme/colors';
@@ -77,7 +77,7 @@ export default function ExamScreen() {
   return <SafeAreaView style={styles.safe} edges={['top','left','right']}><View style={styles.page}>
     {preview && <View style={{padding:8,backgroundColor:'#FBE6D9'}}><Text style={{fontSize:12}}>화면 미리보기 · 예시 데이터</Text><ScrollView horizontal>{previews.map((value,index) => <Pressable key={value} onPress={() => router.replace(`/exam?preview=${value}`)} style={{padding:8}}><Text style={{fontSize:12,color:value===preview?'#C2452D':'#35241E'}}>{index+1}. {previewLabels[index]}</Text></Pressable>)}</ScrollView></View>}
     <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="홈으로 뒤로 가기" onPress={() => router.replace('/home')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>가족 능력 고사</Text><View style={styles.back}>{state?.status === 'playing' && <Pressable onPress={() => router.replace('/home')}><Text style={examStyles.closeText}>닫기</Text></Pressable>}</View></View>
-    {!state || !family ? error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.link}>다시 시도하기</Text></Pressable></View> : <LoadingView /> : <>
+    {!state || !family ? error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.link}>다시 시도하기</Text></Pressable></View> : <ContentSkeleton variant="exam" inset /> : <>
       <ScrollView contentContainerStyle={styles.content}>
         {state.status === 'idle' && <>
           {state.status !== 'idle' && <View style={styles.notice}><Text style={styles.noticeTitle}>{state.status === 'expired' ? '도전장 만료' : state.status === 'cancelled' ? '도전 취소 완료' : '도전 거절'}</Text><Text style={styles.detail}>{state.status === 'expired' ? '이 도전장은 만료됐어요. 새 도전장을 보낼 수 있어요.' : '원할 때 다시 도전할 수 있어요.'}</Text></View>}

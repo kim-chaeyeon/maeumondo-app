@@ -4,7 +4,7 @@ import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { AiResultCard } from '@/components/AiResultCard';
 import { getMyFamily, type Family } from '@/lib/family';
 import { client } from '@/lib/auth';
@@ -52,7 +52,7 @@ export default function AnswersScreen() {
         <View style={styles.reactions}>{choices.map(c => <Pressable key={c.type} onPress={() => void react(c.type)} style={[styles.reaction, reactions.some(r => r.actor_id === uid && r.reaction === c.type) && styles.selected]}><Text style={styles.reactionText}>{c.label}</Text></Pressable>)}</View>
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
-    </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.commentText}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.commentText}>다시 시도하기</Text></Pressable></View> : <QuestionScreenFrame title="서로의 답변"><ContentSkeleton variant="answers" /></QuestionScreenFrame>}
     <Modal transparent visible={openPhotos !== null} animationType="fade" onRequestClose={() => setOpenPhotos(null)}>
       <View style={styles.photoOverlay}><View style={styles.photoSheet}>
         <View style={styles.photoHeader}><Text style={styles.photoTitle}>첨부 사진 {openPhotos?.length || 0}장</Text><Pressable accessibilityRole="button" accessibilityLabel="사진 닫기" onPress={() => setOpenPhotos(null)} style={styles.closePhoto}><Text style={styles.closePhotoText}>×</Text></Pressable></View>

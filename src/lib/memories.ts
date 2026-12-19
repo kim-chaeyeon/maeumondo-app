@@ -10,12 +10,14 @@ export async function getMemorySummary(questionId: string): Promise<string> {
   return data.summary.trim();
 }
 
-export async function getMemories(familyId: string): Promise<Memory[]> {
+export async function getMemories(familyId: string, questionId?: string): Promise<Memory[]> {
   if (!client) throw new Error('데이터베이스 연결을 확인해 주세요.');
   const questions: { id: string; question_date: string; prompt: string }[] = [];
   for (let start = 0; ; start += 100) {
-    const { data, error } = await client.from('daily_questions').select('id,question_date,prompt')
-      .eq('family_id', familyId).order('question_date', { ascending: false }).range(start, start + 99);
+    let query = client.from('daily_questions').select('id,question_date,prompt')
+      .eq('family_id', familyId).order('question_date', { ascending: false });
+    if (questionId) query = query.eq('id', questionId);
+    const { data, error } = await query.range(start, start + 99);
     if (error) throw error;
     questions.push(...(data || []));
     if (!data || data.length < 100) break;

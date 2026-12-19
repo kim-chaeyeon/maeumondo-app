@@ -3,7 +3,7 @@ import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-nat
 import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getMemories, getMemorySummary, type Memory } from '@/lib/memories';
 import { client } from '@/lib/auth';
@@ -24,7 +24,7 @@ export default function MemoryDetailScreen() {
     try {
       const [f, user] = await Promise.all([getMyFamily(), client?.auth.getUser()]);
       if (!f || f.status !== 'connected') return router.replace('/home');
-      const item = (await getMemories(f.family_id)).find(x => x.id === id);
+      const item = (await getMemories(f.family_id, id)).find(x => x.id === id);
       if (!item) throw new Error('이 문답을 볼 수 없어요. 두 사람의 답변이 모두 모였는지 확인해 주세요.');
       setMemory(item); setFamily(f); setUserId(user?.data.user?.id || ''); setError('');
     } catch (e) { setError(e instanceof Error ? e.message : '지난 문답을 불러오지 못했어요.'); }
@@ -47,11 +47,11 @@ export default function MemoryDetailScreen() {
         const mine = answer.author_id === userId;
         return <View key={answer.id} style={styles.answer}><Text style={styles.name}>{mine ? `나 · ${family.partner_nickname_for_me || '나'}` : family.nickname_for_partner}</Text><Text style={styles.text}>{answer.content}</Text></View>;
       })}
-      <View style={styles.summary}><Text style={styles.summaryTitle}>AI 요약 다시보기</Text>{summary ? <Text style={styles.summaryText}>{summary}</Text> : summaryError ? <><Text style={styles.summaryText}>지금은 요약을 불러오지 못했어요.</Text><Pressable accessibilityRole="button" onPress={() => setSummaryRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></> : <LoadingView size={60} />}<Text style={styles.summaryNote}>AI가 만든 요약이에요. 정확한 내용은 위 답변에서 확인해 주세요.</Text></View>
+      <View style={styles.summary}><Text style={styles.summaryTitle}>AI 요약 다시보기</Text>{summary ? <Text style={styles.summaryText}>{summary}</Text> : summaryError ? <><Text style={styles.summaryText}>지금은 요약을 불러오지 못했어요.</Text><Pressable accessibilityRole="button" onPress={() => setSummaryRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></> : <ContentSkeleton variant="summary" />}<Text style={styles.summaryNote}>AI가 만든 요약이에요. 정확한 내용은 위 답변에서 확인해 주세요.</Text></View>
       {!!memory.photos.length && <Pressable accessibilityRole="button" accessibilityLabel={`첨부 사진 ${memory.photos.length}장 보기`} onPress={() => setPhotosOpen(true)} style={styles.photoRow}><Image source={{ uri: memory.photos[0].url }} style={styles.thumbnail} resizeMode="cover" /><Text style={styles.photoLabel}>첨부 사진 {memory.photos.length}장 보기</Text><Text style={styles.chevron}>›</Text></Pressable>}
     </ScrollView><View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 20) }]}><Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/memories/share', params: { id } })} style={styles.primary}><Text style={styles.primaryText}>공유 이미지 미리보기</Text></Pressable></View>
       <Modal transparent visible={photosOpen} animationType="fade" onRequestClose={() => setPhotosOpen(false)}><View style={styles.overlay}><View style={styles.sheet}><View style={styles.sheetHeader}><Text style={styles.sheetTitle}>첨부 사진 {memory.photos.length}장</Text><Pressable accessibilityRole="button" accessibilityLabel="사진 닫기" onPress={() => setPhotosOpen(false)}><Text style={styles.close}>×</Text></Pressable></View><ScrollView contentContainerStyle={styles.photoList}>{memory.photos.map(photo => <View key={photo.id} style={styles.photoItem}><Image source={{ uri: photo.url }} resizeMode="contain" style={styles.photo} />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}</ScrollView></View></View></Modal>
-    </> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    </> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <ContentSkeleton variant="detail" inset />}
   </View></SafeAreaView>;
 }
 const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.background }, page: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center' }, header: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 }, back: { width: 44, height: 44, justifyContent: 'center' }, backText: { fontSize: 30, color: '#35241E' }, shareText: { fontSize: 15, color: '#753E2E', fontWeight: '700' }, headerTitle: { fontSize: 17, fontWeight: '700', color: '#35241E' }, content: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 28, gap: 12 }, question: { backgroundColor: '#FBE6D9', borderRadius: 19, padding: 16, gap: 7 }, date: { color: '#753E2E', fontSize: 12, fontWeight: '700' }, prompt: { color: '#35241E', fontSize: 20, lineHeight: 29, fontWeight: '700' }, answer: { borderWidth: 1, borderColor: '#E8D1C3', borderRadius: 17, padding: 16, backgroundColor: '#FFFCF6', gap: 10 }, answerHeading: { flexDirection: 'row', alignItems: 'center', gap: 7 }, avatar: { width: 24, height: 24 }, name: { color: '#753E2E', fontSize: 13, fontWeight: '700' }, text: { color: '#35241E', fontSize: 15, lineHeight: 24 }, photoBox: { gap: 5 }, photo: { width: '100%', height: 190, borderRadius: 12, backgroundColor: '#F5EADF' }, caption: { color: '#654B3F', fontSize: 12 }, center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 }, error: { color: '#C2452D', textAlign: 'center' }, retry: { color: '#753E2E', fontWeight: '700' } ,

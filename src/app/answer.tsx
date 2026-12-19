@@ -5,7 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { AnswerHint } from '@/components/AnswerHint';
 import { getAnswerDraft, getTodayQuestion, getVisibleAnswers, saveAnswer, setAnswerDraft, uploadAnswerMedia, type TodayQuestion } from '@/lib/questions';
 import { client } from '@/lib/auth';
@@ -137,7 +137,7 @@ export default function AnswerScreen() {
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
       }
-    </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.remove}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    </QuestionScreenFrame> : error ? <View style={styles.center}><Text style={styles.error}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.remove}>다시 시도하기</Text></Pressable></View> : <QuestionScreenFrame title="답변 작성"><ContentSkeleton variant="editor" /></QuestionScreenFrame>}
     <Modal transparent visible={submitError || permissionError !== null} animationType="slide" onRequestClose={() => { setSubmitError(false); setPermissionError(null); }}><View style={styles.overlay}><View style={styles.sheet}>
       <Text style={styles.sheetTitle}>{submitError ? '답변을 올리지 못했어요' : permissionError === 'audio' ? '마이크 접근이 꺼져 있어요' : '사진 접근이 꺼져 있어요'}</Text>
       <Text style={styles.sheetBody}>{submitError ? `작성한 내용은 이 화면에 그대로 있어요. ${error || '연결 상태를 확인한 뒤 다시 시도해 주세요.'}` : permissionError === 'audio' ? '기기 설정에서 마이크 접근을 허용해 주세요. 키보드 마이크로도 받아쓸 수 있어요.' : '사진을 첨부하려면 기기 설정에서 사진 접근을 허용해 주세요. 사진 없이도 답변할 수 있어요.'}</Text>
