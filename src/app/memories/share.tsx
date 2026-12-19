@@ -62,17 +62,14 @@ export default function MemoryShareScreen() {
     {memory && family ? <><ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.intro}>사진첩에 저장하기 전에 내용을 확인해 주세요.</Text>
       <View ref={card} collapsable={false} style={styles.card}>
-        <Text style={styles.brand}>마음온도</Text>
-        <Text style={styles.date}>{date}</Text>
+        <View style={styles.cardTop}><Text style={styles.brand}>마음온도</Text><Text style={styles.date}>{date}</Text></View>
+        {memory.photos.map(photo => <View key={photo.id} style={styles.photoWrap}><Image source={{ uri: photo.url }} style={styles.photo} resizeMode="contain" />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}
         <Text style={styles.prompt}>{memory.prompt}</Text>
-        <View style={styles.divider} />
         {answers.map(answer => {
           const mine = answer.author_id === userId;
-          const photos = memory.photos.filter(photo => photo.answer_id === answer.id);
           return <View key={answer.id} style={styles.answer}>
             <Text style={styles.name}>{mine ? family.partner_nickname_for_me || '나' : family.nickname_for_partner}</Text>
             <Text style={styles.answerText}>{answer.content}</Text>
-            {photos.map(photo => <View key={photo.id} style={styles.photoWrap}><Image source={{ uri: photo.url }} style={styles.photo} resizeMode="contain" />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}
           </View>;
         })}
       </View>
@@ -86,7 +83,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background }, page: { flex: 1, width: '100%', maxWidth: 420, alignSelf: 'center' },
   header: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 }, back: { width: 44, height: 44, justifyContent: 'center' }, backText: { fontSize: 30, color: '#35241E' }, headerTitle: { fontSize: 17, fontWeight: '700', color: '#35241E' },
   content: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 28, gap: 16 }, intro: { fontSize: 14, color: '#6C5145', textAlign: 'center', lineHeight: 22 },
-  card: { backgroundColor: '#FFFDF8', borderRadius: 20, borderWidth: 1, borderColor: '#E8D1C3', padding: 16, gap: 13 }, brand: { color: '#C64B32', fontSize: 16, fontWeight: '800', textAlign: 'center' }, date: { color: '#754537', fontSize: 13, fontWeight: '700', textAlign: 'center' }, prompt: { color: '#35241E', fontSize: 22, lineHeight: 31, fontWeight: '800', textAlign: 'center' }, divider: { height: 1, backgroundColor: '#E8D1C3', marginVertical: 3 }, answer: { gap: 7, backgroundColor: '#FFF7EE', borderRadius: 14, padding: 14 }, name: { color: '#753E2E', fontSize: 14, fontWeight: '700' }, answerText: { color: '#35241E', fontSize: 15, lineHeight: 23 }, photoWrap: { gap: 5 }, photo: { width: '100%', height: 180, maxHeight: 180, borderRadius: 10, backgroundColor: '#FFFCF6' }, caption: { color: '#654B3F', fontSize: 12 },
+  card: { backgroundColor: '#FFFDF8', borderRadius: 20, borderWidth: 1, borderColor: '#E8D1C3', padding: 16, gap: 11 }, cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, brand: { color: '#753E2E', fontSize: 15, fontWeight: '800' }, date: { color: '#754537', fontSize: 12, fontWeight: '700' }, prompt: { color: '#35241E', fontSize: 19, lineHeight: 28, fontWeight: '800' }, answer: { gap: 5 }, name: { color: '#753E2E', fontSize: 12, fontWeight: '700' }, answerText: { color: '#35241E', fontSize: 14, lineHeight: 22 }, photoWrap: { gap: 5 }, photo: { width: '100%', height: 160, maxHeight: 160, borderRadius: 12, backgroundColor: '#FFFCF6' }, caption: { color: '#654B3F', fontSize: 11 },
   notice: { backgroundColor: '#FBE6D9', borderRadius: 16, padding: 17, gap: 8 }, noticeTitle: { color: '#753E2E', fontSize: 14, fontWeight: '700' }, noticeText: { color: '#6C5145', fontSize: 13, lineHeight: 20 }, message: { color: '#C2452D', fontSize: 13, lineHeight: 20, textAlign: 'center' }, center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   saveButton: { marginHorizontal: 24, marginBottom: 24, minHeight: 54, backgroundColor: '#FA7959', borderRadius: 15, alignItems: 'center', justifyContent: 'center' }, saveText: { fontSize: 16, fontWeight: '800', color: '#35241E' },
 });
