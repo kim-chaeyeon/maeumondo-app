@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
 import { LoadingView } from '@/components/LoadingView';
+import { AnswerHint } from '@/components/AnswerHint';
 import { getAnswerDraft, getTodayQuestion, getVisibleAnswers, saveAnswer, setAnswerDraft, uploadAnswerMedia, type TodayQuestion } from '@/lib/questions';
 import { client } from '@/lib/auth';
 import { colors } from '@/theme/colors';
@@ -132,6 +133,7 @@ export default function AnswerScreen() {
         </View>
         {photo && mode === 'audio' && <View style={styles.audioPhotoPreview}><Image source={{ uri: photo.uri }} style={styles.photo} /><Pressable onPress={() => setPhoto(null)} style={styles.removePhoto}><Text style={styles.remove}>×</Text></Pressable></View>}
         <View style={styles.tools}><Pressable onPress={selectTextMode} style={[styles.tool, mode === 'text' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>텍스트 입력</Text></Pressable><Pressable onPress={toggleRecording} style={[styles.tool, mode === 'audio' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>음성으로 말하기</Text></Pressable><Pressable onPress={() => void pickPhoto()} style={[styles.tool, mode === 'photo' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>사진 첨부</Text></Pressable></View>
+        <AnswerHint question={question} draft={content} onApply={value => { selectTextMode(); setContent(value.slice(0, 500)); }} />
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
       }

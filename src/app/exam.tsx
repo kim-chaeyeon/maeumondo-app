@@ -8,10 +8,10 @@ import { getMyFamily, type Family } from '@/lib/family';
 import { changeChallenge, createChallenge, examError, getExamState, submitRound, type ExamFeedback, type ExamState } from '@/lib/exam';
 import { colors } from '@/theme/colors';
 import { BottomNav } from '@/components/BottomNav';
+import { AiResultCard } from '@/components/AiResultCard';
 
 const ticketArt = require('../../assets/figma/exam/ticket.png');
 const celebrationArt = require('../../assets/figma/characters/family-celebration.png');
-function subject(name: string) { const last = name.charCodeAt(name.length - 1); return `${name}${last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 ? '은' : '는'}`; }
 export default function ExamScreen() {
   const [family, setFamily] = useState<Family | null>(null);
   const [state, setState] = useState<ExamState | null>(null);
@@ -97,7 +97,7 @@ export default function ExamScreen() {
           <View style={examStyles.options}>{state.options?.map((option,index) => <Pressable key={index} accessibilityRole="radio" accessibilityState={{selected:selected===index}} onPress={() => setSelected(index)} style={[examStyles.option,selected===index&&examStyles.optionSelected]}><View style={[examStyles.optionNumber,selected===index&&examStyles.optionNumberSelected]}><Text style={examStyles.optionNumberText}>{index+1}</Text></View><Text style={[examStyles.optionText,selected===index&&examStyles.optionTextSelected]}>{option}</Text><Text style={examStyles.optionMark}>{selected===index?'✓ 선택':'○'}</Text></Pressable>)}</View>
           <Text style={styles.hint}>제출하기 전까지 답을 바꿀 수 있어요.</Text>
         </>)}
-        {['waiting_result','completed'].includes(state.status) && <><View style={idleStyles.resultHero}><View style={idleStyles.resultTop}><View style={idleStyles.resultIntro}><Text style={styles.chip}>3라운드 완료</Text><Text style={idleStyles.resultTitle}>{state.status === 'completed' ? '함께 풀어서 더 즐거웠어요!' : '가족의 답변을 기다리고 있어요'}</Text><Text style={idleStyles.crown}>👑</Text></View><Image source={celebrationArt} resizeMode="contain" style={idleStyles.resultArt} /></View><View style={idleStyles.scoreRow}><Score name={mine} score={state.my_score || 0} highlight={state.status === 'completed' && (state.my_score || 0) >= (state.partner_score || 0)} /><Score name={partner} score={state.partner_score || 0} highlight={state.status === 'completed' && (state.partner_score || 0) > (state.my_score || 0)} pending={state.status !== 'completed'} /></View></View>{state.status === 'completed' && <><View style={idleStyles.titleCard}><Text style={idleStyles.titleCaption}>가족 칭호 획득</Text><Text style={idleStyles.titleName}>{state.title}</Text></View><View style={idleStyles.summaryCard}><Text style={idleStyles.summaryHeading}>✦  이번 게임 이야기</Text><Text style={idleStyles.summaryBody}>두 사람이 함께 3라운드를 마쳤어요. {subject(mine)} {state.my_score || 0}개, {subject(partner)} {state.partner_score || 0}개를 맞혔어요. 틀린 답에서 새롭게 알게 된 가족의 이야기를 나눠 보세요.</Text><Text style={idleStyles.summaryNote}>두 사람의 시험 점수로 만든 안내예요.</Text></View></>}{state.status === 'waiting_result' && <Text style={styles.hint}>가족이 마지막 문제를 풀면 결과를 함께 볼 수 있어요.</Text>}</>}
+        {['waiting_result','completed'].includes(state.status) && <><View style={idleStyles.resultHero}><View style={idleStyles.resultTop}><View style={idleStyles.resultIntro}><Text style={styles.chip}>3라운드 완료</Text><Text style={idleStyles.resultTitle}>{state.status === 'completed' ? '함께 풀어서 더 즐거웠어요!' : '가족의 답변을 기다리고 있어요'}</Text><Text style={idleStyles.crown}>👑</Text></View><Image source={celebrationArt} resizeMode="contain" style={idleStyles.resultArt} /></View><View style={idleStyles.scoreRow}><Score name={mine} score={state.my_score || 0} highlight={state.status === 'completed' && (state.my_score || 0) >= (state.partner_score || 0)} /><Score name={partner} score={state.partner_score || 0} highlight={state.status === 'completed' && (state.partner_score || 0) > (state.my_score || 0)} pending={state.status !== 'completed'} /></View></View>{state.status === 'completed' && <><View style={idleStyles.titleCard}><Text style={idleStyles.titleCaption}>가족 칭호 획득</Text><Text style={idleStyles.titleName}>{state.title}</Text></View>{state.id && <AiResultCard variant="review" request={{ task: 'quiz-review', challengeId: state.id }} />}</>}{state.status === 'waiting_result' && <Text style={styles.hint}>가족이 마지막 문제를 풀면 결과를 함께 볼 수 있어요.</Text>}</>}
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
       </ScrollView>
       {['cancelled','declined','expired'].includes(state.status) && <><Pressable style={styles.primary} disabled={busy||!state.tickets} onPress={() => void act('create')}><Text style={styles.primaryText}>새 도전장 보내기</Text></Pressable><Pressable style={styles.secondary} onPress={() => router.replace('/home')}><Text style={styles.secondaryText}>홈으로 돌아가기</Text></Pressable></>}
@@ -158,10 +158,6 @@ const idleStyles = StyleSheet.create({
   titleCard: { backgroundColor: '#FFF1D1', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 13, gap: 4 },
   titleCaption: { color: '#753E2E', fontSize: 12, fontWeight: '700' },
   titleName: { color: '#35241E', fontSize: 20, lineHeight: 28, fontWeight: '800' },
-  summaryCard: { backgroundColor: '#FFFCF6', borderColor: '#E8D1C3', borderWidth: 1, borderRadius: 20, padding: 16, gap: 10 },
-  summaryHeading: { color: '#753E2E', fontSize: 15, fontWeight: '800' },
-  summaryBody: { color: '#35241E', fontSize: 14, lineHeight: 23 },
-  summaryNote: { color: '#6F5246', fontSize: 11, lineHeight: 17 },
   tabIconWrap: { width: 50, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tabIconSelected: { backgroundColor: '#FBE6D9' },
   tabTextSelected: { color: '#753E2E', fontWeight: '700' },

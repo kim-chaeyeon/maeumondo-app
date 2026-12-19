@@ -5,6 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
 import { LoadingView } from '@/components/LoadingView';
+import { AiResultCard } from '@/components/AiResultCard';
 import { getMyFamily, type Family } from '@/lib/family';
 import { client } from '@/lib/auth';
 import { getAnswerMedia, getReactions, getTodayQuestion, getVisibleAnswers, setReaction, type Answer, type AnswerMedia, type AnswerReaction, type Reaction, type TodayQuestion } from '@/lib/questions';
@@ -47,6 +48,7 @@ export default function AnswersScreen() {
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
         <View style={styles.answerGroup}><AnswerCard label={`${family.role === 'parent' ? '부모' : '자녀'} · 나`} role={family.role} answer={myAnswer} /><AnswerAttachments files={myMedia} onOpenPhotos={setOpenPhotos} /></View>
         <View style={styles.answerGroup}><AnswerCard label={`${family.partner_role === 'parent' ? '부모' : '자녀'} · ${family.nickname_for_partner}`} role={family.partner_role} answer={partnerAnswer} /><AnswerAttachments files={partnerMedia} onOpenPhotos={setOpenPhotos} /></View>
+        <AiResultCard variant="interpret" request={{ task: 'interpret', questionId: question.id }} />
         <View style={styles.reactions}>{choices.map(c => <Pressable key={c.type} onPress={() => void react(c.type)} style={[styles.reaction, reactions.some(r => r.actor_id === uid && r.reaction === c.type) && styles.selected]}><Text style={styles.reactionText}>{c.label}</Text></Pressable>)}</View>
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
