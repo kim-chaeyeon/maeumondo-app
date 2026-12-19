@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,12 +9,28 @@ import { client } from '@/lib/auth';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getTodayQuestion, type TodayQuestion } from '@/lib/questions';
 import { getHomeSummary, type HomeSummary } from '@/lib/home-data';
+import { getUnreadNotificationCount } from '@/lib/notifications';
 import { colors } from '@/theme/colors';
 
 export default function HomeScreen() {
   const [family, setFamily] = useState<Family | null>(null);
   const [question, setQuestion] = useState<TodayQuestion | null>(null);
   const [summary, setSummary] = useState<HomeSummary>({ streak: 0, recentActivities: [] });
+  const [unreadCount, setUnreadCount] = useState(0);
+  useFocusEffect(useCallback(() => {
+    if (!family) return;
+    let active = true;
+    let loading = false;
+    const refresh = async () => {
+      if (loading || AppState.currentState === 'background') return;
+      loading = true;
+      try { const count = await getUnreadNotificationCount(family.family_id); if (active) setUnreadCount(count); } catch { /* Keep the last successful badge on temporary network failure. */ } finally { loading = false; }
+    };
+    void refresh();
+    const timer = setInterval(() => void refresh(), 15000);
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') void refresh(); });
+    return () => { active = false; clearInterval(timer); subscription.remove(); };
+  }, [family?.family_id]));
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
 
@@ -40,7 +56,7 @@ export default function HomeScreen() {
   }, [retry]));
 
   return <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-    {family && question ? <HomeView family={family} question={question} summary={summary} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    {family && question ? <HomeView family={family} question={question} summary={summary} unreadCount={unreadCount} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
   </SafeAreaView>;
 }
 

@@ -130,10 +130,10 @@ export default function AnswerScreen() {
           <TextInput ref={inputRef} value={content} onChangeText={setContent} multiline maxLength={500} placeholder={mode === 'audio' ? '편하게 말씀해 주세요.' : '기억나는 순간을 적어 보세요.'} placeholderTextColor={colors.secondaryText} textAlignVertical="top" style={[styles.input, mode === 'audio' && styles.speechInput, photo && mode !== 'audio' && styles.photoInput]} accessibilityLabel="나의 답변" />
           {mode === 'audio' && <View style={styles.speechControls}><View style={styles.wave}>{[9,17,26,13,21,31,13,24,16,29,12,20,10,25,15,9].map((height, index) => <View key={index} style={[styles.waveBar, { height }]} />)}</View><Text style={styles.timer}>{String(Math.floor(seconds / 60)).padStart(2,'0')}:{String(seconds % 60).padStart(2,'0')}</Text><Pressable onPress={toggleRecording} style={styles.mic}><Text style={styles.micText}>{recording ? '■' : '♩'}</Text></Pressable><Text style={styles.speechHint}>{recording ? '듣고 있어요. 편하게 말해 주세요.' : '마이크를 누르면 말한 내용이 글자로 들어가요.'}</Text></View>}
           {photo && mode !== 'audio' && <View style={styles.photoPreview}><Image source={{ uri: photo.uri }} style={styles.photo} /><Pressable onPress={() => setPhoto(null)} style={styles.removePhoto}><Text style={styles.remove}>×</Text></Pressable></View>}
+          <View style={styles.hintSlot}><AnswerHint question={question} draft={content} onApply={value => { selectTextMode(); setContent(value.slice(0, 500)); }} /></View>
         </View>
         {photo && mode === 'audio' && <View style={styles.audioPhotoPreview}><Image source={{ uri: photo.uri }} style={styles.photo} /><Pressable onPress={() => setPhoto(null)} style={styles.removePhoto}><Text style={styles.remove}>×</Text></Pressable></View>}
         <View style={styles.tools}><Pressable onPress={selectTextMode} style={[styles.tool, mode === 'text' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>텍스트 입력</Text></Pressable><Pressable onPress={toggleRecording} style={[styles.tool, mode === 'audio' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>음성으로 말하기</Text></Pressable><Pressable onPress={() => void pickPhoto()} style={[styles.tool, mode === 'photo' && styles.selectedTool]}><Text numberOfLines={1} style={styles.toolText}>사진 첨부</Text></Pressable></View>
-        <AnswerHint question={question} draft={content} onApply={value => { selectTextMode(); setContent(value.slice(0, 500)); }} />
         {!!error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
       }
@@ -151,13 +151,14 @@ const styles = StyleSheet.create({
   scroll: { gap: 16, paddingBottom: 24 },
   draft: { color: colors.secondaryText, fontSize: 11, fontWeight: '700' },
   inputCard: { backgroundColor: '#FFFFFF', borderColor: colors.inputBorder, borderWidth: 1, borderRadius: 18, height: 322, padding: 15, overflow: 'hidden' },
-  audioCard: { height: 310 },
+  audioCard: { height: 352 },
   answerHead: { flexDirection: 'row', justifyContent: 'space-between' },
   label: { fontSize: 13, fontWeight: '700', color: colors.secondaryText },
   count: { color: colors.secondaryText, fontSize: 12 },
-  input: { height: 255, paddingTop: 16, color: colors.bodyText, fontSize: 15, lineHeight: 24, textAlignVertical: 'top' },
+  hintSlot: { position: 'absolute', left: 15, bottom: 14 },
+  input: { height: 220, paddingTop: 16, color: colors.bodyText, fontSize: 15, lineHeight: 24, textAlignVertical: 'top' },
   speechInput: { height: 70, fontSize: 17, lineHeight: 28 },
-  photoInput: { height: 155 },
+  photoInput: { height: 140 },
   speechControls: { alignItems: 'center', gap: 8, paddingVertical: 4 },
   wave: { flexDirection: 'row', height: 42, alignItems: 'center', gap: 4 },
   waveBar: { width: 4, borderRadius: 5, backgroundColor: colors.primary },
@@ -170,7 +171,7 @@ const styles = StyleSheet.create({
   tool: { flex: 1, minWidth: 0, minHeight: 42, borderRadius: 11, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 2 },
   selectedTool: { backgroundColor: colors.nudgeBackground },
   toolText: { color: colors.bodyText, fontWeight: '700', fontSize: 10 },
-  photoPreview: { width: 92, height: 92, position: 'absolute', left: 15, bottom: 15 },
+  photoPreview: { width: 92, height: 92, position: 'absolute', left: 15, bottom: 52 },
   audioPhotoPreview: { width: 92, height: 92, marginLeft: 15 },
   photo: { width: 92, height: 92, borderRadius: 12 },
   removePhoto: { position: 'absolute', top: -6, right: -6, backgroundColor: colors.card, borderRadius: 15, width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },

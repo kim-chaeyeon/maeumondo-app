@@ -45,7 +45,7 @@ export function AnswerHint({ question, draft, onApply }: { question: TodayQuesti
 }
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background }, content: { gap: 16, paddingBottom: 24 },
-  link: { alignSelf: 'flex-start', paddingVertical: 8 }, linkText: { fontSize: 12, color: colors.inviteText, fontWeight: '700' },
+  link: { alignSelf: 'flex-start', paddingVertical: 5, paddingHorizontal: 10, borderRadius: 14, backgroundColor: '#F4EBDD' }, linkText: { fontSize: 12, color: colors.inviteText, fontWeight: '700' },
   intro: { gap: 4 }, heading: { fontSize: 23, lineHeight: 32, color: colors.titleText, fontWeight: '700', letterSpacing: -0.6 },
   description: { fontSize: 14, lineHeight: 22, color: colors.secondaryText }, tones: { flexDirection: 'row', gap: 7 },
   tone: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.selectionCard },

@@ -17,7 +17,6 @@ const assets = {
   spark: require('../../assets/figma/home/spark.png'),
   clock: require('../../assets/figma/home/clock.png'),
   pen: require('../../assets/figma/home/pen.png'),
-  arrow: require('../../assets/figma/home/arrow.png'),
   heart: require('../../assets/figma/home/heart.png'),
 };
 
@@ -33,12 +32,12 @@ function Icon({ source, size }: { source: number; size: number }) {
   return <Image source={source} resizeMode="contain" style={{ width: size, height: size }} />;
 }
 
-export function HomeView({ family, question, summary }: { family: Family; question: TodayQuestion; summary: HomeSummary }) {
+export function HomeView({ family, question, summary, unreadCount = 0 }: { family: Family; question: TodayQuestion; summary: HomeSummary; unreadCount?: number }) {
   const myName = family.partner_nickname_for_me || '나';
   const partnerName = family.nickname_for_partner || '가족';
   const date = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' }).format(new Date());
   return <View style={styles.page}>
-      <HomeHeader role={family.role} />
+      <HomeHeader role={family.role} unreadCount={unreadCount} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <FamilySummaryCard role={family.role} myName={myName} streak={summary.streak} />
         <DailyQuestionCard date={date} partnerName={partnerName} question={question} />
@@ -49,11 +48,11 @@ export function HomeView({ family, question, summary }: { family: Family; questi
   </View>;
 }
 
-function HomeHeader({ role }: { role: Family['role'] }) {
+function HomeHeader({ role, unreadCount }: { role: Family['role']; unreadCount: number }) {
   return <View style={styles.header}>
         <Image source={assets.logo} resizeMode="contain" style={styles.logo} accessibilityLabel="마음온도" />
         <View style={styles.headerActions}>
-          <Pressable accessibilityRole="button" accessibilityLabel="알림" onPress={() => router.push('/notifications')} style={styles.headerButton}><NavIcon name="bell" size={24} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={unreadCount ? `알림, 읽지 않은 알림 ${unreadCount}개` : '알림'} onPress={() => router.push('/notifications')} style={styles.headerButton}><NavIcon name="bell" size={24} />{unreadCount > 0 && <View style={{ position: 'absolute', top: 5, right: 5, width: 9, height: 9, borderRadius: 5, backgroundColor: '#FA7959', borderWidth: 2, borderColor: colors.background }} />}</Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="내 프로필" onPress={() => router.push('/my')} style={styles.headerButton}>
             <View style={styles.profile}><Character role={role} size={34} /></View>
           </Pressable>
@@ -93,7 +92,7 @@ function DailyQuestionCard({ date, partnerName, question }: { date: string; part
             <View style={[styles.answerState, partnerAnswered && styles.answeredState]}><Text style={[styles.answerPerson, partnerAnswered && styles.answeredText]} numberOfLines={1}>{partnerName}</Text><View style={styles.answerStatus}><AnswerStateIcon answered={partnerAnswered} /><Text style={[styles.answerLabel, partnerAnswered && styles.answeredText]}>{partnerAnswered ? '답변 완료' : '미답변'}</Text></View></View>
           </View>
           <View style={[styles.questionHint, myAnswered && partnerAnswered && styles.completedHint]}><Icon source={assets.pen} size={16} /><Text style={[styles.questionHintText, myAnswered && partnerAnswered && styles.answeredText]}>{hint}</Text></View>
-          <Pressable accessibilityRole="button" onPress={openQuestion} style={styles.answerButton}><Text style={styles.answerButtonText}>{buttonLabel}</Text><Icon source={assets.arrow} size={17} /></Pressable>
+          <Pressable accessibilityRole="button" onPress={openQuestion} style={styles.answerButton}><Text style={styles.answerButtonText}>{buttonLabel}</Text><Text style={styles.answerButtonText}>→</Text></Pressable>
         </View>;
 }
 

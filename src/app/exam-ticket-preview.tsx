@@ -15,6 +15,7 @@ export default function TicketPreview() {
     setCount(value.completed_questions ?? ((value.tickets || 0) > 0 ? 5 : 0));
   }).catch(() => setError('문답 진행 상황을 불러오지 못했어요. 잠시 후 다시 열어 주세요.')); }, [preview]);
   const earned = (count || 0) >= 5;
+  if (count === null && !error) return <View style={{ flex: 1, backgroundColor: '#FDF4E4' }} />;
   return <View style={{ flex: 1 }}><HomeScreen /><View style={s.overlay}><ScrollView contentContainerStyle={s.center}><View style={s.card}>
     {count === null ? <><Text style={s.description}>{error || '문답 진행 상황을 확인하고 있어요.'}</Text><Pressable onPress={() => router.replace('/home')}><Text>홈으로 돌아가기</Text></Pressable></> : <><Text style={[s.badge, earned && s.green]}>{earned ? '✓ 도전 가능' : '가족 능력 고사'}</Text>
     {earned && <View style={s.artBox}><Image source={require('../../assets/figma/exam/ticket.png')} resizeMode="contain" style={s.art} /></View>}

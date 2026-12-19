@@ -5,7 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoadingView } from '@/components/LoadingView';
 import { getMyFamily, type Family } from '@/lib/family';
-import { getNotifications, readNotification, type FamilyNotification } from '@/lib/notifications';
+import { getNotifications, readNotification, readNotifications, type FamilyNotification } from '@/lib/notifications';
 import { colors } from '@/theme/colors';
 
 const characters = {
@@ -41,6 +41,7 @@ export default function NotificationsScreen() {
       const [nextItems, nextFamily] = await Promise.all([getNotifications(), getMyFamily()]);
       setItems(nextItems);
       setFamily(nextFamily);
+      await readNotifications(nextItems.filter(item => !item.read_at).map(item => item.id));
     }
     catch { setError('알림을 불러오지 못했어요. 다시 시도해 주세요.'); }
   }, []);

@@ -17,10 +17,13 @@ export async function getMyTitles(): Promise<{ title: string; earned_at: string 
 
 export function examError(error: unknown) {
   const text = error instanceof Error ? error.message : String(error);
-  if (text.includes('NO_TICKET')) return '함께 끝낸 문답 5개마다 티켓 1장을 얻어요.';
+  if (text.includes('NO_TICKET')) return '함께 끝낸 문답 5개부터 계속 도전할 수 있어요.';
   if (text.includes('CHALLENGE_ALREADY_OPEN')) return '진행 중인 도전이 있어요.';
   if (text.includes('NOT_ENOUGH_QUESTIONS')) return '두 사람이 함께 끝낸 문답이 3개 이상 필요해요.';
   if (text.includes('CHALLENGE_EXPIRED')) return '도전장이 만료됐어요. 다시 신청해 주세요.';
   if (text.includes('ALREADY_SUBMITTED')) return '이미 제출한 문제예요.';
   return '시험을 진행하지 못했어요. 잠시 후 다시 시도해 주세요.';
 }
+
+export async function getSelectedTitle(): Promise<string | null> { const { data, error } = await db().rpc('exam_selected_title'); if (error) throw error; return data as string | null; }
+export async function saveSelectedTitle(title: string): Promise<void> { const { error } = await db().rpc('exam_select_title', { p_title: title }); if (error) throw error; }

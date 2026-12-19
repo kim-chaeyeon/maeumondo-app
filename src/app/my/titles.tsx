@@ -1,34 +1,27 @@
 import { useCallback, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { AppText as Text } from '@/components/FontSize';
 import { SettingFrame, SettingButton } from '@/components/SettingFrame';
 import { LoadingView } from '@/components/LoadingView';
-import { getMyTitles } from '@/lib/exam';
-import { client } from '@/lib/auth';
+import { getMyTitles, getSelectedTitle, saveSelectedTitle } from '@/lib/exam';
 
 export default function TitlesScreen() {
   const [items, setItems] = useState<string[] | null>(null);
   const [selected, setSelected] = useState('');
-  const [storageKey, setStorageKey] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const load = useCallback(async () => {
     try {
       const titles = [...new Set((await getMyTitles()).map(item => item.title))];
-      const session = await client?.auth.getSession();
-      const id = session?.data.session?.user.id;
-      if (!id) throw new Error('로그인을 확인해 주세요.');
-      const key = `maeumondo-title-${id}`;
-      const stored = Platform.OS === 'web' ? window.localStorage.getItem(key) : await SecureStore.getItemAsync(key);
-      setStorageKey(key); setItems(titles); setSelected(stored && titles.includes(stored) ? stored : titles[0] || ''); setError('');
+      const stored = await getSelectedTitle();
+      setItems(titles); setSelected(stored && titles.includes(stored) ? stored : titles[0] || ''); setError('');
     } catch { setError('칭호를 불러오지 못했어요.'); }
   }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   const save = async () => {
     setSaving(true);
-    try { if (Platform.OS === 'web') window.localStorage.setItem(storageKey, selected); else await SecureStore.setItemAsync(storageKey, selected); router.replace('/my'); }
+    try { await saveSelectedTitle(selected); router.replace('/my'); }
     catch { setError('칭호를 저장하지 못했어요. 다시 시도해 주세요.'); }
     finally { setSaving(false); }
   };

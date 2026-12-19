@@ -36,3 +36,18 @@ export async function readNotification(id: string): Promise<void> {
   const { error } = await client.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
 }
+
+export async function getUnreadNotificationCount(familyId: string): Promise<number> {
+  if (!client) throw new Error('데이터베이스 연결을 확인해 주세요.');
+  const { count, error } = await client.from('notifications').select('id', { count: 'exact', head: true }).eq('family_id', familyId).is('read_at', null);
+  if (error) throw error;
+  return count || 0;
+}
+
+export async function readNotifications(ids: string[]): Promise<void> {
+  if (!client) throw new Error('데이터베이스 연결을 확인해 주세요.');
+  for (let i = 0; i < ids.length; i += 100) {
+    const { error } = await client.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids.slice(i, i + 100)).is('read_at', null);
+    if (error) throw error;
+  }
+}
