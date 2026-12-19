@@ -84,7 +84,7 @@ function DailyQuestionCard({ date, partnerName, question }: { date: string; part
   const buttonLabel = myAnswered && partnerAnswered
     ? '서로의 답변 보기'
     : myAnswered ? '내 답변 보기' : '내 답변 작성하기';
-  const openQuestion = () => router.push(myAnswered && partnerAnswered ? '/answers' : '/question');
+  const openQuestion = () => router.push('/question');
   return <View style={styles.questionCard}>
           <View style={styles.questionTop}><Text style={styles.questionTag}>오늘의 질문</Text><Text style={styles.date}>{date}</Text></View>
           <Text style={styles.questionTitle}>{question.prompt}</Text>
