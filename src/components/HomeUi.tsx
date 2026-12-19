@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
 import { BottomNav } from '@/components/BottomNav';
 import { NavIcon } from '@/components/NavIcon';
+import Svg, { Path, Rect } from 'react-native-svg';
 
 const assets = {
   logo: require('../../assets/figma/home/logo.png'),
@@ -76,7 +77,7 @@ function DailyQuestionCard({ date, partnerName, question }: { date: string; part
   const hint = myAnswered && partnerAnswered
     ? '두 사람의 답변을 함께 볼 수 있어요.'
     : myAnswered
-      ? `${partnerName}의 답변을 기다리고 있어요.`
+      ? '두 사람 모두 답해야 서로의 답변이 열려요.'
       : partnerAnswered
         ? '내가 답변하면 상대방의 답변이 열려요.'
         : '오늘의 이야기를 먼저 남겨 보세요.';
@@ -91,10 +92,12 @@ function DailyQuestionCard({ date, partnerName, question }: { date: string; part
             <View style={[styles.answerState, myAnswered && styles.answeredState]}><Text style={[styles.answerPerson, myAnswered && styles.answeredText]}>나</Text><View style={styles.answerStatus}><AnswerStateIcon answered={myAnswered} /><Text style={[styles.answerLabel, myAnswered && styles.answeredText]}>{myAnswered ? '답변 완료' : '미답변'}</Text></View></View>
             <View style={[styles.answerState, partnerAnswered && styles.answeredState]}><Text style={[styles.answerPerson, partnerAnswered && styles.answeredText]} numberOfLines={1}>{partnerName}</Text><View style={styles.answerStatus}><AnswerStateIcon answered={partnerAnswered} /><Text style={[styles.answerLabel, partnerAnswered && styles.answeredText]}>{partnerAnswered ? '답변 완료' : '미답변'}</Text></View></View>
           </View>
-          <View style={[styles.questionHint, myAnswered && partnerAnswered && styles.completedHint]}><Icon source={assets.pen} size={16} /><Text style={[styles.questionHintText, myAnswered && partnerAnswered && styles.answeredText]}>{hint}</Text></View>
+          <View style={[styles.questionHint, myAnswered !== partnerAnswered && styles.lockedHint, myAnswered && partnerAnswered && styles.completedHint]}>{myAnswered !== partnerAnswered ? <LockIcon /> : <Icon source={assets.pen} size={16} />}<Text style={[styles.questionHintText, myAnswered && partnerAnswered && styles.answeredText]}>{hint}</Text></View>
           <Pressable accessibilityRole="button" onPress={openQuestion} style={styles.answerButton}><Text style={styles.answerButtonText}>{buttonLabel}</Text><Text style={styles.answerButtonText}>→</Text></Pressable>
         </View>;
 }
+
+function LockIcon() { return <Svg width={16} height={16} viewBox="0 0 24 24" accessibilityLabel="잠금"><Path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#9B6B36" strokeWidth={1.8} strokeLinecap="round" /><Rect x={5} y={10} width={14} height={11} rx={2} fill="none" stroke="#9B6B36" strokeWidth={1.8} /><Path d="M12 14v3" stroke="#9B6B36" strokeWidth={1.8} strokeLinecap="round" /></Svg>; }
 
 function AnswerStateIcon({ answered }: { answered: boolean }) {
   if (!answered) return <Icon source={assets.clock} size={15} />;
@@ -151,8 +154,8 @@ const styles = StyleSheet.create({
   answerStatus: { flexDirection: 'row', gap: 5, alignItems: 'center' },
   answerLabel: { color: colors.bodyText, fontSize: 12, fontWeight: '700', lineHeight: 19 },
   questionHint: { height: 39, borderRadius: 10, backgroundColor: colors.unansweredBackground, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 7 },
-  completedHint: { backgroundColor: colors.answerBackground },
-  questionHintText: { color: colors.secondaryText, fontSize: 12 },
+  completedHint: { backgroundColor: colors.answerBackground }, lockedHint: { backgroundColor: '#FAEBCF' },
+  questionHintText: { color: colors.secondaryText, fontSize: 12 }, hintSymbol: { color: '#9B6B36', fontSize: 16 },
   answerButton: { height: 48, borderRadius: 15, backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   answerButtonText: { color: colors.titleText, fontSize: 15, fontWeight: '700' },
   heartCard: { height: 50, borderColor: colors.inputBorder, borderWidth: 1, backgroundColor: colors.selectionCard, borderRadius: 16, paddingLeft: 10, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 9 },

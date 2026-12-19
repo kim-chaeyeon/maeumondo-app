@@ -69,7 +69,7 @@ export default function MemoriesScreen() {
       keyExtractor={row => row.key}
       initialNumToRender={8} maxToRenderPerBatch={8} windowSize={5}
       refreshing={refreshing && items !== null} onRefresh={() => void load()}
-      ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
+      ItemSeparatorComponent={() => <View style={{ height: 3 }} />}
       ListHeaderComponent={<View style={{ gap: 14, marginBottom: 14 }}>
         {!!items && !!error && <View accessibilityRole="alert" style={styles.empty}><Text style={styles.emptyText}>새 목록을 가져오지 못했어요. 기존 추억은 계속 볼 수 있어요.</Text><Pressable disabled={refreshing} onPress={() => void load()} style={styles.searchButton}><Text style={styles.searchButtonText}>{refreshing ? '확인 중…' : '다시 시도하기'}</Text></Pressable></View>}
         {items !== null && (mode === 'records' ? <><View style={styles.listHeading}><Text style={styles.monthTitle}>{listMonthTitle}</Text><Pressable accessibilityRole="button" onPress={() => { setDraftMonth(month); setDraftReaction(reaction); setDraftKeyword(keyword); setDraftCategory(category); setFilterOpen(true); }} style={styles.filter}><Text style={styles.filterText}>필터 설정</Text></Pressable></View>
