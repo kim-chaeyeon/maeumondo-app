@@ -1,8 +1,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
-const model = '@cf/google/gemma-4-26b-a4b-it';
+const model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
 Deno.serve(async request => {
   if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -38,7 +38,7 @@ Deno.serve(async request => {
   try {
     response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`, {
       method: 'POST', headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], max_completion_tokens: 180, temperature: 0.2 }),
+      body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], max_tokens: 256, temperature: 0.2 }),
       signal: AbortSignal.timeout(20000),
     });
   } catch { return json({ error: 'provider_unavailable' }, 503); }

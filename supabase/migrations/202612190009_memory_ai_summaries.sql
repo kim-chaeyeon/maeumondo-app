@@ -10,6 +10,7 @@ create index if not exists memory_ai_summaries_family_idx on public.memory_ai_su
 alter table public.memory_ai_summaries enable row level security;
 revoke all on public.memory_ai_summaries from anon, authenticated;
 grant select on public.memory_ai_summaries to authenticated;
+grant select, insert, update on public.memory_ai_summaries to service_role;
 
 create policy "연결된 가족만 AI 요약 조회" on public.memory_ai_summaries
   for select to authenticated using (public.is_active_family_member(family_id)
