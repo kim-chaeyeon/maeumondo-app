@@ -1,6 +1,6 @@
 # 3단계 DB·ERD 검토 초안
 
-검토일: 2026-12-18. 이 문서는 설계 검토이며 실행 SQL이 아닙니다. 기능 구현 시점마다 별도 migration을 작성합니다.
+검토일: 2026-12-18. 이 문서는 당시의 설계 검토이며 실행 SQL이나 현재 DB 현황표가 아닙니다. 현재 구조는 `supabase/migrations/`와 [README](../README.md)를 확인합니다. 기능 구현 시점마다 별도 migration을 작성합니다.
 
 ## 기준과 현재 상태
 
@@ -36,7 +36,7 @@ erDiagram
   AUTH_USERS ||--|| USER_SETTINGS : configures
 ```
 
-`AUTH_USERS`는 Supabase `auth.users`입니다. `profiles`, `families`, `family_members`, `family_invites`는 현재 생성됐고, 나머지는 제안 테이블입니다.
+`AUTH_USERS`는 Supabase `auth.users`입니다. 이 도표의 나머지 이름과 관계는 3단계 검토 당시 제안이며 실제 이름·구조와 다를 수 있습니다. 현재 구조는 migration 파일을 기준으로 확인합니다.
 
 ## 가족과 상호 애칭
 
@@ -81,7 +81,7 @@ erDiagram
 | 칭호 | `titles`, `user_titles`: 칭호 정의와 획득 이력. 서버가 시험 결과에서 부여합니다. |
 | 설정 | `user_settings`: 알림 시간·활성화 등 계정 간 동기화할 항목. 글자 크기가 기기별 설정이면 기기 로컬에 둡니다. `push_tokens`는 사용자·기기별로 별도 관리합니다. |
 
-사과 문구는 OS 문자 앱을 열 때 전달합니다. 사용자가 보낸 문자 이력 동기화를 요구하지 않는 한 서버에 문구를 저장하지 않습니다.
+초기 검토에서는 OS 문자 앱을 제안했지만 현재 구현은 카카오톡 공유 흐름을 사용합니다. 이 문단은 설계 변경 이력입니다.
 
 ## 접근 정책과 데이터 수명
 

@@ -1,40 +1,43 @@
 # 마음온도
 
-부모와 자녀가 매일 같은 질문에 답하고 추억을 쌓는 앱입니다.
+부모와 자녀가 같은 질문에 답하고 추억을 쌓는 Expo 앱입니다. Expo SDK 58, Expo Router, TypeScript, Supabase를 사용합니다.
 
-## 시작하기
+## 실행
 
-Grok Build(Cursor)에서 이 폴더를 엽니다. Expo SDK 58, Expo Router, TypeScript를 사용합니다.
+1. `npm ci`로 의존성을 설치합니다.
+2. `.env.local`에 `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_KAKAO_REST_API_KEY`, `EXPO_PUBLIC_KAKAO_JS_KEY`를 설정합니다. 실제 키 값과 비밀키는 Git에 넣지 않습니다.
+3. `npm start`로 Expo Go 개발 서버를, `npm run web`으로 웹 개발 서버를 실행합니다. 타입 검사 `npm run typecheck`, AI 서버 분기 검사 `node scripts/test-ai-server.mjs`, 웹 빌드 검사 `npm run export:web`을 사용할 수 있습니다. 마지막 명령은 `dist/`를 만들며 공개 배포는 하지 않습니다.
 
-1. 새로 받은 환경에서는 `npm ci`로 의존성을 설치합니다.
-2. `npm start`로 Expo Go용 개발 서버를 실행합니다. 웹에서 확인하려면 `npm run web`을 실행합니다. iPhone 전용 개발 앱을 설치한 뒤에는 `npm run start:dev`를 사용합니다.
+폰에서 개발 서버가 보이지 않으면 Mac과 폰을 같은 Wi-Fi에 연결하고 `npm start -- --lan --port 8081`로 시작한 뒤 QR을 다시 스캔합니다. `--localhost` 주소는 폰에서 접속할 수 없습니다. Expo Go의 카카오 버튼은 공개 웹 앱을 엽니다. iPhone에서 무료로 카카오 로그인을 사용하려면 Safari에서 [마음온도 웹 앱](https://maeumondo-family-invite.smartoffer256.chatgpt.site)을 열어 사용합니다. 웹 앱 배포는 별도 작업입니다. iOS 앱 안으로 카카오 인증 결과를 돌려받는 개발 빌드는 Apple 서명이 필요하며 아직 실기기에서 확인하지 않았습니다.
 
-폰의 Expo Go에 개발 서버가 보이지 않으면 Mac과 폰을 같은 Wi-Fi에 연결하고 `npm start -- --lan --port 8081`로 실행합니다. Expo Go에서 터미널의 QR을 다시 스캔하거나 `exp://<Mac의 Wi-Fi 주소>:8081`을 입력합니다. `--localhost`로 시작한 서버는 폰에서 찾을 수 없습니다.
+## 기능과 데이터
 
-무료로 카카오 로그인을 계속 사용하려면 iPhone Safari에서 [공개 마음온도 웹 앱](https://maeumondo-family-invite.smartoffer256.chatgpt.site)을 엽니다. Safari 공유 메뉴에서 홈 화면에 추가할 수 있습니다. iOS가 ‘웹 앱으로 열기’를 제안하면 끄고 Safari 바로가기로 추가해야 Safari 로그인 기록을 계속 사용할 수 있습니다. 웹 배포는 `npm run export:web`으로 홈 화면 아이콘을 포함해 만듭니다.
-3. `npm run typecheck`로 타입을 검사합니다.
+카카오 로그인 뒤 역할·애칭을 설정하고 가족 초대를 수락합니다. 연결된 사용자는 다시 접속하면 홈으로 이동합니다. 오늘의 질문은 `question_bank`에서 가족별로 배정하며, 답변한 질문은 다시 배정하지 않습니다. 두 사람의 답변이 모두 등록되면 서로의 답변, 사진, 반응, 댓글, 추억 보관함에서 볼 수 있습니다. 콕 찌르기와 활동 알림, 가족 능력고사, 설정 화면도 연결되어 있습니다. 로그아웃과 탈퇴는 현재 요청 범위에서 제외되어 있습니다.
 
-시작 화면에서 카카오 로그인을 검증할 수 있습니다. 처음 로그인하면 역할·애칭 설정으로, 가족 연결을 완료한 뒤 다시 열면 홈 화면으로 이동합니다. Expo Go에서는 카카오 버튼이 공개 웹 앱을 열어 로그인합니다. iPhone 앱 안으로 인증 결과가 돌아오려면 전용 개발 앱이 필요합니다. 현재 Apple 개발자 서명 설정이 없어 iPhone 개발 빌드의 로그인 복귀는 아직 검증하지 않았습니다.
+사진은 비공개 Supabase Storage에 보관하며, 파일 정보는 DB에 저장합니다. 가족 능력고사의 문항·제출·점수는 DB 함수에서 관리합니다. 질문 목록을 보존한 채 계정·답변 데이터를 초기화하는 절차는 일반 실행 과정이 아니므로 여기서 자동화하지 않습니다.
 
-로그인 오류와 폰 검증 상태는 [트러블슈팅](TROUBLESHOOTING.md)에 기록합니다.
-전체 DB 관계와 접근 정책의 검토 초안은 [DB·ERD 검토](docs/DB_ERD_REVIEW.md)에 기록했습니다. 실제 DB 변경은 기능 단계마다 진행합니다.
-4단계 초대 함수와 화면 흐름은 [가족 초대 API·DB 계약](docs/FAMILY_INVITES.md)에 기록했습니다. 홈 화면은 피그마에 맞춰 구성하고 실제 가족 애칭을 표시합니다. 질문·답변·연속 문답·활동 기록은 아직 DB와 연결되지 않아 첫 질문 미리보기와 빈 활동 상태로 표시합니다.
+## DB와 서버 적용
 
-## 색상
+`supabase/migrations/`의 SQL을 파일명 순서로 적용합니다. `202612170001_profiles.sql`부터 `202612190010_family_ai.sql`까지 포함합니다. 이미 운영 DB에 적용한 파일을 다시 실행하기 전에는 기존 객체와 데이터 상태를 확인합니다. 주요 구조는 다음과 같습니다.
 
-[팔레트](https://www.figma.com/design/eDTD6LUKsaWrM13cK9uV5T/?node-id=200-2136)의 20색과 시작 문구 전용 색을 `src/theme/colors.ts`에서 관리합니다. 화면에서는 `@/theme/colors`의 `colors.primary`처럼 용도별로 사용합니다. 기본색 변경 시 app.json의 시작 배경도 맞춥니다.
+| 영역 | DB 구조 | 접근 방식 |
+| --- | --- | --- |
+| 로그인·가족 | `profiles`, `families`, `family_members`, `family_invites` | 사용자·가족 검증과 초대 RPC |
+| 문답·추억 | `question_bank`, `daily_questions`, `answers`, `answer_media`, `answer_reactions`, `answer_comments` | 가족별 질문, 양쪽 답변 후 공개 |
+| 알림·응원 | `notifications`, 콕 찌르기 RPC | 수신자와 가족 검증 |
+| 가족 능력고사 | `exam_challenges`, `exam_rounds`, `exam_submissions`, `exam_titles` | 참가자 검증, DB 채점 |
+| AI | `memory_ai_summaries`, `family_ai_results` | 서버 함수만 생성·저장, 가족 권한 확인 |
 
-## 작업 기준
+`supabase/functions/`에는 카카오 로그인 함수와 AI 함수가 있습니다. AI는 Cloudflare Workers AI를 서버에서 호출합니다. 답변 힌트는 질문·작성 중인 글·말투, 다정한 통역과 추억 요약은 질문·두 답변, 시험 총평은 완료된 문항·정오답을 사용합니다. 이름과 사진은 별도 항목으로 보내지 않습니다. 자세한 설정·권한·검증 범위는 [AI 연결 문서](docs/AI_SETUP.md)를 참고합니다. 서버 비밀값은 Supabase Edge Function secrets에만 저장합니다.
 
-- [Notion 기획 및 개발 문서](https://app.notion.com/p/439c6e603765814299b4cc30ac4d3acf)
-- [Figma 출시 화면](https://www.figma.com/design/eDTD6LUKsaWrM13cK9uV5T/?node-id=16-1403)
-- [코딩 순서](https://app.notion.com/p/439c6e603765814d9071dcc0bc4b532f)
-- [API 명세서](https://app.notion.com/p/439c6e60376581f99524fd21ad0033a6)
+## 개발 자료
 
-## 1단계 카카오 로그인 검증
+- [가족 초대 API·DB 계약](docs/FAMILY_INVITES.md)
+- [초기 DB·ERD 검토안](docs/DB_ERD_REVIEW.md): 초기 설계 기록이며 현재 DB 현황은 위 표와 migration을 기준으로 합니다.
+- [트러블슈팅과 검증 기록](TROUBLESHOOTING.md)
+- [Notion 기획 문서](https://app.notion.com/p/439c6e603765814299b4cc30ac4d3acf)
+- [Notion 코딩 순서](https://app.notion.com/p/439c6e603765814d9071dcc0bc4b532f)
+- [Notion API 명세서](https://app.notion.com/p/439c6e60376581f99524fd21ad0033a6)
+- [Figma 화면](https://www.figma.com/design/eDTD6LUKsaWrM13cK9uV5T/?node-id=16-1403)
 
-1. `supabase/migrations`의 프로필 SQL을 적용합니다. 현재 Supabase 프로젝트에는 적용했습니다.
-2. 카카오 로그인과 OpenID Connect를 켜고 REST API 키의 리디렉션 URI에 `https://프로젝트주소/functions/v1/kakao-oidc`를 등록합니다. 닉네임과 프로필 사진 동의항목은 사용하지 않습니다.
-3. `supabase/functions/kakao-oidc`를 배포하고 공개 카카오 콜백을 받도록 함수의 JWT 검증을 끕니다. 함수 비밀값 `KAKAO_REST_API_KEY`, `KAKAO_CLIENT_SECRET`을 Supabase에 저장합니다. 비밀키는 앱에 넣지 않습니다.
-4. `.env.local`에 Supabase 프로젝트 URL, `sb_publishable_` 공개 키, 카카오 REST API 공개 키를 입력하고 개발 서버를 재시작합니다.
-5. 웹은 `http://localhost:8081/`에서 검증합니다. iPhone 로그인은 `maeumondo://auth/callback`을 받을 수 있는 개발 빌드가 필요합니다. Expo Go는 화면 확인에만 사용합니다.
+색상은 `src/theme/colors.ts`, 화면별 공통 UI는 `src/components/`에서 관리합니다.
