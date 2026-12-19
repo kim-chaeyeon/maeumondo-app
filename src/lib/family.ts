@@ -73,6 +73,12 @@ export async function getMyFamily(): Promise<Family | null> {
   return data as Family | null;
 }
 
+export async function disconnectFamily() {
+  const { error } = await db().rpc('disconnect_my_family');
+  if (error) throw error;
+  await Promise.all([saveOwnCode(null), savePendingCode(null)]);
+}
+
 export async function updatePartnerNickname(nickname: string) {
   const { error } = await db().rpc('update_my_partner_nickname', { p_nickname: nickname.trim() });
   if (error) throw error;
