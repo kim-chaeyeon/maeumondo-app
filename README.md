@@ -12,7 +12,7 @@
 
 ## 기능과 데이터
 
-카카오 로그인 뒤 역할·애칭을 설정하고 가족 초대를 수락합니다. 연결된 사용자는 다시 접속하면 홈으로 이동합니다. 오늘의 질문은 `question_bank`에서 가족별로 배정하며, 답변한 질문은 다시 배정하지 않습니다. 두 사람의 답변이 모두 등록되면 서로의 답변, 사진, 반응, 댓글, 추억 보관함에서 볼 수 있습니다. 콕 찌르기와 활동 알림, 가족 능력고사, 설정 화면도 연결되어 있습니다. 로그아웃과 탈퇴는 현재 요청 범위에서 제외되어 있습니다.
+카카오 로그인 뒤 역할·애칭을 설정하고 가족 초대를 수락합니다. 연결된 사용자는 다시 접속하면 홈으로 이동합니다. 오늘의 질문은 `question_bank`에서 가족별로 배정하며, 답변한 질문은 다시 배정하지 않습니다. 두 사람의 답변이 모두 등록되면 서로의 답변, 사진, 반응, 댓글, 추억 보관함에서 볼 수 있습니다. 콕 찌르기와 활동 알림, 가족 능력고사, 설정 화면도 연결되어 있습니다. 로그아웃·가족 연결 끊기·탈퇴는 현재 요청 범위에서 제외되어 있습니다.
 
 사진은 비공개 Supabase Storage에 보관하며, 파일 정보는 DB에 저장합니다. 가족 능력고사의 문항·제출·점수는 DB 함수에서 관리합니다. 질문 목록을 보존한 채 계정·답변 데이터를 초기화하는 절차는 일반 실행 과정이 아니므로 여기서 자동화하지 않습니다.
 
@@ -25,13 +25,15 @@
 | 로그인·가족 | `profiles`, `families`, `family_members`, `family_invites` | 사용자·가족 검증과 초대 RPC |
 | 문답·추억 | `question_bank`, `daily_questions`, `answers`, `answer_media`, `answer_reactions`, `answer_comments` | 가족별 질문, 양쪽 답변 후 공개 |
 | 알림·응원 | `notifications`, 콕 찌르기 RPC | 수신자와 가족 검증 |
-| 가족 능력고사 | `exam_challenges`, `exam_rounds`, `exam_submissions`, `exam_titles` | 참가자 검증, DB 채점 |
+| 가족 능력고사 | `exam_challenges`, `exam_rounds`, `exam_submissions`, `exam_titles`, `exam_title_preferences` | 참가자 검증, DB 채점 |
 | AI | `memory_ai_summaries`, `family_ai_results` | 서버 함수만 생성·저장, 가족 권한 확인 |
 
 `supabase/functions/`에는 카카오 로그인 함수와 AI 함수가 있습니다. AI는 Cloudflare Workers AI를 서버에서 호출합니다. 답변 힌트는 질문·작성 중인 글·말투, 다정한 통역과 추억 요약은 질문·두 답변, 시험 총평은 완료된 문항·정오답을 사용합니다. 이름과 사진은 별도 항목으로 보내지 않습니다. 자세한 설정·권한·검증 범위는 [AI 연결 문서](docs/AI_SETUP.md)를 참고합니다. 서버 비밀값은 Supabase Edge Function secrets에만 저장합니다.
 
 ## 개발 자료
 
+- [칭호·알림 API와 DB 계약](docs/EXAM_TITLES_AND_NOTIFICATIONS.md)
+- [최근 배포·검증 결과와 남은 작업](docs/RELEASE_2026_12_19.md)
 - [가족 초대 API·DB 계약](docs/FAMILY_INVITES.md)
 - [초기 DB·ERD 검토안](docs/DB_ERD_REVIEW.md): 초기 설계 기록이며 현재 DB 현황은 위 표와 migration을 기준으로 합니다.
 - [트러블슈팅과 검증 기록](TROUBLESHOOTING.md)
