@@ -22,4 +22,4 @@
 
 ## 현재 검증 범위
 
-`npm run typecheck`와 `git diff --check` 통과. 실제 DB 적용, 별도 테스트 계정 데이터 생성, 실기기 동작, 탈퇴 서버 실행은 별도 확인이 필요하다. 이 문서를 검증 완료 기록으로 취급하지 않는다.
+2026-12-20 운영 DB에서 migration의 9개 SQL 실행을 확인하고 `accept_family_invite`, `disconnect_my_family`, `purge_account_data` 함수가 존재함을 다시 조회했다. `delete-account` Edge Function을 배포했고 JWT legacy 검사 대신 함수 내부의 `auth.getUser` 검증을 사용하도록 설정했다. 브라우저에서 마이페이지·가족 연결·로그아웃·탈퇴 화면과 취소 흐름을 확인했다. 실제 사용자 계정의 로그아웃·연결 해제·탈퇴는 실행하지 않았다. 별도 테스트 계정의 데이터와 실기기 검증은 남아 있다.
