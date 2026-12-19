@@ -85,11 +85,16 @@ export async function getAnswerMedia(answerIds: string[]): Promise<(AnswerMedia 
   const { data, error } = await db().from('answer_media').select('*').in('answer_id', answerIds);
   if (error) throw error;
   const rows = data as AnswerMedia[];
-  return Promise.all(rows.map(async row => {
-    const { data: signed, error: signError } = await db().storage.from('answer-media').createSignedUrl(row.storage_path, 3600);
-    if (signError) throw signError;
-    return { ...row, url: signed.signedUrl };
-  }));
+  if (!rows.length) return [];
+  const { data: signed, error: signError } = await db().storage.from('answer-media')
+    .createSignedUrls(rows.map(row => row.storage_path), 3600);
+  if (signError) throw signError;
+  const urls = new Map((signed || []).map(file => [file.path, file]));
+  return rows.map(row => {
+    const file = urls.get(row.storage_path);
+    if (!file?.signedUrl || file.error) throw new Error('첨부 사진을 불러오지 못했어요. 다시 시도해 주세요.');
+    return { ...row, url: file.signedUrl };
+  });
 }
 
 export async function getReactions(answerId: string): Promise<AnswerReaction[]> {

@@ -4,7 +4,7 @@ import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HomeView } from '@/components/HomeUi';
-import { LoadingView } from '@/components/LoadingView';
+import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { client } from '@/lib/auth';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getTodayQuestion, type TodayQuestion } from '@/lib/questions';
@@ -44,8 +44,10 @@ export default function HomeScreen() {
         const result = await getMyFamily();
         if (!active) return;
         if (result?.status !== 'connected') return router.replace(result?.status === 'pending' ? '/invite/waiting' : '/setup');
-        const today = await getTodayQuestion();
-        const homeSummary = await getHomeSummary(result.family_id, result.nickname_for_partner || '가족');
+        const [today, homeSummary] = await Promise.all([
+          getTodayQuestion(),
+          getHomeSummary(result.family_id, result.nickname_for_partner || '가족'),
+        ]);
         if (!active) return;
         setFamily(result);
         setQuestion(today);
@@ -56,7 +58,7 @@ export default function HomeScreen() {
   }, [retry]));
 
   return <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-    {family && question ? <HomeView family={family} question={question} summary={summary} unreadCount={unreadCount} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <LoadingView />}
+    {family && question ? <HomeView family={family} question={question} summary={summary} unreadCount={unreadCount} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <ContentSkeleton variant="home" />}
   </SafeAreaView>;
 }
 

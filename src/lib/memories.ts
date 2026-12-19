@@ -26,16 +26,21 @@ export async function getMemories(familyId: string): Promise<Memory[]> {
     const { data, error } = await client.from('answers').select('*').in('question_id', batch.map(q => q.id));
     if (error) throw error;
     const answers = data as Answer[];
-    const complete = batch.filter(q => answers.filter(a => a.question_id === q.id).length === 2);
-    const photos = (await getAnswerMedia(answers.filter(a => complete.some(q => q.id === a.question_id)).map(a => a.id)))
-      .filter(file => file.kind === 'photo');
-    const visibleAnswerIds = answers.filter(a => complete.some(q => q.id === a.question_id)).map(a => a.id);
-    const { data: reactionRows, error: reactionError } = visibleAnswerIds.length
-      ? await client.from('answer_reactions').select('answer_id,reaction').in('answer_id', visibleAnswerIds)
-      : { data: [], error: null };
+    const grouped = new Map<string, Answer[]>();
+    for (const answer of answers) grouped.set(answer.question_id, [...(grouped.get(answer.question_id) || []), answer]);
+    const complete = batch.filter(q => grouped.get(q.id)?.length === 2);
+    const visibleAnswerIds = complete.flatMap(q => grouped.get(q.id)!.map(a => a.id));
+    const [media, reactionResult] = await Promise.all([
+      getAnswerMedia(visibleAnswerIds),
+      visibleAnswerIds.length
+        ? client.from('answer_reactions').select('answer_id,reaction').in('answer_id', visibleAnswerIds)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    const photos = media.filter(file => file.kind === 'photo');
+    const { data: reactionRows, error: reactionError } = reactionResult;
     if (reactionError) throw reactionError;
     result.push(...complete.map(q => {
-      const pair = answers.filter(a => a.question_id === q.id);
+      const pair = grouped.get(q.id)!;
       return { id: q.id, date: q.question_date, prompt: q.prompt, answers: pair, photos: photos.filter(file => pair.some(a => a.id === file.answer_id)), reactions: (reactionRows || []).filter(row => pair.some(a => a.id === row.answer_id)).map(row => row.reaction as Reaction) };
     }));
   }
