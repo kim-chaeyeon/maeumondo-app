@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText as Text } from '@/components/FontSize';
 import { LoadingView } from '@/components/LoadingView';
 import { getMyFamily, type Family } from '@/lib/family';
 import { changeChallenge, createChallenge, examError, getExamState, submitRound, type ExamFeedback, type ExamState } from '@/lib/exam';
 import { colors } from '@/theme/colors';
+import { BottomNav } from '@/components/BottomNav';
 
-const icons = { home: require('../../assets/figma/home/home.png'), photo: require('../../assets/figma/home/photo.png'), sheet: require('../../assets/figma/home/sheet.png'), user: require('../../assets/figma/home/user.png') };
 const ticketArt = require('../../assets/figma/exam/ticket.png');
 const celebrationArt = require('../../assets/figma/characters/family-celebration.png');
 function subject(name: string) { const last = name.charCodeAt(name.length - 1); return `${name}${last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 ? '은' : '는'}`; }
 export default function ExamScreen() {
-  const insets = useSafeAreaInsets();
   const [family, setFamily] = useState<Family | null>(null);
   const [state, setState] = useState<ExamState | null>(null);
   const [feedback, setFeedback] = useState<ExamFeedback | null>(null);
@@ -106,7 +105,7 @@ export default function ExamScreen() {
       {state.status === 'playing' && <Pressable accessibilityRole="button" style={[styles.primary, !feedback && selected === null && styles.disabled]} disabled={busy || (!feedback && selected === null)} onPress={() => feedback ? void nextRound() : void submit(selected)}><Text style={styles.primaryText}>{feedback ? feedback.round === 3 ? '결과 확인하기' : `${feedback.round + 1}라운드 시작하기` : `${state.round}번 답안 제출하기`}</Text></Pressable>}
       {state.status === 'completed' && <Pressable accessibilityRole="button" style={[styles.primary, !state.tickets && styles.disabled]} disabled={busy || !state.tickets} onPress={() => void act('create')}><Text style={styles.primaryText}>재대결 신청하기</Text></Pressable>}
       {['completed','waiting_result'].includes(state.status) && <Pressable style={idleStyles.textButton} onPress={() => router.replace('/home')}><Text style={styles.secondaryText}>홈으로 돌아가기</Text></Pressable>}
-      {state.status === 'idle' && <View style={[styles.tabBar,{paddingBottom:Math.max(insets.bottom,12)}]}>{Object.entries(icons).map(([key,icon]) => <Pressable key={key} accessibilityRole="tab" accessibilityState={{ selected:key==='sheet' }} onPress={() => key==='home'?router.replace('/home'):key==='photo'?router.push('/memories'):key==='user'?router.push('/my'):undefined} style={styles.tab}><View style={[idleStyles.tabIconWrap,key==='sheet'&&idleStyles.tabIconSelected]}><Image source={icon} style={[styles.tabIcon,{tintColor:key==='sheet'?'#C2452D':'#6F5246'}]} /></View><Text style={[styles.tabText,key==='sheet'&&idleStyles.tabTextSelected]}>{key==='home'?'홈':key==='photo'?'추억':key==='sheet'?'시험':'마이'}</Text></Pressable>)}</View>}
+      {state.status === 'idle' && <BottomNav active="sheet" />}
     </>}
   </View></SafeAreaView>;
 }

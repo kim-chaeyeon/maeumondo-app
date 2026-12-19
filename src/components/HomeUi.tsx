@@ -1,28 +1,24 @@
 import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Family } from '@/lib/family';
 import type { TodayQuestion } from '@/lib/questions';
 import type { HomeActivity, HomeSummary } from '@/lib/home-data';
 import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
+import { BottomNav } from '@/components/BottomNav';
+import { NavIcon } from '@/components/NavIcon';
 
 const assets = {
   logo: require('../../assets/figma/home/logo.png'),
   child: require('../../assets/figma/characters/sprout-child.png'),
   parent: require('../../assets/figma/home/parent.png'),
   letter: require('../../assets/figma/home/letter-child.png'),
-  bell: require('../../assets/figma/home/bell.png'),
   flame: require('../../assets/figma/home/flame.png'),
   spark: require('../../assets/figma/home/spark.png'),
   clock: require('../../assets/figma/home/clock.png'),
   pen: require('../../assets/figma/home/pen.png'),
   arrow: require('../../assets/figma/home/arrow.png'),
   heart: require('../../assets/figma/home/heart.png'),
-  home: require('../../assets/figma/home/home.png'),
-  photo: require('../../assets/figma/home/photo.png'),
-  sheet: require('../../assets/figma/home/sheet.png'),
-  user: require('../../assets/figma/home/user.png'),
 };
 
 
@@ -38,7 +34,6 @@ function Icon({ source, size }: { source: number; size: number }) {
 }
 
 export function HomeView({ family, question, summary }: { family: Family; question: TodayQuestion; summary: HomeSummary }) {
-  const insets = useSafeAreaInsets();
   const myName = family.partner_nickname_for_me || '나';
   const partnerName = family.nickname_for_partner || '가족';
   const date = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' }).format(new Date());
@@ -50,7 +45,7 @@ export function HomeView({ family, question, summary }: { family: Family; questi
         <HeartShortcut />
         <RecentActivity activities={summary.recentActivities} partnerRole={family.partner_role} />
       </ScrollView>
-      <HomeTabBar bottomInset={insets.bottom} />
+      <BottomNav active="home" />
   </View>;
 }
 
@@ -58,7 +53,7 @@ function HomeHeader({ role }: { role: Family['role'] }) {
   return <View style={styles.header}>
         <Image source={assets.logo} resizeMode="contain" style={styles.logo} accessibilityLabel="마음온도" />
         <View style={styles.headerActions}>
-          <Pressable accessibilityRole="button" accessibilityLabel="알림" onPress={() => router.push('/notifications')} style={styles.headerButton}><Icon source={assets.bell} size={22} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="알림" onPress={() => router.push('/notifications')} style={styles.headerButton}><NavIcon name="bell" size={24} /></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="내 프로필" onPress={() => router.push('/my')} style={styles.headerButton}>
             <View style={styles.profile}><Character role={role} size={34} /></View>
           </Pressable>
@@ -124,22 +119,6 @@ function RecentActivity({ activities, partnerRole }: { activities: HomeActivity[
             <View style={styles.activityRow}><View style={styles.activityAvatar}><Character role={partnerRole || 'parent'} size={30} /></View><Text style={styles.activityText}>{activity.text}</Text><Icon source={activity.kind === 'reaction' ? assets.heart : assets.spark} size={16} /></View>
           </View>)}</ScrollView> : <Text style={styles.emptyActivity}>아직 가족의 활동이 없어요. 첫 이야기를 남겨 보세요.</Text>}</View>
         </View>;
-}
-
-function HomeTabBar({ bottomInset }: { bottomInset: number }) {
-  return <View style={[styles.tabBar, { paddingBottom: Math.max(bottomInset, Platform.OS === 'web' ? 24 : 0) }]}>
-        <Tab icon={assets.home} label="홈" active onPress={() => {}} />
-        <Tab icon={assets.photo} label="추억" onPress={() => router.push('/memories')} />
-        <Tab icon={assets.sheet} label="시험" onPress={() => router.push('/exam')} />
-        <Tab icon={assets.user} label="마이" onPress={() => router.push('/my')} />
-      </View>;
-}
-
-function Tab({ icon, label, active = false, onPress }: { icon: number; label: string; active?: boolean; onPress: () => void }) {
-  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress} style={styles.tab}>
-    <View style={[styles.tabIcon, active && styles.tabActive]}><Icon source={icon} size={21} /></View>
-    <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text>
-  </Pressable>;
 }
 
 const styles = StyleSheet.create({

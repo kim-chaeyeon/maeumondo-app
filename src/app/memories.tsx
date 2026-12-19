@@ -2,18 +2,17 @@ import { useCallback, useMemo, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoadingView } from '@/components/LoadingView';
 import { getMyFamily } from '@/lib/family';
 import { getMemories, type Memory } from '@/lib/memories';
 import type { Reaction } from '@/lib/questions';
 import { colors } from '@/theme/colors';
+import { BottomNav } from '@/components/BottomNav';
 
-const icons = { home: require('../../assets/figma/home/home.png'), photo: require('../../assets/figma/home/photo.png'), sheet: require('../../assets/figma/home/sheet.png'), user: require('../../assets/figma/home/user.png') };
 type Mode = 'records' | 'photos';
 const reactionOptions: { value: Reaction; label: string }[] = [{ value: 'thanks', label: '고마워요' }, { value: 'funny', label: '재밌어요' }, { value: 'touched', label: '감동이에요' }];
 export default function MemoriesScreen() {
-  const insets = useSafeAreaInsets();
   const [items, setItems] = useState<Memory[] | null>(null);
   const [mode, setMode] = useState<Mode>('records');
   const [query, setQuery] = useState('');
@@ -55,13 +54,12 @@ export default function MemoriesScreen() {
       </>}
     </ScrollView>
     <Modal visible={filterOpen} transparent animationType="slide" onRequestClose={() => setFilterOpen(false)}><View style={styles.modalShade}><Pressable style={styles.modalBackdrop} onPress={() => setFilterOpen(false)} /><View style={styles.modalPanel}><View style={styles.modalHeading}><Text style={styles.modalTitle}>문답 필터</Text><Pressable onPress={() => setFilterOpen(false)} style={styles.closeButton}><Text style={styles.closeText}>닫기</Text></Pressable></View><View style={styles.selectionBar}><Text style={styles.selectionText}>선택한 조건</Text><Text style={styles.selectionText}>{Number(!!draftCategory) + Number(draftReaction !== 'all')}개</Text></View><Text style={styles.modalLabel}>키워드</Text><View style={styles.modalChoices}>{['가족', '일상', '음식', '여행'].map(value => <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: draftCategory === value }} onPress={() => setDraftCategory(draftCategory === value ? '' : value)} style={[styles.choice, draftCategory === value && styles.choiceActive]}><Text style={styles.choiceText}>{draftCategory === value ? '✓ ' : ''}{value}</Text></Pressable>)}</View><Text style={styles.modalLabel}>감정</Text><View style={styles.modalChoices}>{[{ value: 'touched', label: '뭉클해요' }, { value: 'thanks', label: '고마워요' }, { value: 'funny', label: '웃겨요' }].map(option => <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ selected: draftReaction === option.value }} onPress={() => setDraftReaction(draftReaction === option.value ? 'all' : option.value as Reaction)} style={[styles.choice, draftReaction === option.value && styles.choiceActive]}><Text style={styles.choiceText}>{draftReaction === option.value ? '✓ ' : ''}{option.label}</Text></Pressable>)}</View><View style={styles.modalActions}><Pressable style={styles.resetButton} onPress={() => { setDraftCategory(''); setDraftReaction('all'); }}><Text style={styles.resetText}>선택 해제</Text></Pressable><Pressable style={[styles.primary, styles.applyButton]} onPress={() => { setCategory(draftCategory); setReaction(draftReaction); setMonth('all'); setFilterOpen(false); }}><Text style={styles.primaryText}>문답 {((items || []).filter(item => (!draftCategory || [item.prompt, ...item.answers.map(a => a.content)].some(x => x.includes(draftCategory))) && (draftReaction === 'all' || item.reactions.includes(draftReaction)))).length}개 보기</Text></Pressable></View></View></View></Modal>
-    <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 12) }]}><Tab icon={icons.home} label="홈" onPress={() => router.replace('/home')} /><Tab icon={icons.photo} label="추억" active onPress={() => {}} /><Tab icon={icons.sheet} label="시험" onPress={() => router.push('/exam')} /><Tab icon={icons.user} label="마이" onPress={() => router.push('/my')} /></View>
+    <BottomNav active="photo" />
   </View></SafeAreaView>;
 }
 function Empty({ filtered, photos = false, onPress }: { filtered: boolean; photos?: boolean; onPress: () => void }) {
   return <View style={styles.empty}><Image source={require('../../assets/figma/characters/holding-hands.png')} resizeMode="contain" style={styles.emptyImage} /><Text style={styles.emptyTitle}>{filtered ? '조건에 맞는 문답이 없어요' : photos ? '아직 모인 사진이 없어요' : '아직 저장된 문답이 없어요'}</Text><Text style={styles.emptyText}>{filtered ? '다른 검색어를 입력하거나 필터를 해제해 다시 찾아보세요.' : '두 사람의 답변이 모두 모이면 여기에서 다시 볼 수 있어요.'}</Text><Pressable accessibilityRole="button" onPress={onPress} style={styles.primary}><Text style={styles.primaryText}>{filtered ? '검색어·필터 초기화' : '오늘의 질문으로 가기'}</Text></Pressable></View>;
 }
-function Tab({ icon, label, active = false, onPress }: { icon: number; label: string; active?: boolean; onPress: () => void }) { return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress} style={styles.tab}><View style={[styles.tabIcon, active && styles.tabActive]}><Image source={icon} style={styles.icon} /></View><Text style={[styles.tabText, active && styles.activeText]}>{label}</Text></Pressable>; }
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background }, page: { flex: 1, maxWidth: 420, width: '100%', alignSelf: 'center' }, content: { paddingHorizontal: 24, paddingTop: 15, paddingBottom: 24, gap: 14 }, heading: { gap: 4 }, title: { color: '#35241E', fontSize: 29, fontWeight: '700', lineHeight: 39 }, subtitle: { color: '#6F5246', fontSize: 14, lineHeight: 22 },
   switch: { flexDirection: 'row', padding: 4, gap: 4, backgroundColor: '#F3E5D6', borderRadius: 15 }, switchItem: { flex: 1, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12 }, switchActive: { backgroundColor: '#FFFCF6' }, switchText: { color: '#6F5246', fontSize: 14, fontWeight: '700' }, activeText: { color: '#753E2E' },
