@@ -1,6 +1,7 @@
 import { PhotoImage } from '@/components/PhotoImage';
 import { useCallback, useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';

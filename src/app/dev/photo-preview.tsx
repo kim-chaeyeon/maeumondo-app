@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Redirect } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { PhotoImage } from '@/components/PhotoImage';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
 export default function PhotoPreview() {

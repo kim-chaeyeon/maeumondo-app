@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { LoadingView } from '@/components/LoadingView';

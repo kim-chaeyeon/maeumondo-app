@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { AppState, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';

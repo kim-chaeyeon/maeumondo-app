@@ -209,3 +209,7 @@ npm run export:web              # 정적 웹 출력, 공개 배포는 하지 않
 - [트러블슈팅](TROUBLESHOOTING.md) · [사용자 경험 최적화](docs/UX_OPTIMIZATION.md)
 - [계정·가족 데이터 보존 정책](docs/ACCOUNT_LIFECYCLE.md) · [AI 연결](docs/AI_SETUP.md)
 - [Notion 기획 자료](https://app.notion.com/p/439c6e603765814299b4cc30ac4d3acf) — 초기 설계·개발 계획을 포함하며 현재 구현 상태와 다를 수 있습니다.
+
+### 버튼 상호작용
+
+공통 눌림·반동 효과와 약 0.2초 뒤 실행, 중복 탭 방지, 동작 줄이기 대응을 적용했습니다. [구현과 검증 기록](docs/BUTTON_FEEDBACK.md)

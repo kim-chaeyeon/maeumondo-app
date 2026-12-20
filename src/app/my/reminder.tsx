@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText as Text } from '@/components/FontSize';
@@ -29,7 +30,7 @@ export default function ReminderScreen() {
       {Platform.OS === 'web' && <Text style={styles.description}>이 브라우저에 설정을 저장해요. 정시 알림은 휴대폰 앱에서 받을 수 있어요.</Text>}
       {!!error && <><Text accessibilityRole="alert" style={styles.error}>{error}</Text>{!ready && <Pressable accessibilityRole="button" onPress={() => setLoadAttempt(x => x + 1)} style={styles.settingsLink}><Text style={styles.choiceText}>다시 불러오기</Text></Pressable>}</>}
     </ScrollView>
-    <Modal visible={picker !== null} transparent animationType="fade" onRequestClose={() => setPicker(null)}><Pressable style={styles.modalShade} onPress={() => setPicker(null)}><View style={styles.modalCard}><Text style={styles.rowTitle}>{picker === 'period' ? '오전·오후' : picker === 'hour' ? '시간' : '분'} 선택</Text><ScrollView style={styles.modalList}>{(picker === 'period' ? [0, 12] : picker === 'hour' ? hours.slice(0, 12).map(value => value + 1) : [0, 30]).map(value => <Pressable key={value} onPress={() => { if (picker === 'period') setHour((hour % 12) + value); else if (picker === 'hour') setHour((hour < 12 ? 0 : 12) + value % 12); else setMinute(value); setPicker(null); }} style={styles.modalItem}><Text style={styles.choiceText}>{picker === 'period' ? (value ? '오후' : '오전') : picker === 'hour' ? `${value}시` : `${String(value).padStart(2, '0')}분`}</Text></Pressable>)}</ScrollView></View></Pressable></Modal>
+    <Modal visible={picker !== null} transparent animationType="fade" onRequestClose={() => setPicker(null)}><Pressable feedback={false} style={styles.modalShade} onPress={() => setPicker(null)}><View style={styles.modalCard}><Text style={styles.rowTitle}>{picker === 'period' ? '오전·오후' : picker === 'hour' ? '시간' : '분'} 선택</Text><ScrollView style={styles.modalList}>{(picker === 'period' ? [0, 12] : picker === 'hour' ? hours.slice(0, 12).map(value => value + 1) : [0, 30]).map(value => <Pressable key={value} onPress={() => { if (picker === 'period') setHour((hour % 12) + value); else if (picker === 'hour') setHour((hour < 12 ? 0 : 12) + value % 12); else setMinute(value); setPicker(null); }} style={styles.modalItem}><Text style={styles.choiceText}>{picker === 'period' ? (value ? '오후' : '오전') : picker === 'hour' ? `${value}시` : `${String(value).padStart(2, '0')}분`}</Text></Pressable>)}</ScrollView></View></Pressable></Modal>
     <Pressable accessibilityRole="button" disabled={saving || !ready} onPress={() => void apply()} style={styles.button}><Text style={styles.buttonText}>{saving ? '저장 중...' : !ready ? '설정 확인 중…' : '알림 설정 저장'}</Text></Pressable>
   </View></SafeAreaView>;
 }

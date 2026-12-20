@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSize';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
@@ -61,17 +62,17 @@ export default function ApologyScreen() {
         </>}
       </ScrollView>
       <View style={styles.actions}>
-        {phase === 'write' ? <PrimaryButton label="보내기 전 확인" onPress={review} /> : phase === 'review' ? <><PrimaryButton label="카카오톡 열기" onPress={() => void openMessages()} /><SecondaryButton label="문구 수정하기" onPress={() => setPhase('write')} /></> : <><PrimaryButton label="문구 복사하기" onPress={() => void Clipboard.setStringAsync(message.trim())} /><SecondaryButton label="카카오톡 다시 열기" onPress={() => void openMessages()} /></>}
+        {phase === 'write' ? <PrimaryButton label="보내기 전 확인" onPress={review} /> : phase === 'review' ? <><PrimaryButton immediate label="카카오톡 열기" onPress={() => void openMessages()} /><SecondaryButton label="문구 수정하기" onPress={() => setPhase('write')} /></> : <><PrimaryButton immediate label="문구 복사하기" onPress={() => void Clipboard.setStringAsync(message.trim())} /><SecondaryButton immediate label="카카오톡 다시 열기" onPress={() => void openMessages()} /></>}
       </View>
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
 
-function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" onPress={onPress} style={styles.primary}><Text style={styles.primaryText}>{label}</Text></Pressable>;
+function PrimaryButton({ immediate = false, label, onPress }: { immediate?: boolean; label: string; onPress: () => void }) {
+  return <Pressable immediate={immediate} accessibilityRole="button" onPress={onPress} style={styles.primary}><Text style={styles.primaryText}>{label}</Text></Pressable>;
 }
-function SecondaryButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" onPress={onPress} style={styles.secondary}><Text style={styles.secondaryText}>{label}</Text></Pressable>;
+function SecondaryButton({ immediate = false, label, onPress }: { immediate?: boolean; label: string; onPress: () => void }) {
+  return <Pressable immediate={immediate} accessibilityRole="button" onPress={onPress} style={styles.secondary}><Text style={styles.secondaryText}>{label}</Text></Pressable>;
 }
 
 const styles = StyleSheet.create({

@@ -1,4 +1,5 @@
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { SettingFrame } from '@/components/SettingFrame';
 

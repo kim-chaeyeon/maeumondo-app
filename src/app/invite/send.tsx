@@ -27,11 +27,11 @@ export default function InviteSend() {
 
   if (!code && !message) return <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 54 }}><ContentSkeleton variant="invite" inset /></View>;
   return <InvitePage title="가족 초대하기" step="02 / 02" bottom={<>
-    <ActionButton label="카카오톡 초대장 보내기" yellow disabled={!code || !shareReady} onPress={async () => {
+    <ActionButton immediate label="카카오톡 초대장 보내기" yellow disabled={!code || !shareReady} onPress={async () => {
       try { await shareInviteCode(code); router.replace('/invite/waiting'); }
       catch { setMessage('공유하지 못했어요. 코드를 복사해서 보내 주세요.'); }
     }} />
-    <ActionButton label="초대 코드 복사하기" secondary disabled={!code} onPress={async () => {
+    <ActionButton immediate label="초대 코드 복사하기" secondary disabled={!code} onPress={async () => {
       try { await copyInviteCode(code); setMessage('초대 코드를 복사했어요.'); }
       catch { setMessage('복사하지 못했어요. 다시 시도해 주세요.'); }
     }} />

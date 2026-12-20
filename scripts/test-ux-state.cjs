@@ -20,6 +20,7 @@ function load(file) {
   if(name in mocks)return mocks[name];
   if(name==='react'||name==='react/jsx-runtime')return require(name);
   if(name==='react-native')return native;
+  if(name==='@/components/BouncePressable')return {Pressable:'Pressable'};
   if(name==='expo-router')return {router:nav,useFocusEffect,useLocalSearchParams:()=>params};
   if(name==='react-native-safe-area-context')return {SafeAreaView:'SafeAreaView',useSafeAreaInsets:()=>({bottom:0})};
   if(name.endsWith('.png'))return 1;

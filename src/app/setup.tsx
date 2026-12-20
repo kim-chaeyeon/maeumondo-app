@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import {
-  Image, KeyboardAvoidingView, Platform, Pressable, ScrollView,
-  StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';

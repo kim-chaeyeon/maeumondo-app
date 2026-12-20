@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getMyFamily } from '@/lib/family';
 import { getExamState } from '@/lib/exam';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { router, useLocalSearchParams } from 'expo-router';
 import { AppText as Text } from '@/components/FontSize';
 import { closeOverlay } from '@/lib/navigation';

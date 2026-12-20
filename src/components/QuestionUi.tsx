@@ -1,4 +1,5 @@
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { colors } from '@/theme/colors';
@@ -15,8 +16,8 @@ export function QuestionScreenFrame({ title, children, footer, headerAction, bac
   </View>;
 }
 
-export function PrimaryButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
-  return <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[styles.button, disabled && { opacity: 0.5 }]}><Text style={styles.buttonText}>{label}</Text></Pressable>;
+export function PrimaryButton({ immediate = false, label, onPress, disabled }: { immediate?: boolean; label: string; onPress: () => void; disabled?: boolean }) {
+  return <Pressable immediate={immediate} onPress={onPress} disabled={disabled} accessibilityRole="button" style={[styles.button, disabled && { opacity: 0.5 }]}><Text style={styles.buttonText}>{label}</Text></Pressable>;
 }
 
 export function QuestionHeading({ date, prompt, compact = false, variant = 'normal' }: { date: string; prompt: string; compact?: boolean; variant?: 'normal' | 'answer' }) {

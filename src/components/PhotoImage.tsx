@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, View, type ImageProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, StyleSheet, View, type ImageProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { client } from '@/lib/auth';

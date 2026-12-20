@@ -11,7 +11,8 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web && node scripts/prepare-web.mjs",
     "typecheck": "tsc --noEmit",
-    "test:ux": "node scripts/test-ux-state.cjs"
+    "test:ux": "node scripts/test-ux-state.cjs",
+    "test:buttons": "node scripts/test-button-feedback.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
@@ -36,12 +37,14 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
     "react-native-url-polyfill": "^4.0.0",
     "react-native-view-shot": "6.1.1",
-    "react-native-web": "~0.21.4"
+    "react-native-web": "~0.21.4",
+    "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

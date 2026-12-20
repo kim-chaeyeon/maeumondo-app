@@ -1,4 +1,5 @@
-import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import type { Family } from '@/lib/family';
 import type { TodayQuestion } from '@/lib/questions';

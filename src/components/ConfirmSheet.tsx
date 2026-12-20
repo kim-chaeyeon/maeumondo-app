@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 
 export function ConfirmSheet({ visible, badge, title, message, cancelLabel, confirmLabel, onCancel, onConfirm, darkCancel = false }: { visible: boolean; badge: string; title: string; message: string; cancelLabel: string; confirmLabel: string; onCancel: () => void; onConfirm: () => void; darkCancel?: boolean }) {

@@ -51,10 +51,10 @@ export default function InviteWaiting() {
   if (busy) return <LoadingView fullScreen />;
   if (!family && !message) return <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 54 }}><ContentSkeleton variant="invite" inset /></View>;
   return <InvitePage title="가족 초대" bottom={<>
-    <ActionButton label={code ? '초대장 다시 공유하기' : '새 초대 코드 만들기'} disabled={busy || !family || (!!code && !shareReady)} onPress={() => code
+    <ActionButton immediate label={code ? '초대장 다시 공유하기' : '새 초대 코드 만들기'} disabled={busy || !family || (!!code && !shareReady)} onPress={() => code
       ? void shareInviteCode(code).catch(() => setMessage('공유하지 못했어요. 다시 시도해 주세요.'))
       : void renew()} />
-    {code ? <ActionButton label="초대 코드 복사하기" secondary onPress={() => void copyInviteCode(code).then(() => setMessage('초대 코드를 복사했어요.')).catch(() => setMessage('복사하지 못했어요.'))} /> : null}
+    {code ? <ActionButton immediate label="초대 코드 복사하기" secondary onPress={() => void copyInviteCode(code).then(() => setMessage('초대 코드를 복사했어요.')).catch(() => setMessage('복사하지 못했어요.'))} /> : null}
   </>}>
     <View style={styles.hero}>
       <Text style={styles.pill}>연결 대기</Text>

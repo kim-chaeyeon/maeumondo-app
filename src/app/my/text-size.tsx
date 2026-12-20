@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text as NativeText, View } from 'react-native';
+import { StyleSheet, Text as NativeText, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text, useFontSize, type FontSize } from '@/components/FontSize';
 import { SettingButton, SettingFrame } from '@/components/SettingFrame';
 import { router } from 'expo-router';

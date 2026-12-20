@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Redirect } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { ContentSkeleton, type SkeletonVariant } from '@/components/ContentSkeleton';
 const variants: SkeletonVariant[] = ['home','list','profile','question','editor','answers','detail','share','exam','titles','family','notifications','summary','album','invite'];
 export default function LoadingPreview() {

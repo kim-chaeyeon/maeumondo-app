@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
 import { SettingButton, SettingFrame } from '@/components/SettingFrame';

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -28,8 +29,8 @@ export function InviteStepHeader({ title, step }: { title: string; step: string 
   </View><View style={styles.progress}><View style={styles.progressOn} /><View style={step === '02 / 02' ? styles.progressOn : styles.progressOff} /></View></>;
 }
 
-export function ActionButton({ label, onPress, secondary = false, disabled = false, yellow = false }: {
-  label: string; onPress: () => void; secondary?: boolean; disabled?: boolean; yellow?: boolean;
+export function ActionButton({ immediate = false, label, onPress, secondary = false, disabled = false, yellow = false }: {
+  immediate?: boolean; label: string; onPress: () => void; secondary?: boolean; disabled?: boolean; yellow?: boolean;
 }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={[styles.button, secondary && styles.secondary, yellow && styles.yellow, disabled && styles.disabled]}>
