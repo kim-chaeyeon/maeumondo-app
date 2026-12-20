@@ -5,6 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getMyFamily, type Family } from '@/lib/family';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
+import { useFocusedTask } from '@/hooks/useFocusedTask';
 import { colors } from '@/theme/colors';
 import { useFontSize } from '@/components/FontSize';
 import { BottomNav } from '@/components/BottomNav';
@@ -18,12 +19,12 @@ export default function MyScreen() {
   const [titleCount, setTitleCount] = useState<number | null>(null);
   useFocusEffect(useCallback(() => {
     let active = true;
-    void readReminder().then(value => { if (active) setReminder(value); });
-    void getMyTitles().then(items => { if (active) setTitleCount(new Set(items.map(item => item.title)).size); }).catch(() => { if (active) setTitleCount(null); });
+    void readReminder().then(value => { if (active) setReminder(value); }).catch(() => { /* Keep the last saved reminder. */ });
+    void getMyTitles().then(items => { if (active) setTitleCount(new Set(items.map(item => item.title)).size); }).catch(() => { /* Preserve the last successful count on a temporary failure. */ });
     return () => { active = false; };
   }, []));
-  const load = useCallback(async () => { try { const f = await getMyFamily(true); if (!f) return router.replace('/home'); setFamily(f); setError(''); } catch { setError('가족 정보를 불러오지 못했어요.'); } }, []);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const loadTask = useCallback(async (isCurrent: () => boolean) => { try { const f = await getMyFamily(true); if (!isCurrent()) return; if (!f) return router.replace('/home'); setFamily(f); setError(''); } catch { if (isCurrent()) setError('가족 정보를 불러오지 못했어요.'); } }, []);
+  const load = useFocusedTask(loadTask);
   const partner = family?.nickname_for_partner || '가족';
   const { size } = useFontSize();
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>

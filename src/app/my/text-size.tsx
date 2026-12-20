@@ -16,7 +16,7 @@ export default function TextSizeScreen() {
   const [error, setError] = useState('');
   const apply = async () => {
     setBusy(true); setError('');
-    try { await setSize(selected); router.replace('/my'); }
+    try { await setSize(selected); router.dismissTo('/my'); }
     catch { setError('글자 크기를 저장하지 못했어요. 다시 시도해 주세요.'); }
     finally { setBusy(false); }
   };

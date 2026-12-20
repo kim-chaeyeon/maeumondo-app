@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { AppText as Text } from '@/components/FontSize';
 import { SettingFrame, SettingButton } from '@/components/SettingFrame';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
+import { useFocusedTask } from '@/hooks/useFocusedTask';
 import { getMyTitles, getSelectedTitle, saveSelectedTitle } from '@/lib/exam';
 
 export default function TitlesScreen() {
@@ -11,17 +12,18 @@ export default function TitlesScreen() {
   const [selected, setSelected] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const load = useCallback(async () => {
+  const loadTask = useCallback(async (isCurrent: () => boolean) => {
     try {
       const [earned, stored] = await Promise.all([getMyTitles(), getSelectedTitle()]);
+      if (!isCurrent()) return;
       const titles = [...new Set(earned.map(item => item.title))];
-      setItems(titles); setSelected(stored && titles.includes(stored) ? stored : titles[0] || ''); setError('');
-    } catch { setError('칭호를 불러오지 못했어요.'); }
+      setItems(titles); setSelected(previous => titles.includes(previous) ? previous : stored && titles.includes(stored) ? stored : titles[0] || ''); setError('');
+    } catch { if (isCurrent()) setError('칭호를 불러오지 못했어요.'); }
   }, []);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const load = useFocusedTask(loadTask);
   const save = async () => {
     setSaving(true);
-    try { await saveSelectedTitle(selected); router.replace('/my'); }
+    try { await saveSelectedTitle(selected); router.dismissTo('/my'); }
     catch { setError('칭호를 저장하지 못했어요. 다시 시도해 주세요.'); }
     finally { setSaving(false); }
   };

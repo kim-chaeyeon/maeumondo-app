@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,7 +25,17 @@ export default function ExamScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const submitLock = useRef(false);
+  const focused = useRef(false);
+  const generation = useRef(0);
+  const feedbackRef = useRef(feedback); feedbackRef.current = feedback;
+  const stateRef = useRef(state); stateRef.current = state;
+  const timeoutAttempt = useRef('');
+  const loading = useRef(false);
   const load = useCallback(async () => {
+    if (!focused.current || loading.current) return;
+    loading.current = true;
+    const token = generation.current;
+    const current = () => focused.current && generation.current === token;
     if (preview) {
       const round = preview === 'round2' ? 2 : preview === 'round3' ? 3 : 1;
       const options = ['바다 앞에서 함께 웃었을 때','같이 칼국수를 먹었던 날','눈이 내리던 크리스마스','집에서 영화를 봤던 날'];
@@ -33,21 +43,27 @@ export default function ExamScreen() {
       setFamily({family_id:'preview',status:'connected',role:'child',partner_role:'parent',nickname_for_partner:'우리집 대장님',partner_nickname_for_me:'우리집 보물'});
       setState({status: preview === 'sent' || preview === 'received' ? 'pending' : ['round1','round2','round3','correct','wrong','timeout'].includes(preview) ? 'playing' : preview === 'completed' ? 'completed' : preview === 'cancelled' ? 'cancelled' : preview === 'expired' ? 'expired' : 'idle', tickets: preview === 'locked' ? 0 : 1, completed_questions: preview === 'locked' ? 2 : 5, mine: preview === 'sent', round, prompt, options, my_score:3,partner_score:3,title:'추억 척척박사'});
       setFeedback(['correct','wrong','timeout'].includes(preview) ? {correct:preview==='correct',timed_out:preview==='timeout',selected_index:preview==='timeout'?null:preview==='correct'?0:1,correct_index:0,correct_option:options[0],actual_answer:'바다 앞에서 같이 웃던 순간이 가장 행복했어.',prompt,round:1}:null);
-      setSelected(null); setSeconds(20); return;
+      setSelected(null); setSeconds(20); loading.current = false; return;
     }
     try {
       const [f, next] = await Promise.all([getMyFamily(), getExamState()]);
+      if (!current()) return;
       if (!f || f.status !== 'connected') return router.replace('/home');
       setFamily(f); setState(next); setError('');
-      if (next.status === 'playing') setSelected(null);
-    } catch (e) { setError(examError(e)); }
+      if (next.id !== stateRef.current?.id || next.round !== stateRef.current?.round || next.status !== stateRef.current?.status) { setSelected(null); setFeedback(null); }
+    } catch (e) { if (current()) setError(examError(e)); }
+    finally { if (current()) loading.current = false; }
   }, [preview]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
+    focused.current = true;
+    if (preview || !feedbackRef.current) void load();
+    return () => { focused.current = false; generation.current += 1; loading.current = false; };
+  }, [load, preview]));
+  useFocusEffect(useCallback(() => {
     if (preview || !state || !['pending','waiting_result'].includes(state.status)) return;
     const timer = setInterval(() => { void load(); }, 5000);
     return () => clearInterval(timer);
-  }, [state?.status, state?.id, load]);
+  }, [state?.status, state?.id, load, preview]));
   const submit = useCallback(async (index: number | null) => {
     if (preview || !state?.id || !state.round || submitLock.current) return;
     submitLock.current = true; setBusy(true); setError('');
@@ -55,15 +71,16 @@ export default function ExamScreen() {
     catch (e) { setError(examError(e)); }
     finally { setBusy(false); submitLock.current = false; }
   }, [state]);
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     if (state?.status !== 'playing' || !state.deadline || feedback) return;
     const tick = () => {
       const left = Math.max(0, Math.ceil((new Date(state.deadline!).getTime() - Date.now()) / 1000));
       setSeconds(left);
-      if (left === 0) void submit(null);
+      const key = `${state.id}:${state.round}`;
+      if (left === 0 && timeoutAttempt.current !== key) { timeoutAttempt.current = key; void submit(null); }
     };
     tick(); const timer = setInterval(tick, 250); return () => clearInterval(timer);
-  }, [state?.status, state?.deadline, state?.id, feedback, submit]);
+  }, [state?.status, state?.deadline, state?.id, feedback, submit]));
   const act = async (action: 'create' | 'accept' | 'cancel' | 'decline') => {
     if (preview) { setError('화면 미리보기에서는 실제 도전장을 보내지 않아요.'); return; }
     if (busy) return; setBusy(true); setError('');
@@ -71,7 +88,7 @@ export default function ExamScreen() {
     catch (e) { setError(examError(e)); }
     finally { setBusy(false); }
   };
-  const nextRound = async () => { setState(null); setFeedback(null); setSelected(null); await load(); };
+  const nextRound = async () => { if (busy) return; setBusy(true); try { await load(); } finally { setBusy(false); } };
   const partner = family?.nickname_for_partner || '가족';
   const mine = family?.partner_nickname_for_me || '나';
   return <SafeAreaView style={styles.safe} edges={['top','left','right']}><View style={styles.page}>
@@ -109,11 +126,11 @@ export default function ExamScreen() {
         </> : <>
           <View style={examStyles.roundHeader}><View style={examStyles.roundProgress}><Text style={examStyles.roundLabel}>전체 3라운드 중 {state.round}라운드</Text><View style={examStyles.progressSegments}>{[1,2,3].map(n => <View key={n} style={[examStyles.segment, n <= (state.round || 1) && examStyles.segmentActive]} />)}</View></View><View style={examStyles.timePill}><Text style={examStyles.timeLabel}>남은 시간 {seconds}초</Text><View style={examStyles.timeTrack}><View style={[examStyles.timeFill,{width: `${Math.max(0,Math.min(100,seconds*5))}%`}]} /></View></View></View>
           <View style={examStyles.questionCard}><Text style={examStyles.questionNumber}>문제 {String(state.round).padStart(2,'0')}</Text><Text style={examStyles.questionPrompt}>{state.prompt}</Text></View>
-          <View style={examStyles.options}>{state.options?.map((option,index) => <Pressable key={index} accessibilityRole="radio" accessibilityState={{selected:selected===index}} onPress={() => setSelected(index)} style={[examStyles.option,selected===index&&examStyles.optionSelected]}><View style={[examStyles.optionNumber,selected===index&&examStyles.optionNumberSelected]}><Text style={examStyles.optionNumberText}>{index+1}</Text></View><Text style={[examStyles.optionText,selected===index&&examStyles.optionTextSelected]}>{option}</Text><Text style={examStyles.optionMark}>{selected===index?'✓ 선택':'○'}</Text></Pressable>)}</View>
+          <View style={examStyles.options}>{state.options?.map((option,index) => <Pressable key={index} accessibilityRole="radio" accessibilityState={{checked:selected===index}} onPress={() => setSelected(index)} style={[examStyles.option,selected===index&&examStyles.optionSelected]}><View style={[examStyles.optionNumber,selected===index&&examStyles.optionNumberSelected]}><Text style={examStyles.optionNumberText}>{index+1}</Text></View><Text style={[examStyles.optionText,selected===index&&examStyles.optionTextSelected]}>{option}</Text><Text style={examStyles.optionMark}>{selected===index?'✓ 선택':'○'}</Text></Pressable>)}</View>
           <Text style={styles.hint}>제출하기 전까지 답을 바꿀 수 있어요.</Text>
         </>)}
         {['waiting_result','completed'].includes(state.status) && <><View style={idleStyles.resultHero}><View style={idleStyles.resultTop}><View style={idleStyles.resultIntro}><Text style={styles.chip}>3라운드 완료</Text><Text style={idleStyles.resultTitle}>{state.status === 'completed' ? '함께 풀어서 더 즐거웠어요!' : '가족의 답변을 기다리고 있어요'}</Text><Text style={idleStyles.crown}>👑</Text></View><Image source={celebrationArt} resizeMode="contain" style={idleStyles.resultArt} /></View><View style={idleStyles.scoreRow}><Score name={mine} score={state.my_score || 0} highlight={state.status === 'completed' && (state.my_score || 0) >= (state.partner_score || 0)} /><Score name={partner} score={state.partner_score || 0} highlight={state.status === 'completed' && (state.partner_score || 0) > (state.my_score || 0)} pending={state.status !== 'completed'} /></View></View>{state.status === 'completed' && <><View style={idleStyles.titleCard}><Text style={idleStyles.titleCaption}>가족 칭호 획득</Text><Text style={idleStyles.titleName}>{state.title}</Text></View>{state.id && <AiResultCard variant="review" request={{ task: 'quiz-review', challengeId: state.id }} />}</>}{state.status === 'waiting_result' && <Text style={styles.hint}>가족이 마지막 문제를 풀면 결과를 함께 볼 수 있어요.</Text>}</>}
-        {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+        {!!error && <View><Text accessibilityRole="alert" style={styles.error}>{error}</Text>{state.status === 'playing' && !feedback && seconds === 0 && <Pressable disabled={busy} onPress={() => void submit(null)}><Text style={styles.link}>시간 초과 답안 다시 전송하기</Text></Pressable>}</View>}
       </ScrollView>
       {['cancelled','declined','expired'].includes(state.status) && <><Pressable style={styles.primary} disabled={busy||!state.tickets} onPress={() => void act('create')}><Text style={styles.primaryText}>새 도전장 보내기</Text></Pressable><Pressable style={styles.secondary} onPress={() => router.replace('/home')}><Text style={styles.secondaryText}>홈으로 돌아가기</Text></Pressable></>}
       {state.status === 'pending' && (state.mine ? <><Pressable style={styles.primary} onPress={() => router.replace('/home')}><Text style={styles.primaryText}>홈으로 가기</Text></Pressable><Pressable style={idleStyles.textButton} disabled={busy} onPress={() => void act('cancel')}><Text style={styles.secondaryText}>도전 취소</Text></Pressable></> : <><Pressable style={styles.primary} disabled={busy} onPress={() => void act('accept')}><Text style={styles.primaryText}>수락하고 시작하기</Text></Pressable><Pressable style={idleStyles.textButton} disabled={busy} onPress={() => void act('decline')}><Text style={styles.secondaryText}>나중에 할래요</Text></Pressable></>)}

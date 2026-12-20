@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Image, Platform, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { familyError, getMyFamily, readOwnCode, reissueInvite, type Family } from '@/lib/family';
 import { copyInviteCode, prepareKakaoShare, shareInviteCode } from '@/lib/invite-sharing';
@@ -19,22 +19,27 @@ export default function InviteWaiting() {
     if (live) setShareReady(true);
   }).catch(() => { if (live) setMessage('카카오톡 공유를 준비하지 못했어요. 초대 코드를 복사해 보내 주세요.'); });
   return () => { live = false; }; }, []);
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let live = true;
+    let checking = false;
     const check = async () => {
+      if (checking) return;
+      checking = true;
       try {
         const current = await getMyFamily();
         if (!live) return;
         if (current?.status === 'connected') return router.replace('/invite/connected');
         if (!current) return router.replace('/setup');
         setFamily(current);
-        setCode((await readOwnCode()) || '');
+        const nextCode = await readOwnCode();
+        if (live) setCode(nextCode || '');
       } catch { if (live) setMessage('연결 상태를 확인하지 못했어요.'); }
+      finally { checking = false; }
     };
     void check();
     const timer = setInterval(check, 5000);
     return () => { live = false; clearInterval(timer); };
-  }, []);
+  }, []));
 
   async function renew() {
     setBusy(true); setMessage('');

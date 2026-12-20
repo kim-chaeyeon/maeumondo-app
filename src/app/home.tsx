@@ -47,7 +47,10 @@ export default function HomeScreen() {
     (async () => {
       try {
         const { data, error: authError } = await client?.auth.getUser() ?? { data: null, error: null };
-        if (authError || !data?.user) return router.replace('/');
+        if (!active) return;
+        if (authError?.name === 'AuthSessionMissingError' || authError?.status === 401 || authError?.code === 'session_not_found') return router.replace('/');
+        if (authError) throw authError;
+        if (!data?.user) return router.replace('/');
         const result = await getMyFamily(true);
         if (!active) return;
         if (result?.status === 'closed') { rememberHomeMode('solo-home'); setFamily(result); setQuestion(null); return; }
@@ -67,6 +70,7 @@ export default function HomeScreen() {
   }, [retry]));
 
   return <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+    {!!error && family && <View accessibilityRole="alert" style={{ padding: 10 }}><Text style={styles.loading}>{error}</Text><Pressable accessibilityRole="button" onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View>}
     {family?.status === 'closed' ? <SoloHomeView family={family} /> : family && question ? <HomeView family={family} question={question} summary={summary} unreadCount={unreadCount} /> : error ? <View style={styles.error}><Text style={styles.loading}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={styles.retry}>다시 시도하기</Text></Pressable></View> : <ContentSkeleton variant={lastHomeMode} />}
   </SafeAreaView>;
 }

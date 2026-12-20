@@ -2,12 +2,13 @@ import { PhotoImage } from '@/components/PhotoImage';
 import { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getMemories, getMemorySummary, type Memory } from '@/lib/memories';
 import { client } from '@/lib/auth';
+import { useFocusedTask } from '@/hooks/useFocusedTask';
 import { colors } from '@/theme/colors';
 
 export default function MemoryDetailScreen() {
@@ -21,16 +22,18 @@ export default function MemoryDetailScreen() {
   const [summary, setSummary] = useState<string | null>(null);
   const [summaryError, setSummaryError] = useState(false);
   const [summaryRetry, setSummaryRetry] = useState(0);
-  const load = useCallback(async () => {
+  const loadTask = useCallback(async (isCurrent: () => boolean) => {
     try {
       const [f, user] = await Promise.all([getMyFamily(true), client?.auth.getUser()]);
+      if (!isCurrent()) return;
       if (!f) return router.replace('/home');
       const item = (await getMemories(f.family_id, id)).find(x => x.id === id);
+      if (!isCurrent()) return;
       if (!item) throw new Error('이 문답을 볼 수 없어요. 두 사람의 답변이 모두 모였는지 확인해 주세요.');
       setMemory(item); setFamily(f); setUserId(user?.data.user?.id || ''); setError('');
-    } catch (e) { setError(e instanceof Error ? e.message : '지난 문답을 불러오지 못했어요.'); }
+    } catch (e) { if (isCurrent()) setError(e instanceof Error ? e.message : '지난 문답을 불러오지 못했어요.'); }
   }, [id]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const load = useFocusedTask(loadTask);
   useEffect(() => {
     if (!memory?.id) return;
     let active = true;
@@ -41,7 +44,7 @@ export default function MemoryDetailScreen() {
   const date = memory?.date ? `${Number(memory.date.slice(5, 7))}월 ${Number(memory.date.slice(-2))}일` : '';
   const answers = memory?.answers.slice().sort((a, b) => Number(a.author_id !== userId) - Number(b.author_id !== userId)) || [];
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
-    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="추억 보관함으로 돌아가기" onPress={() => router.replace('/memories')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>지난 문답</Text><View style={styles.back} /></View>
+    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="추억 보관함으로 돌아가기" onPress={() => router.dismissTo('/memories')} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>지난 문답</Text><View style={styles.back} /></View>
     {memory && family ? <><ScrollView contentContainerStyle={styles.content}>
       <View style={styles.question}><Text style={styles.date}>{date} · 가족</Text><Text style={styles.prompt}>{memory.prompt}</Text></View>
       {answers.map(answer => {

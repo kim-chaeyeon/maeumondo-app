@@ -28,3 +28,5 @@
 - [Figma 시안](https://www.figma.com/design/eDTD6LUKsaWrM13cK9uV5T/?node-id=16-1403), [Notion 기획](https://app.notion.com/p/439c6e603765814299b4cc30ac4d3acf): 외부 자료. 열람 권한이 필요할 수 있습니다.
 
 Notion의 초기 미구현 표와 현재 저장소가 다른 부분은 [아키텍처의 변경점](ARCHITECTURE.md#현재-제품과-초기-설계의-차이)에 정리했습니다.
+
+- [모달·재진입 UX 상태 오류 점검](UX_STATE_REGRESSION.md): 2026-12-20 수정 및 회귀 테스트.

@@ -1,13 +1,14 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSize';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getTodayQuestion, getVisibleAnswers, getComments, addComment, type Answer, type AnswerComment, type TodayQuestion } from '@/lib/questions';
 import { client } from '@/lib/auth';
 import { getMyFamily } from '@/lib/family';
+import { useFocusedTask } from '@/hooks/useFocusedTask';
 import { colors } from '@/theme/colors';
 
 export default function CommentScreen() {
@@ -19,19 +20,23 @@ export default function CommentScreen() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [partnerName, setPartnerName] = useState('가족');
-  const load = useCallback(async () => {
+  const loadTask = useCallback(async (isCurrent: () => boolean) => {
     try {
       const q = await getTodayQuestion();
       const family = await getMyFamily();
+      if (!isCurrent()) return;
       if (!q.my_answered || !q.partner_answered) return router.replace('/question');
       const uid = (await client?.auth.getUser())?.data.user?.id;
       const rows = await getVisibleAnswers(q.id);
       const a = rows.find(row => row.id === answerId && row.author_id !== uid);
-      if (!a) return router.replace('/answers');
-      setQuestion(q); setAnswer(a); setPartnerName(family?.nickname_for_partner || '가족'); setComments(await getComments(a.id)); setError('');
-    } catch { setError('댓글을 불러오지 못했어요.'); }
+      if (!isCurrent()) return;
+      if (!a) return router.dismissTo('/answers');
+      const nextComments = await getComments(a.id);
+      if (!isCurrent()) return;
+      setQuestion(q); setAnswer(a); setPartnerName(family?.nickname_for_partner || '가족'); setComments(nextComments); setError('');
+    } catch { if (isCurrent()) setError('댓글을 불러오지 못했어요.'); }
   }, [answerId]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const load = useFocusedTask(loadTask);
   async function submit() {
     if (!answer || busy) return;
     setBusy(true); setError('');
@@ -40,7 +45,7 @@ export default function CommentScreen() {
     finally { setBusy(false); }
   }
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-    {question && answer ? <QuestionScreenFrame title="한 줄 댓글" backAction={() => router.replace('/answers')} footer={<PrimaryButton label={busy ? '등록 중…' : '댓글 등록하기'} onPress={() => void submit()} disabled={busy || !content.trim()} />}>
+    {question && answer ? <QuestionScreenFrame title="한 줄 댓글" backAction={() => router.dismissTo('/answers')} footer={<PrimaryButton label={busy ? '등록 중…' : '댓글 등록하기'} onPress={() => void submit()} disabled={busy || !content.trim()} />}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <QuestionHeading date={question.question_date} prompt={question.prompt} compact />
         <View style={styles.card}><Text style={styles.label}>{partnerName}의 답변</Text><Text style={styles.answerText}>{answer.content}</Text></View>

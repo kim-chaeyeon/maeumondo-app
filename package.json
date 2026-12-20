@@ -10,7 +10,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "export:web": "expo export --platform web && node scripts/prepare-web.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:ux": "node scripts/test-ux-state.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
@@ -44,6 +45,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "react-test-renderer": "^19.3.0",
     "typescript": "~6.0.3"
   }
 }

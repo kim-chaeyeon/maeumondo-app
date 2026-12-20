@@ -2,7 +2,7 @@ import { PhotoImage } from '@/components/PhotoImage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSize';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
@@ -11,6 +11,7 @@ import { AnswerHint } from '@/components/AnswerHint';
 import { ActionIcon } from '@/components/ActionIcon';
 import { getAnswerDraft, getTodayQuestion, getVisibleAnswers, saveAnswer, setAnswerDraft, uploadAnswerMedia, type TodayQuestion } from '@/lib/questions';
 import { client } from '@/lib/auth';
+import { useFocusedTask } from '@/hooks/useFocusedTask';
 import { colors } from '@/theme/colors';
 
 export default function AnswerScreen() {
@@ -31,16 +32,21 @@ export default function AnswerScreen() {
   const [permissionError, setPermissionError] = useState<'photo' | 'audio' | null>(null);
   const [mode, setMode] = useState<'text' | 'audio' | 'photo'>('text');
   const [authorId, setAuthorId] = useState<string | null>(null);
-  const load = useCallback(async () => {
+  const initialized = useRef(false);
+  const loadTask = useCallback(async (isCurrent: () => boolean) => {
+    if (initialized.current) return;
     try {
       const q = await getTodayQuestion();
       const uid = (await client?.auth.getUser())?.data.user?.id;
       const answers = await getVisibleAnswers(q.id);
-      setQuestion(q); setAuthorId(uid || null);
-      setContent(answers.find(a => a.author_id === uid)?.content || (uid ? await getAnswerDraft(q.id, uid) : '') || '');
-    } catch { setError('답변을 불러오지 못했어요. 다시 시도해 주세요.'); }
+      const draft = uid ? await getAnswerDraft(q.id, uid) : null;
+      if (!isCurrent()) return;
+      initialized.current = true;
+      setQuestion(q); setAuthorId(uid || null); setError('');
+      setContent(draft ?? answers.find(a => a.author_id === uid)?.content ?? '');
+    } catch { if (isCurrent()) setError('답변을 불러오지 못했어요. 다시 시도해 주세요.'); }
   }, []);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const load = useFocusedTask(loadTask);
   useEffect(() => () => { manualStopRef.current = true; recognitionRef.current?.stop(); }, []);
   useEffect(() => {
     if (!recording) return;

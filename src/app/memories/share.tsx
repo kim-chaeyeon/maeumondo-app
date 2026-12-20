@@ -19,7 +19,7 @@ export default function MemoryShareScreen() {
   const [family, setFamily] = useState<Family | null>(null);
   const [userId, setUserId] = useState('');
   const [readyPhotos, setReadyPhotos] = useState<Record<string, boolean>>({});
-  const allPhotosReady = !!memory && memory.photos.every(photo => readyPhotos[photo.url]);
+  const allPhotosReady = !!memory && memory.photos.every(photo => readyPhotos[photo.storage_path || photo.id]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   useFocusEffect(useCallback(() => {
@@ -27,6 +27,7 @@ export default function MemoryShareScreen() {
     (async () => {
       try {
         const [f, user] = await Promise.all([getMyFamily(true), client?.auth.getUser()]);
+        if (!active) return;
         if (!f) return router.replace('/home');
         const item = (await getMemories(f.family_id, id)).find(x => x.id === id);
         if (!item) throw new Error('두 사람의 답변이 모인 문답만 저장할 수 있어요.');
@@ -61,12 +62,12 @@ export default function MemoryShareScreen() {
   const date = memory ? `${Number(memory.date.slice(5, 7))}월 ${Number(memory.date.slice(-2))}일` : '';
   const answers = memory?.answers.slice().sort((a, b) => Number(a.author_id !== userId) - Number(b.author_id !== userId)) || [];
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}><View style={styles.page}>
-    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.replace({ pathname: '/memories/detail', params: { id } })} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>공유 이미지 저장</Text><View style={styles.back} /></View>
+    <View style={styles.header}><Pressable accessibilityRole="button" onPress={() => router.dismissTo({ pathname: '/memories/detail', params: { id } })} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><Text style={styles.headerTitle}>공유 이미지 저장</Text><View style={styles.back} /></View>
     {memory && family ? <><ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.intro}>사진첩에 저장하기 전에 내용을 확인해 주세요.</Text>
       <View ref={card} collapsable={false} style={styles.card}>
         <View style={styles.cardTop}><Text style={styles.brand}>마음온도</Text><Text style={styles.date}>{date}</Text></View>
-        {memory.photos.map(photo => <View key={photo.id} style={styles.photoWrap}><PhotoImage uri={photo.url} storagePath={photo.storage_path} style={styles.photo} resizeMode="contain" onReady={ready => setReadyPhotos(values => values[photo.url] === ready ? values : { ...values, [photo.url]: ready })} />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}
+        {memory.photos.map(photo => <View key={photo.id} style={styles.photoWrap}><PhotoImage uri={photo.url} storagePath={photo.storage_path} style={styles.photo} resizeMode="contain" onReady={ready => setReadyPhotos(values => values[photo.storage_path || photo.id] === ready ? values : { ...values, [photo.storage_path || photo.id]: ready })} />{!!photo.caption && <Text style={styles.caption}>{photo.caption}</Text>}</View>)}
         <Text style={styles.prompt}>{memory.prompt}</Text>
         {answers.map(answer => {
           const mine = answer.author_id === userId;

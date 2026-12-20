@@ -4,12 +4,13 @@ import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { prepareKakaoShare, sharePokeMessage } from '@/lib/invite-sharing';
 import { sendPoke } from '@/lib/notifications';
+import { closeOverlay } from '@/lib/navigation';
 import { colors } from '@/theme/colors';
 
 const messages = ['오늘도 네 이야기가 궁금해!', '천천히, 편할 때 답해 줘.', '우리 오늘 한 줄만 나눠 볼까?'];
 
 export default function PokeScreen() {
-  const close = () => router.replace('/home');
+  const close = closeOverlay;
   const [selected, setSelected] = useState(0);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);

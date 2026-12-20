@@ -2,7 +2,7 @@ import { PhotoImage } from '@/components/PhotoImage';
 import { useCallback, useState } from 'react';
 import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
@@ -10,6 +10,7 @@ import { AiResultCard } from '@/components/AiResultCard';
 import { getMyFamily, type Family } from '@/lib/family';
 import { client } from '@/lib/auth';
 import { getAnswerMedia, getReactions, getTodayQuestion, getVisibleAnswers, setReaction, type Answer, type AnswerMedia, type AnswerReaction, type Reaction, type TodayQuestion } from '@/lib/questions';
+import { useFocusedTask } from '@/hooks/useFocusedTask';
 import { colors } from '@/theme/colors';
 
 const choices: { type: Reaction; label: string }[] = [{ type: 'thanks', label: '♥ 고마워요' }, { type: 'funny', label: '☺ 웃겨요' }, { type: 'touched', label: '♡ 뭉클해요' }];
@@ -22,19 +23,21 @@ export default function AnswersScreen() {
   const [openPhotos, setOpenPhotos] = useState<(AnswerMedia & { url: string })[] | null>(null);
   const [reactions, setReactions] = useState<AnswerReaction[]>([]);
   const [error, setError] = useState('');
-  const load = useCallback(async () => {
+  const loadTask = useCallback(async (isCurrent: () => boolean) => {
     try {
       const [q, f, user] = await Promise.all([getTodayQuestion(), getMyFamily(), client?.auth.getUser()]);
+      if (!isCurrent()) return;
       if (!q.my_answered || !q.partner_answered) return router.replace('/question');
       const rows = await getVisibleAnswers(q.id);
       const mine = rows.find(a => a.author_id === user?.data.user?.id) || null;
       const theirs = rows.find(a => a.author_id !== user?.data.user?.id) || null;
       if (!mine || !theirs) throw new Error('답변 공개를 기다리고 있어요.');
       const [files, marks] = await Promise.all([getAnswerMedia(rows.map(a => a.id)), getReactions(theirs.id)]);
+      if (!isCurrent()) return;
       setQuestion(q); setFamily(f); setMyAnswer(mine); setPartnerAnswer(theirs); setMedia(files); setReactions(marks); setError('');
-    } catch(e) { setError(e instanceof Error ? e.message : '답변을 불러오지 못했어요.'); }
+    } catch(e) { if (isCurrent()) setError(e instanceof Error ? e.message : '답변을 불러오지 못했어요.'); }
   }, []);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const load = useFocusedTask(loadTask);
   async function react(type: Reaction) {
     if (!partnerAnswer) return;
     try { await setReaction(partnerAnswer, type); setReactions(await getReactions(partnerAnswer.id)); }

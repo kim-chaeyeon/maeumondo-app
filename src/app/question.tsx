@@ -1,28 +1,30 @@
 import { useCallback, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnswerStatus, PrimaryButton, QuestionHeading, QuestionScreenFrame } from '@/components/QuestionUi';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getTodayQuestion, type TodayQuestion } from '@/lib/questions';
+import { useFocusedTask } from '@/hooks/useFocusedTask';
 import { colors } from '@/theme/colors';
 
 export default function QuestionScreen() {
   const [family, setFamily] = useState<Family | null>(null);
   const [question, setQuestion] = useState<TodayQuestion | null>(null);
   const [error, setError] = useState('');
-  const load = useCallback(async () => {
+  const loadTask = useCallback(async (isCurrent: () => boolean) => {
     setError('');
     try {
       const f = await getMyFamily();
+      if (!isCurrent()) return;
       if (f?.status !== 'connected') return router.replace('/home');
       const q = await getTodayQuestion();
-      setFamily(f); setQuestion(q);
-    } catch { setError('오늘의 질문을 불러오지 못했어요.'); }
+      if (isCurrent()) { setFamily(f); setQuestion(q); }
+    } catch { if (isCurrent()) setError('오늘의 질문을 불러오지 못했어요.'); }
   }, []);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const load = useFocusedTask(loadTask);
 
   const my = question?.my_answered || false;
   const partner = question?.partner_answered || false;

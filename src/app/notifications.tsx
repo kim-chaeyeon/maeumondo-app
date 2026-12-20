@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
 import { router, useFocusEffect } from 'expo-router';
@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { getMyFamily, type Family } from '@/lib/family';
 import { getNotifications, readNotification, readNotifications, type FamilyNotification } from '@/lib/notifications';
+import { closeOverlay } from '@/lib/navigation';
+import { useFocusedTask } from '@/hooks/useFocusedTask';
 import { colors } from '@/theme/colors';
 
 const characters = {
@@ -31,25 +33,33 @@ function timeLabel(iso: string) {
 
 export default function NotificationsScreen() {
   const { height } = useWindowDimensions();
-  const close = () => router.replace('/home');
+  const close = closeOverlay;
   const [items, setItems] = useState<FamilyNotification[] | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
   const [error, setError] = useState('');
-  const load = useCallback(async () => {
+  const opening = useRef(false);
+  const focused = useRef(false);
+  useFocusEffect(useCallback(() => { focused.current = true; return () => { focused.current = false; }; }, []));
+  const loadTask = useCallback(async (isCurrent: () => boolean) => {
     try {
       setError('');
-      const [nextItems, nextFamily] = await Promise.all([getNotifications(), getMyFamily()]);
+      const [nextItems, nextFamily] = await Promise.all([getNotifications(), getMyFamily(true)]);
+      if (!isCurrent()) return;
       setItems(nextItems);
       setFamily(nextFamily);
       await readNotifications(nextItems.filter(item => !item.read_at).map(item => item.id));
     }
-    catch { setError('알림을 불러오지 못했어요. 다시 시도해 주세요.'); }
+    catch { if (isCurrent()) setError('알림을 불러오거나 읽음 상태를 저장하지 못했어요. 다시 시도해 주세요.'); }
   }, []);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const load = useFocusedTask(loadTask);
   const open = async (item: FamilyNotification) => {
+    if (opening.current) return;
+    opening.current = true;
     try { if (!item.read_at) await readNotification(item.id); }
-    catch { setError('읽음 상태를 저장하지 못했어요. 다시 시도해 주세요.'); return; }
-    router.push(item.kind === 'challenge' ? '/exam' : item.kind === 'reaction' || item.kind === 'comment' ? '/answers' : '/question');
+    catch { if (focused.current) setError('읽음 상태를 저장하지 못했어요. 다시 시도해 주세요.'); return; }
+    finally { opening.current = false; }
+    if (!focused.current) return;
+    router.replace(item.kind === 'challenge' ? '/exam' : item.kind === 'reaction' || item.kind === 'comment' ? '/answers' : '/question');
   };
   return <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>
     {items ? <View style={[styles.sheet, { height: Math.min(168 + Math.max(items.length, 1) * 105, height * 0.8) }]}>
@@ -72,7 +82,7 @@ export default function NotificationsScreen() {
         {error ? <Pressable onPress={() => void load()}><Text style={styles.error}>{error} 다시 시도하기</Text></Pressable> : null}
       </ScrollView>
       <Pressable accessibilityRole="button" onPress={close} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable>
-    </View> : error ? <Pressable style={styles.empty} onPress={() => void load()}><Text style={styles.error}>{error}</Text><Text>다시 시도하기</Text></Pressable> : <View style={[styles.sheet, { height: Math.min(483, height * 0.8) }]}><Text style={styles.title}>알림함</Text><Text style={styles.subtitle}>가족의 새 소식을 확인해 보세요.</Text><ContentSkeleton variant="notifications" /><Pressable accessibilityRole="button" onPress={close} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable></View>}
+    </View> : error ? <View style={styles.sheet}><Pressable style={styles.empty} onPress={() => void load()}><Text style={styles.error}>{error}</Text><Text>다시 시도하기</Text></Pressable><Pressable accessibilityRole="button" onPress={close} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable></View> : <View style={[styles.sheet, { height: Math.min(483, height * 0.8) }]}><Text style={styles.title}>알림함</Text><Text style={styles.subtitle}>가족의 새 소식을 확인해 보세요.</Text><ContentSkeleton variant="notifications" /><Pressable accessibilityRole="button" onPress={close} style={styles.close}><Text style={styles.closeText}>닫기</Text></Pressable></View>}
   </SafeAreaView>;
 }
 

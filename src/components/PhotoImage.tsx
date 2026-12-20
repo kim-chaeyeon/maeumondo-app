@@ -5,8 +5,8 @@ import { ContentSkeleton } from '@/components/ContentSkeleton';
 import { client } from '@/lib/auth';
 
 type Props = { uri: string; storagePath?: string; style: StyleProp<ViewStyle>; resizeMode?: ImageProps['resizeMode']; compact?: boolean; onReady?: (ready: boolean) => void };
-/** Keying by URI isolates late image events from a newly selected photo. */
-export function PhotoImage(props: Props) { return <PhotoRequest key={props.uri} {...props} />; }
+/** Stable file identity keeps a loaded photo visible when its signed URL changes. */
+export function PhotoImage(props: Props) { return <PhotoRequest key={props.storagePath || props.uri} {...props} />; }
 function PhotoRequest({ uri, storagePath, style, resizeMode = 'cover', compact = false, onReady }: Props) {
   const [source, setSource] = useState(uri);
   const [attempt, setAttempt] = useState(0);
