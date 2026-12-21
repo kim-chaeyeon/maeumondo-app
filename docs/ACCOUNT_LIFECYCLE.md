@@ -22,7 +22,7 @@
 
 ## 현재 검증 범위
 
-2026-12-20 운영 DB에서 migration의 9개 SQL 실행을 확인하고 `accept_family_invite`, `disconnect_my_family`, `purge_account_data` 함수가 존재함을 다시 조회했다. `delete-account` Edge Function을 배포했고 JWT legacy 검사 대신 함수 내부의 `auth.getUser` 검증을 사용하도록 설정했다. 브라우저에서 마이페이지·가족 연결·로그아웃·탈퇴 화면과 취소 흐름을 확인했다. 실제 사용자 계정의 로그아웃·연결 해제·탈퇴는 실행하지 않았다. 별도 테스트 계정의 데이터와 실기기 검증은 남아 있다.
+2026-12-20 운영 DB에서 migration의 9개 SQL 실행을 확인하고 `accept_family_invite`, `disconnect_my_family`, `purge_account_data` 함수가 존재함을 다시 조회했다. `delete-account` Edge Function을 배포했고 JWT legacy 검사 대신 함수 내부의 `auth.getUser` 검증을 사용하도록 설정했다. 브라우저에서 마이페이지·가족 연결·로그아웃·탈퇴 화면과 취소 흐름을 확인했다. 실제 사용자 계정의 로그아웃·연결 해제·탈퇴는 실행하지 않았다. 이후 사용자가 실제 탈퇴 정상 동작을 확인했으므로 탈퇴 503 오류는 해결 완료로 기록한다. 별도 테스트 계정으로 모든 삭제·보존 조건과 중간 실패 복구를 검증하는 작업은 남아 있다.
 
 ## 연결 해제 후 보관 및 카카오톡 재연결
 
