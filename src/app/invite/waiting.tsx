@@ -6,8 +6,7 @@ import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
 import { familyError, getMyFamily, readOwnCode, reissueInvite, type Family } from '@/lib/family';
 import { copyInviteCode, prepareKakaoShare, shareInviteCode } from '@/lib/invite-sharing';
 import { colors } from '@/theme/colors';
-import { ContentSkeleton } from '@/components/ContentSkeleton';
-import { LoadingView } from '@/components/LoadingView';
+import { OnboardingSkeleton } from '@/components/OnboardingSkeleton';
 
 export default function InviteWaiting() {
   const [family, setFamily] = useState<Family | null>(null);
@@ -48,10 +47,9 @@ export default function InviteWaiting() {
     finally { setBusy(false); }
   }
 
-  if (busy) return <LoadingView fullScreen />;
-  if (!family && !message) return <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: 54 }}><ContentSkeleton variant="invite" inset /></View>;
+  if (!family && !message) return <OnboardingSkeleton variant="invite-waiting" />;
   return <InvitePage title="가족 초대" bottom={<>
-    <ActionButton immediate label={code ? '초대장 다시 공유하기' : '새 초대 코드 만들기'} disabled={busy || !family || (!!code && !shareReady)} onPress={() => code
+    <ActionButton immediate label={busy ? '새 초대 코드 만드는 중…' : code ? '초대장 다시 공유하기' : '새 초대 코드 만들기'} disabled={busy || !family || (!!code && !shareReady)} onPress={() => code
       ? void shareInviteCode(code).catch(() => setMessage('공유하지 못했어요. 다시 시도해 주세요.'))
       : void renew()} />
     {code ? <ActionButton immediate label="초대 코드 복사하기" secondary onPress={() => void copyInviteCode(code).then(() => setMessage('초대 코드를 복사했어요.')).catch(() => setMessage('복사하지 못했어요.'))} /> : null}

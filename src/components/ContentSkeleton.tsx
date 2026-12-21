@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, AppState, Animated, Easing, Platform, ScrollView, StyleSheet, View, type DimensionValue } from 'react-native';
 import { AppText as Text } from '@/components/FontSize';
+import { OnboardingShape } from './OnboardingShape';
+import type { OnboardingVariant } from './OnboardingSkeleton';
 import { BottomNav } from '@/components/BottomNav';
 
-export type SkeletonVariant = 'home' | 'solo-home' | 'list' | 'profile' | 'question' | 'editor' | 'answers' | 'detail' | 'share' | 'exam' | 'titles' | 'family' | 'notifications' | 'summary' | 'photo' | 'album' | 'invite';
+export type SkeletonVariant = OnboardingVariant | 'home' | 'solo-home' | 'list' | 'profile' | 'question' | 'editor' | 'answers' | 'detail' | 'share' | 'exam' | 'titles' | 'family' | 'notifications' | 'summary' | 'photo' | 'album' | 'invite';
 const Bar = ({ width = '100%', height = 14, round = 7 }: { width?: DimensionValue; height?: number; round?: number }) => <View style={{ width, height, borderRadius: round, backgroundColor: '#EBDCCD' }} />;
 const Lines = () => <><Bar width="84%" /><Bar width="62%" height={12} /></>;
 const Card = ({ children, height }: { children?: ReactNode; height?: number }) => <View style={[styles.card, height ? { minHeight: height } : undefined]}>{children || <Lines />}</View>;
 const Person = () => <View style={styles.row}><Bar width={48} height={48} round={24} /><View style={styles.grow}><Bar width="65%" /><Bar width="85%" height={10} /></View><Bar width={72} height={38} round={12} /></View>;
 const Button = () => <Bar height={48} round={15} />;
 function Shape({ variant }: { variant: SkeletonVariant }) {
+  if (variant === 'start' || variant === 'setup' || variant.startsWith('invite-')) return <OnboardingShape variant={variant as OnboardingVariant} />;
   if (variant === 'invite') return <View style={styles.stack}><Bar width="40%" height={16} /><Bar width="85%" height={28} /><Bar width="64%" height={28} /><Bar width="94%" height={14} /><Card height={240}><View style={{ flex: 1 }} /><Bar width="70%" height={20} /></Card><Lines /><Button /><Button /></View>;
   if (variant === 'album') return <View style={styles.stack}>{[0, 1].map(i => <Card key={i}><View style={{ aspectRatio: 1.35, backgroundColor: '#EBDCCD', borderRadius: 16 }} /><Bar width="36%" height={12} /><Bar width="86%" height={18} /><Button /></Card>)}</View>;
   if (variant === 'photo') return <View style={{ height: '100%', backgroundColor: '#EBDCCD' }} />;
@@ -62,14 +65,15 @@ export function ContentSkeleton({ variant = 'list', inset = false, immediate = f
     animation.start();
     return () => { animation.stop(); progress.setValue(0); };
   }, [visible, reduceMotion, foreground, progress]);
+  const onboarding = variant === 'start' || variant === 'setup' || variant.startsWith('invite-');
   const inline = variant === 'summary' || variant === 'photo';
-  const body = <View style={[styles.surface, variant === 'photo' && { height: '100%' }, inset && styles.inset, (variant === 'home' || variant === 'solo-home') && styles.home]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-    <View style={{ opacity: visible ? 1 : 0, ...(variant === 'photo' ? { height: '100%' } : {}) }} accessible={false} importantForAccessibility="no-hide-descendants"><Shape variant={variant} /></View>
+  const body = <View style={[styles.surface, onboarding && { flexGrow: 1 }, variant === 'photo' && { height: '100%' }, inset && styles.inset, (variant === 'home' || variant === 'solo-home') && styles.home]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    <View style={{ opacity: visible ? 1 : 0, ...(onboarding ? { flexGrow: 1 } : {}), ...(variant === 'photo' ? { height: '100%' } : {}) }} accessible={false} importantForAccessibility="no-hide-descendants"><Shape variant={variant} /></View>
     {visible && !reduceMotion && <Animated.View pointerEvents="none" style={[styles.shimmer, { transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [-120, width + 120] }) }] }]}>{[0.03, 0.07, 0.12, 0.2, 0.12, 0.07, 0.03].map((opacity, i) => <View key={i} style={{ flex: 1, backgroundColor: `rgba(255,255,255,${opacity})` }} />)}</Animated.View>}
     {slow && variant !== 'photo' && <Text accessibilityLiveRegion="polite" style={styles.explanation}>{message || (inline ? 'AI가 내용을 정리하고 있어요.' : '저장된 내용을 불러오고 있어요. 잠시만 기다려 주세요.')}</Text>}
   </View>;
   return <View style={[styles.root, variant === 'photo' && { height: '100%' }, !inline && variant !== 'list' && variant !== 'album' && styles.screen]} accessibilityLabel="내용을 불러오는 중" accessibilityState={{ busy: true }}>
-    {inline || variant === 'list' || variant === 'album' ? body : <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>{body}</ScrollView>}
+    {inline || variant === 'list' || variant === 'album' ? body : <ScrollView contentContainerStyle={{ paddingBottom: onboarding ? 0 : 16, ...(onboarding ? { flexGrow: 1 } : {}) }}>{body}</ScrollView>}
     {(variant === 'home' || variant === 'solo-home') && <BottomNav active="home" />}
   </View>;
 }

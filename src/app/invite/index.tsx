@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { LoadingView } from '@/components/LoadingView';
+import { OnboardingSkeleton } from '@/components/OnboardingSkeleton';
 import { router, useLocalSearchParams } from 'expo-router';
 import { normalizeCode, savePendingCode } from '@/lib/family';
 
@@ -11,5 +11,5 @@ export default function InviteLink() {
     savePendingCode(normalized).then(() => router.replace('/invite/preview'))
       .catch(() => router.replace('/invite/code'));
   }, [code]);
-  return <LoadingView fullScreen />;
+  return <OnboardingSkeleton variant="invite-preview" />;
 }

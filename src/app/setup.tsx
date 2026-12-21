@@ -9,7 +9,7 @@ import { createFamily, familyError, getMyFamily } from '@/lib/family';
 import { colors } from '@/theme/colors';
 import { InviteStepHeader } from '@/components/InviteUi';
 import { NicknameField } from '@/components/NicknameField';
-import { LoadingView } from '@/components/LoadingView';
+import { OnboardingSkeleton } from '@/components/OnboardingSkeleton';
 
 type Role = 'child' | 'parent';
 
@@ -18,28 +18,34 @@ export default function SetupScreen() {
   const [nickname, setNickname] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [retry, setRetry] = useState(0);
 
+  const [allowed, setAllowed] = useState(false);
   useEffect(() => {
-    if (!client) { router.replace('/'); return; }
     let active = true;
-    client.auth.getUser().then(({ data, error: authError }) => {
-      const id = authError ? null : data.user?.id;
-      if (!active) return;
-      if (!id) { router.replace('/'); return; }
-      client!.from('profiles').upsert({ id }, { onConflict: 'id', ignoreDuplicates: true })
-        .then(async ({ error }) => {
-          if (error) { if (active) setMessage('프로필을 저장하지 못했어요. 다시 시도해 주세요.'); return; }
-          try {
-            const family = await getMyFamily();
-            if (active && family?.status === 'connected') router.replace('/home');
-            else if (active && family?.status === 'pending') router.replace('/invite/waiting');
-          } catch { if (active) setMessage('가족 연결 상태를 확인하지 못했어요. 다시 시도해 주세요.'); }
-        });
-    });
+    setChecking(true); setMessage('');
+    void (async () => {
+      try {
+        if (!client) { if (active) router.replace('/'); return; }
+        const { data, error: authError } = await client.auth.getUser();
+        if (!active) return;
+        if (authError || !data.user) { router.replace('/'); return; }
+        const { error } = await client.from('profiles').upsert({ id: data.user.id }, { onConflict: 'id', ignoreDuplicates: true });
+        if (!active) return;
+        if (error) throw error;
+        const family = await getMyFamily();
+        if (!active) return;
+        if (family?.status === 'connected' || family?.status === 'closed') return router.replace('/home');
+        if (family?.status === 'pending') return router.replace('/invite/waiting');
+        setAllowed(true); setChecking(false);
+      } catch { if (active) { setMessage('가족 연결 상태를 확인하지 못했어요. 다시 시도해 주세요.'); setChecking(false); } }
+    })();
     return () => { active = false; };
-  }, []);
+  }, [retry]);
 
-  if (busy) return <LoadingView fullScreen />;
+  if (checking) return <OnboardingSkeleton variant="setup" />;
+  if (!allowed) return <SafeAreaView style={styles.screen}><View style={styles.content}><Text accessibilityRole="alert" style={styles.message}>{message}</Text><Pressable accessibilityRole="button" style={styles.next} onPress={() => setRetry(value => value + 1)}><Text style={styles.nextText}>다시 시도하기</Text></Pressable></View></SafeAreaView>;
   return (
     <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -71,7 +77,7 @@ export default function SetupScreen() {
                 finally { setBusy(false); }
               }}
               style={styles.next}>
-              <Text style={styles.nextText}>초대장 만들기</Text>
+              <Text style={styles.nextText}>{busy ? '초대장 만드는 중…' : '초대장 만들기'}</Text>
             </Pressable>
           </View>
         </ScrollView>

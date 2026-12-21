@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { AppText as Text, AppTextInput as TextInput } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { ActionButton, InvitePage, inviteStyles } from '@/components/InviteUi';
-import { LoadingView } from '@/components/LoadingView';
 import { normalizeCode, previewInvite, savePendingCode } from '@/lib/family';
 import { colors } from '@/theme/colors';
 
@@ -26,13 +25,12 @@ export default function InviteCodeScreen() {
     finally { setBusy(false); }
   }
 
-  if (busy) return <LoadingView fullScreen />;
-  return <InvitePage title="가족 초대 받기" bottom={<ActionButton label={error ? '코드 다시 확인하기' : '초대장 확인하기'} disabled={code.length !== 12} onPress={() => void check()} />}>
+  return <InvitePage title="가족 초대 받기" bottom={<ActionButton label={busy ? '초대장 확인 중…' : error ? '코드 다시 확인하기' : '초대장 확인하기'} disabled={busy || code.length !== 12} onPress={() => void check()} />}>
     <Text style={[inviteStyles.title, styles.title]}>{'가족의 초대 코드를\n입력해 주세요'}</Text>
     <Text style={inviteStyles.subtitle}>초대 코드를 붙여넣어 빠르게 참여할 수 있어요.</Text>
     <View style={[inviteStyles.card, styles.card]}>
       <Text style={styles.label}>초대 코드</Text>
-      <TextInput accessibilityLabel="초대 코드" autoCapitalize="characters" autoCorrect={false} maxLength={12}
+      <TextInput accessibilityLabel="초대 코드" editable={!busy} autoCapitalize="characters" autoCorrect={false} maxLength={12}
         onChangeText={value => { setCode(normalizeCode(value)); setError(''); }}
         placeholder="예: 59FE6A169430" placeholderTextColor={colors.secondaryText}
         style={[inviteStyles.input, styles.input, error ? styles.inputError : null]} value={code} />

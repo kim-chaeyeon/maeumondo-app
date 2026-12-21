@@ -126,5 +126,37 @@ async function test(name,fn){reset();await fn();passed++;console.log('PASS '+nam
   reset();mocks['@/lib/exam']={getMyTitles:async()=>[{title:'첫 칭호'},{title:'새 칭호'}],getSelectedTitle:async()=>'첫 칭호'};
   h=await mount(load('src/app/my/titles.tsx').default);await act(async()=>h.tree.root.findAllByType('Pressable').filter(x=>x.props.accessibilityRole==='radio')[1].props.onPress());await h.focus(false);await h.focus(true);assert.equal(h.tree.root.findAllByType('Pressable').filter(x=>x.props.accessibilityRole==='radio')[1].props.accessibilityState.checked,true);await h.close();
  });
+ for (const role of ['parent','child']) await test(role+' 역할 설정은 한 개 스켈레톤 후 폼 표시 · 생성 중 입력 유지 · 재진입',async()=>{
+  let userJob=deferred(), createJob=deferred();
+  mocks['@/lib/auth']={client:{auth:{getUser:()=>userJob.promise},from:()=>({upsert:async()=>({error:null})})}};
+  mocks['@/lib/family']={getMyFamily:async()=>null,createFamily:()=>createJob.promise,familyError:()=> '저장 오류'};
+  const Screen=load('src/app/setup.tsx').default;
+  let h=await mount(Screen);assert.equal(h.tree.root.findAllByType('OnboardingSkeleton').length,1);
+  assert.equal(h.tree.root.findAllByType('NicknameField').length,0);
+  await act(async()=>userJob.resolve({data:{user:{id:role}}}));
+  assert.equal(h.tree.root.findAllByType('OnboardingSkeleton').length,0);
+  await act(async()=>h.tree.root.findByType('NicknameField').props.onChangeText('우리 가족'));
+  const submit=()=>h.tree.root.findAllByType('Pressable').find(n=>n.props.accessibilityRole==='button');
+  await act(async()=>{void submit().props.onPress();});
+  assert.equal(h.tree.root.findByType('NicknameField').props.value,'우리 가족');assert.equal(submit().props.disabled,true);
+  assert.equal(h.tree.root.findAllByType('OnboardingSkeleton').length,0);
+  await act(async()=>createJob.reject(Error('network')));assert.equal(submit().props.disabled,false);await h.close();
+  userJob=deferred();h=await mount(Screen);assert.equal(h.tree.root.findAllByType('OnboardingSkeleton').length,1);
+  await h.close();await act(async()=>userJob.resolve({data:{user:{id:role}}}));assert.deepEqual(calls,[]);
+ });
+ await test('로그인 콜백은 역할 스켈레톤 하나 · 종료 후 늦은 화면 이동 없음',async()=>{
+  let job=deferred();mocks['@/lib/auth']={completeWebLogin:()=>job.promise};mocks['@/lib/family']={getMyFamily:async()=>null,readPendingCode:async()=>null};
+  const Screen=load('src/app/auth/callback.tsx').default;let h=await mount(Screen);
+  assert.equal(h.tree.root.findAllByType('OnboardingSkeleton').length,1);await act(async()=>job.resolve());assert.deepEqual(calls,['/setup']);await h.close();
+  calls=[];job=deferred();h=await mount(Screen);await h.close();await act(async()=>job.resolve());assert.deepEqual(calls,[]);
+ });
+ await test('초대 코드 확인은 입력 유지 · 오류 후 재시도 가능',async()=>{
+  const job=deferred();mocks['@/components/InviteUi']={InvitePage:({children,bottom})=>React.createElement('View',null,children,bottom),ActionButton:'ActionButton',inviteStyles:{}};
+  mocks['@/lib/family']={normalizeCode:v=>v,savePendingCode:async()=>{},previewInvite:()=>job.promise};
+  const h=await mount(load('src/app/invite/code.tsx').default);await act(async()=>h.tree.root.findByType('TextInput').props.onChangeText('123456789ABC'));
+  await act(async()=>{h.tree.root.findByType('ActionButton').props.onPress();});
+  assert.equal(h.tree.root.findByType('TextInput').props.value,'123456789ABC');assert.equal(h.tree.root.findByType('ActionButton').props.disabled,true);
+  await act(async()=>job.reject(Error('network')));assert.equal(h.tree.root.findByType('ActionButton').props.disabled,false);assert.equal(h.tree.root.findByType('TextInput').props.value,'123456789ABC');await h.close();
+ });
  console.log(`${passed} UX 회귀 테스트 통과`);
 })().catch(e=>{console.error(e);process.exitCode=1;});

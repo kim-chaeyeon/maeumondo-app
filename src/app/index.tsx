@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { KakaoLogin } from '@/components/KakaoLogin';
-import { LoadingView } from '@/components/LoadingView';
+import { OnboardingSkeleton } from '@/components/OnboardingSkeleton';
+import AuthCallback from './auth/callback';
 import { Image, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/BouncePressable';
 import { AppText as Text } from '@/components/FontSize';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
-import { client, completeWebLogin, watchRefresh } from '@/lib/auth';
+import { client, watchRefresh } from '@/lib/auth';
 import { getMyFamily, normalizeCode, readPendingCode, saveOwnCode, savePendingCode } from '@/lib/family';
 
 // Figma 360px 기준. 이미지와 문구의 기준 크기를 여기서 조절합니다.
@@ -24,18 +25,7 @@ export default function StartScreen() {
   const showStart = preview === 'start';
   const [ready, setReady] = useState(!client);
   useEffect(() => {
-    if (auth === 'callback') {
-      void completeWebLogin().then(async () => {
-        const family = await getMyFamily(true);
-        if ((family?.status === 'connected' || family?.status === 'closed')) {
-          await savePendingCode(null);
-          return router.replace('/home');
-        }
-        router.replace(await readPendingCode() ? '/invite/nickname' : '/setup');
-      })
-        .catch(() => router.replace('/'));
-      return;
-    }
+    if (auth === 'callback') return;
     const inviteCode = normalizeCode(typeof code === 'string' ? code : '');
     if (inviteCode.length === 12) void (async () => {
       try {
@@ -97,7 +87,8 @@ export default function StartScreen() {
   const fontSize = Math.round(Math.max(24, Math.min(36, design.fontSize * scale)));
   const lineHeight = Math.ceil(fontSize * design.lineHeight / design.fontSize);
 
-  if (!ready) return <LoadingView fullScreen />;
+  if (auth === 'callback') return <AuthCallback />;
+  if (!ready) return <OnboardingSkeleton variant="start" />;
 
   return (
     <SafeAreaView style={styles.screen}>

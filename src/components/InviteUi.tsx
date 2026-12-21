@@ -32,7 +32,7 @@ export function InviteStepHeader({ title, step }: { title: string; step: string 
 export function ActionButton({ immediate = false, label, onPress, secondary = false, disabled = false, yellow = false }: {
   immediate?: boolean; label: string; onPress: () => void; secondary?: boolean; disabled?: boolean; yellow?: boolean;
 }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+  return <Pressable immediate={immediate} accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
     style={[styles.button, secondary && styles.secondary, yellow && styles.yellow, disabled && styles.disabled]}>
     <Text style={styles.buttonText}>{label}</Text>
   </Pressable>;

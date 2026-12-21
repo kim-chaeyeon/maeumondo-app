@@ -5,7 +5,6 @@ import { AppText as Text } from '@/components/FontSize';
 import { router } from 'expo-router';
 import { client, expoGo, login } from '@/lib/auth';
 import { colors } from '@/theme/colors';
-import { LoadingView } from '@/components/LoadingView';
 import { readPendingCode } from '@/lib/family';
 
 export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작하기', compact = false }: {
@@ -35,8 +34,8 @@ export function KakaoLogin({ afterLogin = '/setup', label = '카카오로 시작
 
   return (
     <View style={[styles.area, compact && styles.compactArea]}>
-      <Pressable accessibilityRole="button" disabled={busy} onPress={handlePress} style={[styles.login, compact && styles.compactLogin]}>
-        {busy ? <LoadingView size={42} /> : <><Image source={require('../../assets/figma/kakao.png')} style={{ width: compact ? 26 : 34, height: compact ? 26 : 34 }} /><Text style={styles.label}>{label}</Text></>}
+      <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} disabled={busy} onPress={handlePress} style={[styles.login, compact && styles.compactLogin]}>
+        {<><Image source={require('../../assets/figma/kakao.png')} style={{ width: compact ? 26 : 34, height: compact ? 26 : 34 }} /><Text style={styles.label}>{busy ? '로그인 연결 중…' : label}</Text></>}
       </Pressable>
       {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
     </View>
