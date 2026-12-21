@@ -1,0 +1,65 @@
+{
+  "measuredAt": "2026-12-21T15:22:00.461Z",
+  "photoCount": 2,
+  "uniquePaths": 2,
+  "repetitions": 10,
+  "warmupEach": 1,
+  "beforeRequests": 2,
+  "afterRequests": 1,
+  "beforeMedianMs": 914.6,
+  "afterMedianMs": 409.20000000000005,
+  "beforeMeanMs": 973.71,
+  "afterMeanMs": 573.23,
+  "pairs": [
+    {
+      "order": "before-after",
+      "beforeMs": 1372.3,
+      "afterMs": 856.5
+    },
+    {
+      "order": "after-before",
+      "beforeMs": 932.1,
+      "afterMs": 937.1
+    },
+    {
+      "order": "before-after",
+      "beforeMs": 909.6,
+      "afterMs": 936.8
+    },
+    {
+      "order": "after-before",
+      "beforeMs": 858,
+      "afterMs": 906.2
+    },
+    {
+      "order": "before-after",
+      "beforeMs": 1659.9,
+      "afterMs": 319.4
+    },
+    {
+      "order": "after-before",
+      "beforeMs": 955.6,
+      "afterMs": 302.9
+    },
+    {
+      "order": "before-after",
+      "beforeMs": 919.6,
+      "afterMs": 409.8
+    },
+    {
+      "order": "after-before",
+      "beforeMs": 405.8,
+      "afterMs": 311.6
+    },
+    {
+      "order": "before-after",
+      "beforeMs": 885.1,
+      "afterMs": 343.4
+    },
+    {
+      "order": "after-before",
+      "beforeMs": 839.1,
+      "afterMs": 408.6
+    }
+  ]
+}
