@@ -1,0 +1,26 @@
+# 마음온도 취업 인수인계 v1.0
+
+갱신일2027-01-01. 부모·자녀가 같은 질문에 답하고 양쪽 완료 후 기록을 공유하는 모바일 웹. 기술 원본은 앱 README와 docs이며 팀 설정 프로젝트의 career 원본과 구분한다.
+
+## 기준·배포·문서 상태
+- 기능 소스: `fc6e4116e9f6983dcd7a4c1f4de5425cb6447e41`, PR3·5·6 병합 완료.
+- 후속 문서 브랜치: `docs/release-career-handoff`. 이번 인계6문서는 기능 소스 이후 작성한 별도 문서 변경이다. 최종 문서 커밋·main 병합 상태는 Git 이력에서 확인한다.
+- 최신 배포: Sites v45 성공, 공개 진입JS3개 로컬일치. 정적 배포 소스·URL·확인 범위는 [DEPLOYMENT](../DEPLOYMENT.md). 인증 후 전체 흐름·v45 iPhone 재검증까지 완료한 것은 아니다.
+- 원격 저장소: https://github.com/kim-chaeyeon/maeumondo-app . 신규 career 링크는 main 병합 후 외부에 연결한다.
+
+## 읽기 순서
+[PROJECT_STORY](PROJECT_STORY.md) → [CONTRIBUTIONS](CONTRIBUTIONS.md) → [EVIDENCE_INDEX](EVIDENCE_INDEX.md) → [DEVELOPMENT_LOG](DEVELOPMENT_LOG.md) → [OPEN_QUESTIONS](OPEN_QUESTIONS.md). 상세는 연결된 앱 원본을 읽으며 중복 사본을 원본처럼 관리하지 않는다.
+
+## 실제 반영·전달
+- [Notion 상위](https://app.notion.com/p/444c6e60376581d982c0e34a760fe6d9): 리더 insert_content 성공, 최신 작업·배포 요약 반영.
+- [기존 마음온도 상세](https://app.notion.com/p/444c6e603765817fa375e2e1ba1404ff): 기존 내용 보존 후 추가 본문 insert_content 성공. 최종 작업흐름·신규 문서 링크 보강은 리더 후속 범위이며 main 병합 뒤 처리한다.
+- 기존 취업 면접연습방 `01a29d51-4cb0-7cf2-b8da-841f579bc519`에 리더가 1회 전달했다. 실행 turnId `01a2d0bf-ea3e-7772-9ae6-e246c8810121`. 자료 열람·취업팀 기록 반영 회신을 요청했다.
+- 준비 완료·전달 완료. **실제 열람·기록 반영 회신은 대기**이며 학습 완료로 표현하지 않는다.
+
+## 핵심 변화·주의
+이전 자료의 focus제거·미배포·helper 미적용은 당시 이력이다. 최신 버튼·권한 보완·배포 근거로 서류를 재검토한다. 사용자 요구·iPhone 확인, 과거 영상 진술, AI 구현·실행을 구분한다. 전체 성능·보안 완성·사용자 독자작성 주장은 하지 않는다. 남은 인증 통합·전체 예외는 OPEN_QUESTIONS에 있다.
+
+수신 요청문: 연결된6문서와 근거를 읽고 사용자 진술·AI 실행·미확인을 구분해 취업 자료에 반영해 주세요. 실제 읽은 범위·수정한 기록·남은 질문을 회신해 주세요.
+
+## 구현 범위·시안·시연
+현재 구현 범위는 [README](../../README.md), 미완성·미확인은 [OPEN_QUESTIONS](OPEN_QUESTIONS.md)를 따른다. [기존 Figma](https://www.figma.com/design/eDTD6LUKsaWrM13cK9uV5T/?node-id=16-1403)와 [Figma 검토 기록](../FIGMA_SCREEN_AUDIT.md)을 연결한다. [시연 영상](../media/maeumondo-demo.mp4)은 기존 파일이며 이번 인수인계에서 재생·시청하지 않았다. 파일 존재를 전체 동작 검증으로 해석하지 않는다.

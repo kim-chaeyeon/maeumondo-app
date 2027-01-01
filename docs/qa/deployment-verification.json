@@ -1,0 +1,28 @@
+{
+  "githubCommit": "fc6e4116e9f6983dcd7a4c1f4de5425cb6447e41",
+  "sitesSourceCommit": "60777ce3ff01d720e1fe659a88a7d8a853a1f820",
+  "version": 45,
+  "deploymentId": "appgdep_6b377c5a1b308191ab749c6b478a2ba4",
+  "url": "https://maeumondo-family-invite.smartoffer256.chatgpt.site",
+  "status": "succeeded",
+  "httpStatus": 200,
+  "scriptPathsMatch": true,
+  "entryScriptChecks": [
+    {
+      "path": "/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js",
+      "sha256": "6ed428141070f637abfae2d1c05bcb4195c94b03b063685135e2bbc5a5f499d0",
+      "matchesLocal": true
+    },
+    {
+      "path": "/_expo/static/js/web/__common-41ff4023f0f03afa52100a930953c78e.js",
+      "sha256": "db7ce9feccb3961f6fd967e8aaad4295264a5ef43fcdeb117ae8037106a78bec",
+      "matchesLocal": true
+    },
+    {
+      "path": "/_expo/static/js/web/entry-9c4f084cbb6d1949b2557f29ab8ad474.js",
+      "sha256": "0b5392c72ea8d6da43d6d868819eb4dd4d247ffe2356b603cd053052a2165353",
+      "matchesLocal": true
+    }
+  ],
+  "scope": "HTML script paths and 3 entry scripts, not all runtime routes or authenticated flows"
+}
