@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": 210,
+  "version": "PostgreSQL 19.0 (PGlite 0.6.4) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit",
+  "pglite": "0.6.4",
+  "realRemoteCalls": 0,
+  "scope": "synthetic minimal schema, original 4 helpers, SELECT and reaction/comment INSERT policies; mocked auth.uid; not Supabase Auth/API/Storage integration",
+  "limitations": "PG19 WASM; function owner postgres superuser/RLS bypass; tables RLS enabled not FORCE; remote PG17.12 vs local PG19; remote owner postgres bypassrls=true and FORCE=false match; auth.uid mocked",
+  "createdAt": "2027-01-01T10:05:33.680Z"
+}
