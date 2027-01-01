@@ -1,6 +1,10 @@
 # 공통 버튼 눌림 피드백
 
-## 문제와 변경
+## 현재 상태 — 2027-01-01
+A안(약한 timing)은 시작 화면 ‘코드 입력하기’ 단일 버튼에 구현되어 Sites v45에 배포됐다. .98/70ms/120ms·overshoot 없음, 추가195ms 예약 없이 탐색한다. B spring은 미선정 대안이다. 전역 버튼 교체는 하지 않았다. 실제 배포는 [DEPLOYMENT](DEPLOYMENT.md), 제한 범위 검사와 성능 조건은 [TEST_LOG](TEST_LOG.md)를 따른다.
+사용자 후속 구현 요청에 따라 `fix/microinteraction-followup`에서 탭·웹 전환·모션 축소 대응을 구현하고 제한 범위를 검증했다. 현재 배포 상태와 상세 검증 범위는 아래 후속 기록 및 DEPLOYMENT.md를 따른다.
+
+## 기존 공통 버튼 동작 이력
 버튼 클릭과 동시에 화면이 전환되어 입력이 전달됐는지 느끼기 어려웠다. 모든 앱 Pressable을 공통 BouncePressable로 연결하고 기존 색상·크기·레이아웃은 유지했다.
 
 - 누르는 동안 96%로 축소한다.
@@ -20,8 +24,8 @@
 - 모든 로그인 화면 및 실제 iOS/Android 기기의 체감까지 수동 검증한 것은 아니다. 배포 여부는 별도 배포 기록을 확인한다.
 
 
-## 2027-01-01 마이크로인터랙션 비교안 — 미승인
-현재 공통 피드백은 물리 spring이 아니라 timing 45+85+65ms, .96→1.025→1이다. 일반 동작의195ms 예약은 기존 의도된 계약이며 병목으로 실측된 값이 아니다. 기존 취소·잠금·disabled·unmount·웹 사용자 활성화 예외·모션 축소를 보존할 설계가 필요하다.
+## 2027-01-01 과거 마이크로인터랙션 비교 이력 — 당시 승인 전
+비교 당시 공통 피드백은 물리 spring이 아니라 timing 45+85+65ms, .96→1.025→1이다. 일반 동작의195ms 예약은 기존 의도된 계약이며 병목으로 실측된 값이 아니다. 기존 취소·잠금·disabled·unmount·웹 사용자 활성화 예외·모션 축소를 보존할 설계가 필요하다.
 
 | 후보 | 기대 효과·비용 추정 | 임시 명세·범위 |
 | --- | --- | --- |
@@ -31,12 +35,20 @@
 | 화면 전환 | 공간 관계, 라우터/모달 영향 큼 | opacity+8px/200ms 후보, 뒤로·포커스 복귀 보존. 후순위 |
 | 로딩 | 기존 효과 유지·비용 검증 | 1400ms 반복·200ms 표시 지연·3초 안내 기존값, 가짜 진행률/강제 최소대기 금지 |
 
-A/B 모두 미구현·미측정이며 숫자는 임시 디자인 목표다. 실행 시점 분리는 후보이며 기존 잠금·취소 계약 확인과 별도 승인 후 결정한다. 즉시 실행 후 취소는 실행 전 예약 취소와 같지 않으므로 기능 보존을 무조건 보장하지 않는다. 195ms는 코드의 예약 합계이며 실측 입력 지연이 아니다. 모든 버튼 전역 교체는 제외한다. reduced motion에서는 scale/translate/반복 shimmer를 생략하고 색·정적 선택·문구로 상태를 전달한다. 포커스·요청 잠금은 모션과 독립적으로 유지한다.
+비교안을 작성한 당시 A/B는 모두 미구현·미측정이었다. 이후 A안은 위 현재 상태와 같이 단일 버튼에 구현·배포됐고 B안은 미선정 대안으로 남았다. 이 표의 숫자는 당시 디자인 목표다. 실행 시점 분리는 후보이며 기존 잠금·취소 계약 확인과 별도 승인 후 결정한다. 즉시 실행 후 취소는 실행 전 예약 취소와 같지 않으므로 기능 보존을 무조건 보장하지 않는다. 195ms는 코드의 예약 합계이며 실측 입력 지연이 아니다. 모든 버튼 전역 교체는 제외한다. reduced motion에서는 scale/translate/반복 shimmer를 생략하고 색·정적 선택·문구로 상태를 전달한다. 포커스·요청 잠금은 모션과 독립적으로 유지한다.
 디자이너·개발자 공식 확인일2027-01-01: [withSpring](https://docs.swmansion.com/react-native-reanimated/docs/animations/withSpring/), [Reanimated 접근성](https://docs.swmansion.com/react-native-reanimated/docs/guides/accessibility/), [RN Animated](https://reactnative.dev/docs/animated), [WCAG 상호작용 모션](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html). 마지막 기준은 AAA이며 일괄 법적 의무로 표현하지 않는다. 웹 실행을 네이티브 UI 스레드와 동일시하지 않는다.
 Hallmark/Unslop의 의미 있는 작은 움직임을 참고했고 Hairline·Astryx/StyleX 추가 도입은 필요 근거가 없다. 기존 의존성 Reanimated4.7.1/Worklets0.13.3 등 재사용 후보이며 설치 없음. Figma 기존1.2초 실패 시연은 성능 목표와 무관하다. 측정 원본은 [TEST_LOG](TEST_LOG.md), 승인 범위는 [PRD](PRD.md)를 따른다.
 
 
-## 허가된 단일 탐색 파일럿 — 구현·제한 범위 검증 완료
+## 허가된 단일 탐색 파일럿 — 최초 구현·검증 이력
 최신 사용자 코드 수정·선택 위임에 따라 ‘코드 입력하기’ 하나에 timing .98/70ms/120ms/cubic(.23,1,.32,1), overshoot 없는 안을 선택했다. 추가195ms 예약 없이 탐색하므로 기존 실행 전 취소 구간의 변경을 명시한다. 다른 버튼 계약은 유지하며 실제 보호 동작과 focus-visible 3px/offset0 결과는 [이번 변경 기록](CHANGE_START_FEEDBACK.md)으로 확인한다. 명세 수치는 실측 성능이 아니다.
 
 후속 확정(2027-01-01): subtle 단일 적용·focus-visible 복원 구현, typecheck·버튼11·UX18·AI13mock·미디어4상황 통과. 최신 로컬 production에서 시작2버튼 Tab focus3px와 코드 입력 Return 이동·빈 확인 disabled를 실제 확인했다. Space/전 화면/네이티브/로딩/FPS는 미확인. 웹산출물+440B, JS+440B, gzip추정742,663→742,752B(+89). 상세 환경·방법·취소/reduced motion 한계는 [독립 변경 기록](CHANGE_START_FEEDBACK.md)에 있다. 과거 A/B미구현·코드0·허가대기는 이전 조사 시점이며 이번 제한 범위 개발 허가와 결과를 대체하지 않는다. 배포·전체 출시 승인은 아니다.
+
+
+## 후속 탭·웹 전환·로딩 구현 — 커밋·배포 전
+이슈 #8, fix/microinteraction-followup, 시작 HEAD86b35e. A 단일버튼은 기존 구현·v45 배포 완료이며 B spring은 A와 중복 적용하지 않은 **미선정 대안**이다. 이번 추가 구현은 아직 v45에 포함되지 않았다.
+- BottomNav: 확정 active 기준 pill translateX180ms. root UI history의 남은 window만 사용하며 늦은 exam footer mount는 최종위치 즉시 표시한다. 모든 탭 슬라이딩 보장은 아니다. 웹 aria-selected 명시로 선택 의미를 동기화했다.
+- 일반 웹 경로 전환: 하단바를 포함한 root Stack 전체 opacity+8px/200ms, 최초·동일경로 제외. 모달3개 진입/복귀는 중복전환 제외. key/데이터 재생성은 추가하지 않았다.
+- reduced motion: LoadingView 중립 정적 logo와 문구, 설정 초기확인 전도 정적. 일반 전환 생략·모달none. 기존 Skeleton은 유지하되 live설정 이후 늦은 초기값이 shimmer를 재활성화하지 않도록 race 방어를 보완했다.
+수정5소스는 MotionProvider/BottomNav/LoadingView/ContentSkeleton/_layout. 새 의존성·DB변경 없음. 실측 및 미확인은 [TEST_LOG](TEST_LOG.md)의 이번 추가절을 따른다.
