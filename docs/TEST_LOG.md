@@ -39,3 +39,63 @@
 기존 표는 변경 전 기록이다. 최신 사용자 허가는 단일 탐색 버튼과 포커스 수정으로 한정한다. 이번 소스의 실제 검사·관찰 결과를 아래에 기록하며 이전 통과와 구분한다. 독립 커밋에 포함할 요약은 [CHANGE_START_FEEDBACK](CHANGE_START_FEEDBACK.md)에 둔다.
 
 후속 확정(2027-01-01): subtle 단일 적용·focus-visible 복원 구현, typecheck·버튼11·UX18·AI13mock·미디어4상황 통과. 최신 로컬 production에서 시작2버튼 Tab focus3px와 코드 입력 Return 이동·빈 확인 disabled를 실제 확인했다. Space/전 화면/네이티브/로딩/FPS는 미확인. 웹산출물+440B, JS+440B, gzip추정742,663→742,752B(+89). 상세 환경·방법·취소/reduced motion 한계는 [독립 변경 기록](CHANGE_START_FEEDBACK.md)에 있다. 과거 A/B미구현·코드0·허가대기는 이전 조사 시점이며 이번 제한 범위 개발 허가와 결과를 대체하지 않는다. 배포·전체 출시 승인은 아니다.
+
+
+## 병합 후 출시 점검 — 2027-01-01 검토본
+기준은 PR #3 squash 병합 `ff85123c9bf0274f7f18dd97bea098e1e20415a4`, 작업 브랜치는 `fix/release-verification`이다. 앞선 미확인·도구 미설치는 당시 기록으로 보존한다. 현재 대상은 사용자가 정정한 **iPhone Chrome 웹앱**이며 네이티브 설치 앱이 아니다.
+
+|항목|이번 방법·확인 사실|판정·한계|
+|---|---|---|
+|격리 측정 도구|리더 보고: 사용자 선택 1 허가 후 `/tmp/maeumondo-qa-tools`에 Playwright1.66.1·Chromium161.0.8219.4(v1260) 설치, 패키지19MB·브라우저604MB|설치 완료. 앱 의존성·전역 설정 변경 없음. UI·성능 최종 실측 수신 대기|
+|이전 CUA 시도|테스터 localhost8765 시작 후 AX 조회가 인증 원점 접근 자동 검토에 차단되어 종료|이 시도는 버튼 입력 전 차단. 앞선 클릭 후 차단과 별도이며 원인 미확인. 새 승인된 측정 경로와 구분|
+|운영 권한 메타데이터|설계자 SELECT4회로 테이블·정책·함수 메타데이터 확인: public 일반테이블19개 RLS 활성화, 함수29개 SECURITY DEFINER·빈 search_path|설정 확인. 사용자 행·계정·사진 열람 및 권한 행렬 실행 없음|
+|권한 helper 경계|`both_answered`·`archive_answer_visible`의 authenticated 실행 권한 및 함수 내부 호출자 가족 검사 누락 확인|중 위험. 외부 테이블 RLS의 가족 검사와 구분. 실제 Data API 호출·타가족 정보 유출 재현 아님|
+|네이티브 환경|개발자 Xcode/Android SDK·simctl/adb·네이티브 빌드·활성 원격 시뮬레이터 없음 확인|현재 웹 대상에 네이티브 실행은 해당 없음. iPhone 실물 Chrome 검증을 대체하지 않음|
+
+이번 최종 결과와 미확인 목록은 [출시 점검](RELEASE_CHECK.md)에 통합한다. 현재 로딩/FPS 및 새 UI 결과는 확정 전이다. 운영 데이터·계정·스키마 변경 없이 점검하며 수정·배포·전체 출시 완료를 의미하지 않는다.
+
+
+## 후속 실측·허가 갱신 — 최종 빌드 대조 전
+사용자가 전체 테스트·테스트 계정 DB 직접 생성·필요한 무료 진행을 허가했다고 리더가 전달했다. 이전 계정 쓰기 금지는 당시 범위다. 현재 Auth Admin API 도구와 관리자 키가 없고 기존 signup 이메일 확인 설정을 유지하므로 안전하게 로그인 가능한 계정을 생성하지 못했다. 개발자 준비 스크립트는 구문 검사·dry-run만 수행했고 원격 계정 생성0이다. Auth 스키마에 가짜 행을 만들거나 인증 설정을 낮추지 않았다. 비밀 파일 내용은 기록하지 않는다.
+
+테스터 최신 보고: Playwright1.66.1·Chromium161 headless390×844에서 두 버튼 Tab3px·Space 초대 이동, 빈/짧은 코드 disabled, 네트워크 차단 오류/입력 보존/재시도 통과. 정확한 RPC synthetic mock의 expired/used/invalid 문구와 slow 호출1회·버튼 잠금·readonly 입력을 확인했다. 실제 서버 응답 검증은 아니다. privacy/text-size/reminder/logout 비인증4경로 기본 표시·뒤로가기 focus·가로넘침 없음 확인. 저장·알림·로그아웃 처리 미실행. 리더는 focus 이미지를 직접 확인했다.
+
+전환 실측은 old/new 각각3회(총6회), fresh context·외부 요청 차단·HTTP cache disabled·동일 localhost/headless 조건이다. document click capture의 performance.now부터 rAF에서 /invite/code URL과 초대 코드 input 양수 높이가 확인될 때까지: old540.4/555.1/552.9ms(중앙552.9), new333.8/335.6/338.1ms(중앙335.6), 중앙차217.3ms. 표시 조건 관측이며 실제 iPhone·전체 앱·운영망 성능 개선이 아니다. 전환 rAF33.33ms 초과 old0/0/0·new0/0/1은 실제 드롭프레임이 아니며 부드러움 개선을 입증하지 않았다.
+
+loadEventEnd fresh3회147.2/68.8/73.1ms, 같은 context 반복3회65.1/55.2/41.5ms. route로 캐시가 비활성화되어 cold/warm 비교가 아니며 사용가능 완료·LCP도 아니다. 오류 정지 화면 rAF120간격 평균16.666ms·최대16.8ms·33.33초과0은 전환 FPS가 아니다. 실제 iPhone Chrome과 인증 후 전체 화면은 미확인이다.
+
+병합 SHA 재export/hash 대조와 저장소 재현 harness의 최종 결과는 수신 대기다. 현재 표의 실측 대기 표시는 이 추가절에서 확인한 제한 범위에 한해 갱신한다.
+
+
+## 최종 결과 확정 — 2027-01-01
+위 검토본/수신 대기 표시는 중간 상태다. 개발자가 병합 기준 ff85123 재export83파일을 기존 수정 후 테스트 빌드와 경로·크기·SHA256으로 대조해 제외0·차이0을 확인했다. 공개 배포나 실제 iPhone 버전 일치는 별개다.
+테스터가 저장소 `scripts/qa/release-ui.cjs`를 추가하고 구문 검사 및 실제6표본 실행 exit0을 확인했다. 기능 소스·앱 의존성 변경은 없고 테스트 harness만 추가했다. 재현 회차 baseline537.9/564.4/550.6ms, current343.4/339.3/340.3ms, 중앙550.6→340.3ms(210.3 감소). 이전 회차552.9→335.6과 섞지 않는다. [공개 원자료](qa/transition-results.json)는 숫자·빌드 태그·방법 설명만 담고 비공개 trace/스크린샷은 포함하지 않는다. 최초 frame interval은 시간기준 차이 때문에 해석에서 제외한다. 이번 관측으로 실제 iPhone·부드러움·전체 앱 성능을 보증하지 않는다.
+
+리더의 Supabase 경고 조회는 security/performance/health 검사가 complete, 이 조회 범위 health 문제 없음이다. 아래는 자동 lint 경고이며 취약점 확정이 아니다.
+
+|경고 종류(5종)|반환 수·검토 상태|공식 설명|
+|---|---|---|
+|anon SECURITY DEFINER|preview_family_invite1, 의도된 미리보기 RPC 경계 검토|[0028](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)|
+|유출 비밀번호 보호 꺼짐|1, 설정 경고이며 계정 유출 확인 아님|[password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)|
+|auth RLS initplan|answers 보관 정책1, 성능 검토 후보|[0003](https://supabase.com/docs/guides/database/database-linter?lint=0003_auth_rls_initplan)|
+|authenticated SECURITY DEFINER|25, 상세 반환20개; 전수 함수 안전성 판정 아님|[0029](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)|
+|다중 permissive 정책|5, 정책 합산 의도 검토|[0006](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies)|
+
+확인일2027-01-01, 리더 조회 근거. 의도된 RPC/정책 권한을 무작정 회수하지 않았다. helper 중 위험과 실계정별 권한 검증은 미해결·미확인이다. 최신 생성 허가는 있지만 관리자 Auth 경로/키 부재로 원격 계정 생성0이다. 기존 사용자 데이터 변경0, 인증 설정 변경0. 전체 출시 점검 완료/배포 완료로 판정하지 않는다. 후속 Git/PR 상태는 실제 생성된 이력으로 확인하며 현재 새 PR 링크를 만들지 않는다.
+
+### 키 없이 재현하는 명령
+앱 루트에서 실행한다. 격리 Playwright와 두 로컬 production export가 필요하다. 전체 UI 검사를 재실행하는 명령은 아니다.
+```sh
+PLAYWRIGHT_MODULE_PATH=/tmp/maeumondo-qa-tools/node_modules/playwright \
+PLAYWRIGHT_BROWSERS_PATH=/tmp/maeumondo-qa-tools/browsers \
+QA_WEB_ROOT=/tmp/maeumondo-feedback-web \
+QA_BASELINE_ROOT=/tmp/maeumondo-motion-web \
+QA_OUTPUT_DIR=/tmp/maeumondo-qa-public-evidence \
+node scripts/qa/release-ui.cjs
+```
+loopback만 사용·외부 요청 차단·개인 프로필 없음·context 저장소 분리·finally 서버/브라우저 종료.
+
+
+### 실패 판정 보완 후 최종 재실행(3회차)
+테스터가 timeout 표본에서도 exit0이 가능했던 harness의 실패 판정을 보완하고 재실행했다. 공개 원자료는 이번 최종 회차로 갱신했으며 `complete=true`, `failure=null`, 표본6개다. baseline552.1/549.6/558.8ms(중앙552.1), current342.9/342.4/344.2ms(중앙342.9), 중앙차209.2ms. 이전 1회차217.3ms·2회차210.3ms와 분리한다. 첫 rAF 간격은 시간기준 차이 때문에 분석에서 반드시 제외한다. 동일한 제한된 headless 표시 조건 측정이며 실기기 FPS·앱 전체 성능 개선은 아니다.
+실제 테스트 계정 생성은0이다. 최신 허가는 있으나 준비한 비공개 환경파일의 관리자 키가 비어 있어 Auth 관리 접근 제약이 남았다. 비밀값은 기록하지 않는다. 전체 사용자 흐름·실계정 권한·iPhone 실물 검증은 미확인으로 유지한다. 문서 결과 수신 대기는 종료했으며 전체 출시 준비 완료를 뜻하지 않는다.
