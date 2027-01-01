@@ -1,5 +1,11 @@
 # 2027-01-01 감사·검토·승인 기록
 
+## 최신 상태 — v46 배포 완료
+2027-01-01T10:34:55.864314Z Sites v46 성공. [PR #9](https://github.com/kim-chaeyeon/maeumondo-app/pull/9) squash 소스 `f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0`, 정적 배포 소스 `10c4cea39ced0f6e5f9c88f19c11205546feea98`. 공개 URL은 https://maeumondo-family-invite.smartoffer256.chatgpt.site .
+공개 HTTP200·HTML 진입경로·진입JS3개 바이트 SHA256 로컬일치 확인. 인증 통합·실iPhone·전체modal frames·실focus 재검증을 뜻하지 않는다. 이전 ‘커밋·배포 전’은 검사 당시 이력이다. 이번 후속 문서는 `docs/microinteraction-release`에서 관리하며 미래 문서 커밋을 기능 소스와 혼동하지 않는다.
+
+[최신 배포 검증](qa/deployment-verification.json).
+
 기준 `281175b2d780f2b1941259a5423e2102f4ee3ffc`; `docs/nfr-audit-20270101`; [실제 이슈 #1](https://github.com/kim-chaeyeon/maeumondo-app/issues/1). 리더가 원격 main과 로컬 기준 일치를 확인했다. 공개 배포 일치는 미확인. 기능·DB 수정 금지 범위다.
 
 ## 역할별 실제 근거
@@ -136,3 +142,5 @@ Figma 내부 프로토타입의 1.2초 전환은 시연 시간이며 실제 서�
 사용자가 이전 비교안을 인용해 구현을 요청했다. 이슈 #8, fix/microinteraction-followup, 시작HEAD86b35e. 기존A 선택 유지/B 미선정, 리더 채택 대체명세로 탭·일반웹전환·reduced로딩을 구현했다. 새 Figma180/200ms 완성프로토타입이 있다고 주장하지 않는다.
 개발자5소스, 테스터3QA 소유, 문서관리자는 보고·안전JSON 직접 읽고 공통문서만 편집했다. Skeleton race와 aria-selected 누락은 각1회 수정·재검증 통과. 비평 확정 상0, 일시blank는 baseline 동일재현/1.9초 양쪽복구로 영구 신규결함 판정하지 않음. 정확 지속시간 미측정·실focus/전체modalframes/실기기/인증은 미확인. 상세 [BUTTON_FEEDBACK](BUTTON_FEEDBACK.md), [TEST_LOG](TEST_LOG.md). 이번 결과는 커밋·배포 전이며 v45 배포 근거와 분리한다.
 취업 v1.0 열람·반영 회신과 PR7 추가전달은 지난 요청에서 완료됐다. 이번 후속 코드는 그 회신에 포함되지 않는다.
+
+2027-01-01 리더 확인: Notion 상위·상세 최신v46 반영 완료. 취업팀 이번v46 전달 완료, 실제 열람·반영 회신 대기다.

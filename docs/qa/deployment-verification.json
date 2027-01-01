@@ -1,28 +1,34 @@
 {
-  "githubCommit": "fc6e4116e9f6983dcd7a4c1f4de5425cb6447e41",
-  "sitesSourceCommit": "60777ce3ff01d720e1fe659a88a7d8a853a1f820",
-  "version": 45,
-  "deploymentId": "appgdep_6b377c5a1b308191ab749c6b478a2ba4",
+  "checkedAt": "2027-01-01T10:35:19.850687+00:00",
   "url": "https://maeumondo-family-invite.smartoffer256.chatgpt.site",
-  "status": "succeeded",
+  "siteVersion": 46,
+  "appSourceCommit": "f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0",
+  "siteStaticCommit": "10c4cea39ced0f6e5f9c88f19c11205546feea98",
+  "deploymentId": "appgdep_6b3781403ae081919b49d87eeb40e178",
   "httpStatus": 200,
-  "scriptPathsMatch": true,
-  "entryScriptChecks": [
+  "entryPathsMatch": true,
+  "entryScripts": [
     {
       "path": "/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js",
+      "status": 200,
+      "bytes": 3829,
       "sha256": "6ed428141070f637abfae2d1c05bcb4195c94b03b063685135e2bbc5a5f499d0",
       "matchesLocal": true
     },
     {
-      "path": "/_expo/static/js/web/__common-41ff4023f0f03afa52100a930953c78e.js",
-      "sha256": "db7ce9feccb3961f6fd967e8aaad4295264a5ef43fcdeb117ae8037106a78bec",
+      "path": "/_expo/static/js/web/__common-bd32cd46e8cf35fd38eb08e4d6ae1964.js",
+      "status": 200,
+      "bytes": 1228626,
+      "sha256": "329c5bff30f28dcefa0817c9d6eed5b5003712e662cc938ca2c62df1563f089f",
       "matchesLocal": true
     },
     {
-      "path": "/_expo/static/js/web/entry-9c4f084cbb6d1949b2557f29ab8ad474.js",
-      "sha256": "0b5392c72ea8d6da43d6d868819eb4dd4d247ffe2356b603cd053052a2165353",
+      "path": "/_expo/static/js/web/entry-a30fb0c88246b11c310c3c5d92fa5e6f.js",
+      "status": 200,
+      "bytes": 1147447,
+      "sha256": "4a29ca1c2046df202456bc95f52814ed9ae245de8e887b123ad951e11ee01547",
       "matchesLocal": true
     }
   ],
-  "scope": "HTML script paths and 3 entry scripts, not all runtime routes or authenticated flows"
+  "scope": "Public HTML and entry JavaScript bytes only; not authenticated integration or iPhone test."
 }

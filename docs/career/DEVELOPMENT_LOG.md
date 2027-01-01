@@ -7,4 +7,9 @@
 
 기능 소스 fc6e411 이후 별도 문서 브랜치에서 인계6문서를 작성했다. 문서 커밋은 기능·배포 소스 SHA와 구분한다. 전달 실행 근거는 HANDOFF에 있다.
 
-2027-01-01 후속: 이슈 #8 탭·웹전환·reduced 로딩 구현과 제한 검증 완료, 아직 커밋·배포 전. 기존 취업v1.0 수신 확인과 별개이며 이번 결과 재전달·열람은 미확인. 상세는 [버튼·모션](../BUTTON_FEEDBACK.md)과 [TEST_LOG](../TEST_LOG.md). 실focus·전체modalframes·실iPhone·실Auth 검증은 남아 있다.
+2027-01-01 후속: 이슈 #8 탭·웹전환·reduced 로딩 구현과 제한 검증 완료, 검사 당시 커밋·배포 전이었으며 이후 PR9 병합·v46 배포 완료. 기존 취업v1.0 수신 확인과 별개이며 이번 v46 결과의 후속 전달·열람은 별도 확인. 상세는 [버튼·모션](../BUTTON_FEEDBACK.md)과 [TEST_LOG](../TEST_LOG.md). 실focus·전체modalframes·실iPhone·실Auth 검증은 남아 있다.
+
+## v46 후속 갱신
+기능 소스는 PR9 병합 `f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0`, 최신 웹은v46이다. 이전fc6e411/v45와 취업v1.0 회신은 당시 이력으로 보존한다. 상세 [DEPLOYMENT](../DEPLOYMENT.md). 이번 문서 브랜치는 docs/microinteraction-release이며 미래 문서SHA를 기입하지 않는다. Notion 상위·마음온도 상세에 v46/PR9 구현·검증·미확인 반영을 리더가 완료했다. 취업팀 v46 전달은 완료했고 열람·반영 회신은 대기이며 기존v1.0 수신완료와 별개다.
+
+2027-01-01 리더 확인: Notion 상위·상세 최신v46 반영 완료. 취업팀 이번v46 전달 완료, 실제 열람·반영 회신 대기다.

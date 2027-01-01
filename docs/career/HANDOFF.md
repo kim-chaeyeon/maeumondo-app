@@ -3,9 +3,9 @@
 갱신일2027-01-01. 부모·자녀가 같은 질문에 답하고 양쪽 완료 후 기록을 공유하는 모바일 웹. 기술 원본은 앱 README와 docs이며 팀 설정 프로젝트의 career 원본과 구분한다.
 
 ## 기준·배포·문서 상태
-- 기능 소스: `fc6e4116e9f6983dcd7a4c1f4de5425cb6447e41`, PR3·5·6 병합 완료.
+- 초기 v1.0 기능 소스(이력): `fc6e4116e9f6983dcd7a4c1f4de5425cb6447e41`, PR3·5·6 병합. 현재 기능 소스는 PR9 `f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0`, 배포v46이다.
 - 후속 문서 브랜치: `docs/release-career-handoff`. 이번 인계6문서는 기능 소스 이후 작성한 별도 문서 변경이다. 문서 PR #7은 86b35e1로 main에 병합됐다. 기능·배포 소스 fc6e411과 구분한다.
-- 최신 배포: Sites v45 성공, 공개 진입JS3개 로컬일치. 정적 배포 소스·URL·확인 범위는 [DEPLOYMENT](../DEPLOYMENT.md). 인증 후 전체 흐름·v45 iPhone 재검증까지 완료한 것은 아니다.
+- 최신 배포: Sites v46 성공, 공개 진입JS3개 로컬일치. 정적 배포 소스·URL·확인 범위는 [DEPLOYMENT](../DEPLOYMENT.md). 인증 후 전체 흐름·v46 iPhone 재검증까지 완료한 것은 아니다.
 - 원격 저장소: https://github.com/kim-chaeyeon/maeumondo-app . career 문서는 PR #7 main 병합으로 원격에 반영됐다.
 
 ## 읽기 순서
@@ -25,6 +25,13 @@
 ## 구현 범위·시안·시연
 현재 구현 범위는 [README](../../README.md), 미완성·미확인은 [OPEN_QUESTIONS](OPEN_QUESTIONS.md)를 따른다. [기존 Figma](https://www.figma.com/design/eDTD6LUKsaWrM13cK9uV5T/?node-id=16-1403)와 [Figma 검토 기록](../FIGMA_SCREEN_AUDIT.md)을 연결한다. [시연 영상](../media/maeumondo-demo.mp4)은 기존 파일이며 이번 인수인계에서 재생·시청하지 않았다. 파일 존재를 전체 동작 검증으로 해석하지 않는다.
 
-새 `fix/microinteraction-followup` 개발 결과는 이 v1.0 수신 회신에 포함되지 않는다. 후속 구현 완료나 재인계 완료로 해석하지 않는다.
+v1.0 수신 회신은 당시 범위다. 후속 구현은 PR9/v46으로 완료됐고 v46 추가 전달도 성공했으나 그 열람 회신은 대기다.
 
-2027-01-01 후속: 이슈 #8 탭·웹전환·reduced 로딩 구현과 제한 검증 완료, 아직 커밋·배포 전. 기존 취업v1.0 수신 확인과 별개이며 이번 결과 재전달·열람은 미확인. 상세는 [버튼·모션](../BUTTON_FEEDBACK.md)과 [TEST_LOG](../TEST_LOG.md). 실focus·전체modalframes·실iPhone·실Auth 검증은 남아 있다.
+2027-01-01 후속: 이슈 #8 탭·웹전환·reduced 로딩 구현과 제한 검증 완료, 검사 당시 커밋·배포 전이었으며 이후 PR9 병합·v46 배포 완료. 기존 취업v1.0 수신 확인과 별개이며 이번 v46 결과의 후속 전달·열람은 별도 확인. 상세는 [버튼·모션](../BUTTON_FEEDBACK.md)과 [TEST_LOG](../TEST_LOG.md). 실focus·전체modalframes·실iPhone·실Auth 검증은 남아 있다.
+
+## v46 후속 갱신
+기능 소스는 PR9 병합 `f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0`, 최신 웹은v46이다. 이전fc6e411/v45와 취업v1.0 회신은 당시 이력으로 보존한다. 상세 [DEPLOYMENT](../DEPLOYMENT.md). 이번 문서 브랜치는 docs/microinteraction-release이며 미래 문서SHA를 기입하지 않는다. Notion 상위·마음온도 상세에 v46/PR9 구현·검증·미확인 반영을 리더가 완료했다. 취업팀 v46 전달은 완료했고 열람·반영 회신은 대기이며 기존v1.0 수신완료와 별개다.
+
+2027-01-01 리더 확인: Notion 상위·상세 최신v46 반영 완료. 취업팀 이번v46 전달 완료, 실제 열람·반영 회신 대기다.
+
+v46 전달 실행: 기존 thread `01a29d51-4cb0-7cf2-b8da-841f579bc519`, turnId `01a2d0d2-cd3c-7f52-87a9-188fa4ff357b`. 리더 전송 성공을 확인했으며 수신자의 실제 열람·반영 회신은 아직 없다.
