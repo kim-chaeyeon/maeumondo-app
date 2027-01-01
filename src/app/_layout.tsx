@@ -9,7 +9,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const style = document.createElement('style');
-    style.textContent = '*:focus,*:focus-visible{outline:none!important;box-shadow:none!important}::selection{background:#FCE5DA;color:#34241E}';
+    style.textContent = '*:focus-visible{outline:3px solid #35241E;outline-offset:0}::selection{background:#FCE5DA;color:#34241E}';
     document.head.appendChild(style);
     return () => style.remove();
   }, []);

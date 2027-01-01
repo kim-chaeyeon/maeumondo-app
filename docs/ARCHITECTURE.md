@@ -69,3 +69,33 @@ erDiagram
 - 초기 시안의 티켓 소모 대신 문답 5개 완료 후 계속 도전할 수 있습니다.
 - 웹 알림 설정 저장과 정시 OS 알림은 다른 기능입니다. 웹 정시 푸시는 제공하지 않습니다.
 - 현재는 기록을 모두 수집해 검색합니다. 가상화와 배치 요청은 적용했지만 서버 검색·첫 페이지 우선 조회는 후속 개선 대상입니다.
+
+
+## 2027-01-01 비기능 감사 추가 기록
+기존 본문은 당시 기록으로 보존한다. 이번 범위·개선 후보는 [PRD](PRD.md), 역할별 근거·승인 상태는 [REVIEW_LOG](REVIEW_LOG.md), 이번 검사 결과는 [TEST_REPORT](TEST_REPORT.md)를 따른다. 기능·DB·디자인 구현 변경은 없다.
+
+### 정적 감사 핵심 근거 — 2027-01-01
+아래는 설계자·개발자 전달 근거다. 코드 존재와 실제 원격 동작은 별개이며 모든 변경은 후보다.
+
+| 항목 | 파일:행·관찰 | 상태·후속 |
+| --- | --- | --- |
+| 권한 | src/lib/auth.ts:18-30 공개키/SecureStore, memory-summary/index.ts:16-53 인증·입력·권한 조회, daily_questions SQL:124-170 RLS/비공개 저장소 | 코드 확인, 원격 정책/교차가족 실행 미확인 |
+| 기기 초안 | questions.ts:28-46 사용자/질문별 저장; delete-account.tsx:26-27·logout.tsx:19-21 세션/초대 정리, answer.tsx:113 제출 후 초안 삭제 | 탈퇴 초안 정리 호출 미발견, 실제 잔존 미실행. 로그아웃 정책 결정 |
+| 탈퇴 복구 | functions/delete-account/index.ts:20-47 Storage→DB→Auth; account_lifecycle SQL:79-120 DB 정리 | 영속 작업상태·동시쓰기 조정 미발견. 단계 실패 손실은 추론, 기존 503 해결과 구분 |
+| 개인정보 | my/privacy.tsx:8-13 처리 개요·본문 외부 전송 안내 | 실제 국가/계약·연령·이전 근거/기간 미확인. 부모 역할은 나이 검증 아님 |
+| AI 사용량 | memory-summary/index.ts:63-88 캐시→외부호출→저장, 모든429 동일분류; ai.ts:7-27 클라이언트 요청 합침 | 서버 사용자별 제한/동시 생성 조정 미발견. 실제 플랜·제한 응답 미확인 |
+| 사진 보상 | questions.ts:73-79 업로드 뒤 metadata 저장·실패 remove, remove 오류 미검사 | 고아/중복 파일 가능성 추론, 실제 파일 미확인 |
+| 복구·운영 | ACCOUNT_LIFECYCLE 적용순서 백업 지시; 핵심 함수 오류코드 반환 | 실제 DB+파일 격리 복원·외부 경보 미확인. 원문/토큰/서명URL 제외한 운영 근거 필요 |
+| 전체 조회 | memories.ts:16-49 전체 질문 수집·50개 단위 연계 조회 | 기존 후속 과제 재사용. 저장량/전송량 실측 없음 |
+
+### 비용·백업 공식 확인
+설계자 확인일 2027-01-01. 현재 계정 플랜·잔여량·호스팅 비용·SLA는 미확인이며 아래는 기술 확정/유료 전환 승인이 아니다.
+
+| 후보·공식 출처 | 지속 무료 범위·초과/한계 | 선택 판단·대안 |
+| --- | --- | --- |
+| [Supabase Free](https://supabase.com/pricing) | 월$0, 활성2프로젝트·DB500MB·파일1GB·egress5GB+cached5GB·MAU5만, 비활성1주 pause | 현행 유지 후보. 사용량 감시·별도 보호된 백업 필요 |
+| [Supabase 백업](https://supabase.com/docs/guides/platform/backups) | Free 자체 export/offsite 권고, DB 백업에 Storage 실제 파일 제외 | DB·파일 함께 복원 설계. Pro 월$25부터는 유료 확인 필요, 파일 보호 별도 |
+| [Workers AI 가격](https://developers.cloudflare.com/workers-ai/platform/pricing/) | 매일1만 Neurons, UTC00시 초기화; Free 초과 실패, Paid 초과 $0.011/1000 | 현행+사용량 제어 후보. 무료 체험이 아닌 반복 할당; 실제 Free 여부 미확인 |
+| [AI 제한](https://developers.cloudflare.com/workers-ai/platform/limits/)·[데이터 처리](https://developers.cloudflare.com/workers-ai/platform/data-usage/) | 기본 text generation 300요청/분은 일일량과 별개. 일반 비상태 추론 종료 후 입출력 미보존·학습 미사용, 상태기능/로그/법률 예외 별도 | 모든429를 다음날 해결로 단정하지 않음. 모든 정보 무저장 주장 금지 |
+
+가격/제한/데이터 문서 갱신 표시는 각각 2026-12-23/12-11/10-16, 백업 12-30. Supabase 가격 갱신일 미확인. RLS 공식 참고: https://supabase.com/docs/guides/database/postgres/row-level-security .
