@@ -1,5 +1,11 @@
 # 공통 버튼 눌림 피드백
 
+## 최신 상태 — v46 배포 완료
+2027-01-01T10:34:55.864314Z Sites v46 성공. [PR #9](https://github.com/kim-chaeyeon/maeumondo-app/pull/9) squash 소스 `f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0`, 정적 배포 소스 `10c4cea39ced0f6e5f9c88f19c11205546feea98`. 공개 URL은 https://maeumondo-family-invite.smartoffer256.chatgpt.site .
+공개 HTTP200·HTML 진입경로·진입JS3개 바이트 SHA256 로컬일치 확인. 인증 통합·실iPhone·전체modal frames·실focus 재검증을 뜻하지 않는다. 이전 ‘커밋·배포 전’은 검사 당시 이력이다. 이번 후속 문서는 `docs/microinteraction-release`에서 관리하며 미래 문서 커밋을 기능 소스와 혼동하지 않는다.
+
+[최신 배포 검증](qa/deployment-verification.json).
+
 ## 현재 상태 — 2027-01-01
 A안(약한 timing)은 시작 화면 ‘코드 입력하기’ 단일 버튼에 구현되어 Sites v45에 배포됐다. .98/70ms/120ms·overshoot 없음, 추가195ms 예약 없이 탐색한다. B spring은 미선정 대안이다. 전역 버튼 교체는 하지 않았다. 실제 배포는 [DEPLOYMENT](DEPLOYMENT.md), 제한 범위 검사와 성능 조건은 [TEST_LOG](TEST_LOG.md)를 따른다.
 사용자 후속 구현 요청에 따라 `fix/microinteraction-followup`에서 탭·웹 전환·모션 축소 대응을 구현하고 제한 범위를 검증했다. 현재 배포 상태와 상세 검증 범위는 아래 후속 기록 및 DEPLOYMENT.md를 따른다.
@@ -47,7 +53,7 @@ Hallmark/Unslop의 의미 있는 작은 움직임을 참고했고 Hairline·Astr
 
 
 ## 후속 탭·웹 전환·로딩 구현 — 커밋·배포 전
-이슈 #8, fix/microinteraction-followup, 시작 HEAD86b35e. A 단일버튼은 기존 구현·v45 배포 완료이며 B spring은 A와 중복 적용하지 않은 **미선정 대안**이다. 이번 추가 구현은 아직 v45에 포함되지 않았다.
+이슈 #8, fix/microinteraction-followup, 시작 HEAD86b35e. A 단일버튼은 기존 구현·v45 배포 완료이며 B spring은 A와 중복 적용하지 않은 **미선정 대안**이다. 이번 추가 구현은 v45에는 없었고 v46에 반영됐다.
 - BottomNav: 확정 active 기준 pill translateX180ms. root UI history의 남은 window만 사용하며 늦은 exam footer mount는 최종위치 즉시 표시한다. 모든 탭 슬라이딩 보장은 아니다. 웹 aria-selected 명시로 선택 의미를 동기화했다.
 - 일반 웹 경로 전환: 하단바를 포함한 root Stack 전체 opacity+8px/200ms, 최초·동일경로 제외. 모달3개 진입/복귀는 중복전환 제외. key/데이터 재생성은 추가하지 않았다.
 - reduced motion: LoadingView 중립 정적 logo와 문구, 설정 초기확인 전도 정적. 일반 전환 생략·모달none. 기존 Skeleton은 유지하되 live설정 이후 늦은 초기값이 shimmer를 재활성화하지 않도록 race 방어를 보완했다.

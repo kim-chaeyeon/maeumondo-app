@@ -1,5 +1,11 @@
 # 출시 점검 — 가족 경계 보완 후 현재 상태
 
+## 최신 상태 — v46 배포 완료
+2027-01-01T10:34:55.864314Z Sites v46 성공. [PR #9](https://github.com/kim-chaeyeon/maeumondo-app/pull/9) squash 소스 `f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0`, 정적 배포 소스 `10c4cea39ced0f6e5f9c88f19c11205546feea98`. 공개 URL은 https://maeumondo-family-invite.smartoffer256.chatgpt.site .
+공개 HTTP200·HTML 진입경로·진입JS3개 바이트 SHA256 로컬일치 확인. 인증 통합·실iPhone·전체modal frames·실focus 재검증을 뜻하지 않는다. 이전 ‘커밋·배포 전’은 검사 당시 이력이다. 이번 후속 문서는 `docs/microinteraction-release`에서 관리하며 미래 문서 커밋을 기능 소스와 혼동하지 않는다.
+
+[최신 배포 검증](qa/deployment-verification.json).
+
 2027-01-01. 앱 코드 기준 PR #6 병합 `fc6e411`, 문서 작업 `docs/release-career-handoff`, [이슈 #4](https://github.com/kim-chaeyeon/maeumondo-app/issues/4). 대상은 iPhone Chrome 웹앱이다. **helper 운영 보완은 적용했으나 전체 출시 준비 완료 판정은 아니다.**
 
 |항목|현재 결과|판정·한계|
@@ -11,7 +17,7 @@
 |33라우트|38파일 중5제외, 비인증 각1초 관찰. 도구오류/pageerror/빈텍스트/넘침0|실제 기능·저장·삭제·전 예외·지연 실패 미확인|
 |iPhone 기본4항목|사용자 이번 확인: 코드 진입/키보드/123 disabled/뒤로·재진입·새로고침 정상|공개 사이트 기준 사용자 확인, 에이전트 실기기 실행 아님|
 |부모·자녀 흐름|사용자 원문 “이건 문제없이 다 됐어. 전에 테스트 영상 만들떄”. 로그인/역할/5메뉴/완료공개/한 명 답변 잠금 과거 정상 진술|오늘 helper 적용 후 재실행·영상 직접 시청 아님|
-|최신 웹 배포|Sites v45 succeeded, 공개HTTP200·script경로/진입JS3개 로컬일치|인증후전체동작·v45 iPhone 재검증 미확인|
+|최신 웹 배포|Sites v46 succeeded, 공개HTTP200·script경로/진입JS3개 로컬일치|인증후전체동작·v46 iPhone 재검증 미확인|
 |자동 경고|기존5종 유지, health/security/performance complete|경고 전체 해소 아님|
 |계정 접근|생성 허가는 있으나 Auth Admin 도구·관리자 키 부재, 원격 계정0|현재 인증 통합 검사 미확인|
 
