@@ -6,6 +6,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 export type BouncePressableProps = PressableProps & {
   /** Browser popup, clipboard, camera and keyboard actions must retain user activation. */
   immediate?: boolean;
+  /** Immediate action with restrained feedback; default retains its delayed action. */
+  feedbackVariant?: 'default' | 'subtle';
   /** Dismiss backdrops are not buttons and should not scale the sheet. */
   feedback?: boolean;
 };
@@ -14,7 +16,7 @@ const easing = Easing.bezier(0.23, 1, 0.32, 1);
 
 /** Same layout/hit target as Pressable; only the rendered transform changes. */
 export const Pressable = forwardRef<ComponentRef<typeof NativePressable>, BouncePressableProps>(function BouncePressable(
-  { style, children, onPress, onPressIn, onPressOut, disabled, immediate = false, feedback = true, onHoverIn, onHoverOut, ...props }, ref,
+  { style, children, onPress, onPressIn, onPressOut, disabled, immediate = false, feedback = true, feedbackVariant = 'default', onHoverIn, onHoverOut, ...props }, ref,
 ) {
   const systemReduced = useReducedMotion();
   const [reduced, setReduced] = useState(systemReduced);
@@ -53,7 +55,7 @@ export const Pressable = forwardRef<ComponentRef<typeof NativePressable>, Bounce
     onPressIn={event => {
       if (disabled || locked.current) return;
       setPressed(true);
-      if (!reduced && feedback) scale.set(withTiming(0.96, { duration: 90, easing }));
+      if (!reduced && feedback) scale.set(withTiming(feedbackVariant === 'subtle' ? 0.98 : 0.96, { duration: feedbackVariant === 'subtle' ? 70 : 90, easing }));
       onPressIn?.(event);
     }}
     onPressOut={event => {
@@ -65,9 +67,15 @@ export const Pressable = forwardRef<ComponentRef<typeof NativePressable>, Bounce
       if (disabled || locked.current || !onPress) return;
       event.persist?.();
       locked.current = true;
-      const synchronous = reduced || !feedback || (immediate && Platform.OS === 'web');
+      const synchronous = reduced || !feedback || (immediate && Platform.OS === 'web') || feedbackVariant === 'subtle';
       pending.current = synchronous ? null : event;
       if (reduced || !feedback) { scale.set(1); locked.current = false; onPress(event); return; }
+      if (feedbackVariant === 'subtle') {
+        // Activation is immediate; completion only unlocks subsequent taps.
+        scale.set(withTiming(1, { duration: 120, easing }, finished => { if (finished) scheduleOnRN(finish); }));
+        onPress(event);
+        return;
+      }
       // A quick tap still shows compression, a small overshoot, then settles before navigation.
       scale.set(withSequence(
         withTiming(0.96, { duration: 45, easing }),

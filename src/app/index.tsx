@@ -112,7 +112,7 @@ export default function StartScreen() {
           style={{ width: design.familyWidth * scale, height: 230 * scale, marginTop: 7 * scale }}
         />
         <View style={{ width: 312 * scale, marginTop: 39 * scale }}><KakaoLogin /></View>
-        <Pressable accessibilityRole="button" onPress={() => router.push('/invite/code')} style={[styles.codeLink, { width: 312 * scale, marginTop: 12 * scale }]}>
+        <Pressable feedbackVariant="subtle" accessibilityRole="button" onPress={() => router.push('/invite/code')} style={[styles.codeLink, { width: 312 * scale, marginTop: 12 * scale }]}>
           <Text style={styles.codeText}>가족에게 초대 코드를 받았나요?</Text>
           <Text style={[styles.codeText, styles.underline]} numberOfLines={1}>코드 입력하기</Text>
         </Pressable>
