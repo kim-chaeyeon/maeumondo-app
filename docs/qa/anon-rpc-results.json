@@ -1,0 +1,14 @@
+[
+  {
+    "function": "both_answered",
+    "status": 401,
+    "code": "42501",
+    "denied": true
+  },
+  {
+    "function": "archive_answer_visible",
+    "status": 401,
+    "code": "42501",
+    "denied": true
+  }
+]

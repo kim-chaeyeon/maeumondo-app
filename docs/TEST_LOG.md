@@ -99,3 +99,29 @@ loopback만 사용·외부 요청 차단·개인 프로필 없음·context 저�
 ### 실패 판정 보완 후 최종 재실행(3회차)
 테스터가 timeout 표본에서도 exit0이 가능했던 harness의 실패 판정을 보완하고 재실행했다. 공개 원자료는 이번 최종 회차로 갱신했으며 `complete=true`, `failure=null`, 표본6개다. baseline552.1/549.6/558.8ms(중앙552.1), current342.9/342.4/344.2ms(중앙342.9), 중앙차209.2ms. 이전 1회차217.3ms·2회차210.3ms와 분리한다. 첫 rAF 간격은 시간기준 차이 때문에 분석에서 반드시 제외한다. 동일한 제한된 headless 표시 조건 측정이며 실기기 FPS·앱 전체 성능 개선은 아니다.
 실제 테스트 계정 생성은0이다. 최신 허가는 있으나 준비한 비공개 환경파일의 관리자 키가 비어 있어 Auth 관리 접근 제약이 남았다. 비밀값은 기록하지 않는다. 전체 사용자 흐름·실계정 권한·iPhone 실물 검증은 미확인으로 유지한다. 문서 결과 수신 대기는 종료했으며 전체 출시 준비 완료를 뜻하지 않는다.
+
+
+## 가족 경계 보완·추가 출시 점검 — 2027-01-01 후속 확정
+기준 PR #5 병합049bfd3 이후 `fix/family-boundary-verification`, 기존 이슈 #4 후속이다. 사용자의 남은 위험 개선 요청에 따라 진행했다. 앞선 함수 수정 미적용·실물 미확인 표시는 당시 상태이며 아래 결과로 해당 범위만 갱신한다.
+
+|구분|이번 결과|한계·판정|
+|---|---|---|
+|helper 구현|both_answered 활성 가족 현재 구성원, archive_answer_visible 닫힌 가족 과거 구성원 검사 추가. 정확히 답변2개·함수 계약·definer·빈 search_path·ACL 유지|기존 의미 보존을 의도한 최소 보완|
+|격리 DB|PGlite0.6.4 PostgreSQL19 WASM, 개발자210 assertions와 리더 독립210 통과. 타가족 completion true→false, 정당8caller SELECT 동일·반응/댓글 INSERT 허용/거부·fixture 집계 보존|auth.uid 모사·최소 schema, 운영PG17.12와 차이. pending 가족 fixture·실Auth/JWT/REST/Storage 미검증|
+|비평|소스·결과 독립 검토 상0·중0, INSERT 검증 누락 해소|전체 서비스 안전성 보증 아님|
+|운영 반영|리더 apply_migration success, name family_completion_membership/version20270101100549. 두 함수 DDL 실제 적용|사용자 데이터 DML0, 계정 생성0. 과거 ‘DB변경0’은 이번 DDL 이전 기록|
+|운영 후 검사|SELECT로 null UID 확인, 두 함수 NULL/zeroUUID 입력 false, membership guard 존재, owner postgres/definer/search_path/ACL 유지|실제 부모·자녀·타가족 로그인 세션 행렬은 미확인|
+|자동 경고|후속 health/security/performance complete, 기존5종 경고 유지|전체 경고 해소 아님|
+|비인증 경로|38파일 중 layout1/dev3/auth callback1 제외,33라우트 직접 방문. 각1초·390×844·외부요청차단. 도구검사실패/pageerror/빈텍스트/가로넘침0|저장·삭제·권한·전 예외·지연 실패 정상 판정 아님|
+|iPhone Chrome|사용자가 공개 사이트에서 시작→코드 진입, 키보드,123 입력 disabled,뒤로/재진입/새로고침4항목 모두 정상이라고 답변|사용자 직접 확인. 에이전트 실기기 실행 아님. 공개 JS common/entry 경로가 로컬 검증 빌드와 달라 최신 로컬 수정 검증으로 대체 불가|
+|실계정 준비|허가는 있으나 Auth Admin 도구·관리자 키 부재, 원격 계정 생성0·인증설정 유지|접근 제약으로 로그인 이후 검증 미완료|
+
+앱 기능 소스 변경 없이 migration·QA scripts 범위로 보완했고 배포는 하지 않았다. 실제 iPhone 연결은 devicectl 실행 불가·USB 조회에 표시 없음으로 에이전트 직접 접근 미확인이다(물리적 부재 단정 아님). 전체 출시 준비 완료는 아니다.
+근거: [격리 결과](qa/family-boundary-results.json), [리더 재실행](qa/family-boundary-root-results.json), [33라우트 원자료](qa/route-inventory.json), [공개 빌드 비교](qa/live-version-check.json). JSON에는 사용자 데이터·비밀값이 없으며 비공개 trace는 포함하지 않는다.
+문서 관리자가 실제 읽은 자료는 담당 결과보고·안전JSON·기존 문서·역할/협업 규칙이다. 개발자는 역할/양쪽AGENTS·README·RELEASE_CHECK·ACCOUNT_LIFECYCLE·관련 함수/정책 migration을 읽고 구현했다. 테스터는 역할/앱규칙·README·이전 UI 보고를 읽고 경로 검사를 실행했다. README의 Notion 홈을 공식 fetch로 직접 읽기 성공(마지막 편집2026-12-20, verification unverified). 홈의 하위 명세 링크 존재를 확인했으나 이번 하위 문서 최신 일치·쓰기 권한은 확인하지 않았고 외부 쓰기0이다.
+
+로컬 migration 최종명은 `20270101100549_family_completion_membership.sql`이며 원격 이력에 맞춰 파일명·테스트 참조만 갱신했다(SQL본문 동일, history repair0). 갱신 후 node 구문 검사·210 assertions 재통과. [운영 후 확인 JSON](qa/db-postcheck.json)은 리더 직접 실행 근거다. 당시 추가 답변은 대기였으며, 아래 후속 사용자 진술에서 과거 영상 제작 당시 결과를 확인했다. 현재 변경 후 재실행은 미확인이다.
+
+운영 REST 비인증 추가 검증: 리더가 공개 API키만 사용하고 사용자 토큰 없이 두 helper에 NULL 인자로 POST해 각각 HTTP401/error42501 거부를 확인했다. 실제 데이터 조회0이며 인증된 사용자 통합 검증은 아니다. [안전한 원자료](qa/anon-rpc-results.json).
+
+사용자 후속 원문: “이건 문제없이 다 됐어. 전에 테스트 영상 만들떄”. 부모·자녀 로그인/역할/5메뉴/양쪽 완료 공개/한 명 답변 잠금은 **과거 영상 제작 당시 정상이라는 사용자 진술**로 기록한다. 이번 운영 helper 적용 후 재실행이나 에이전트의 영상 직접 시청 근거는 아니다. 앞서 이번 요청에서 정상으로 답한 iPhone 기본4항목과 구분하며, 현재 변경 후 인증 통합은 미확인으로 유지한다.

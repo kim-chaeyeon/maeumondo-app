@@ -1,0 +1,30 @@
+{
+  "migrationVersion": "20270101100549",
+  "migrationName": "family_completion_membership",
+  "applied": true,
+  "serverVersion": "17.12",
+  "noUserContext": true,
+  "activeNull": false,
+  "archiveNull": false,
+  "activeZeroUuid": false,
+  "archiveZeroUuid": false,
+  "membershipGuardsPresent": true,
+  "functionOwner": "postgres",
+  "securityDefiner": true,
+  "emptySearchPath": true,
+  "executeRoles": [
+    "postgres",
+    "authenticated"
+  ],
+  "userDataDmlStatements": 0,
+  "advisoryCategoriesUnchanged": 5,
+  "checksComplete": [
+    "security",
+    "performance",
+    "health"
+  ],
+  "limits": [
+    "no real authenticated sessions tested",
+    "no full REST or Storage integration tested"
+  ]
+}

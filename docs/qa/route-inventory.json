@@ -1,0 +1,360 @@
+{
+  "method": "unauthenticated isolated Chromium; all external requests aborted; 1000ms observation, not full feature or real iPhone validation",
+  "results": [
+    {
+      "route": "/_layout",
+      "status": "excluded",
+      "reason": "layout, development-only or external-auth callback"
+    },
+    {
+      "route": "/answer",
+      "landed": "/answer",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 0,
+      "inputs": 0
+    },
+    {
+      "route": "/answers",
+      "landed": "/answers",
+      "blocked": 2,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 0,
+      "inputs": 0
+    },
+    {
+      "route": "/apology",
+      "landed": "/apology",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 5,
+      "inputs": 1
+    },
+    {
+      "route": "/auth/callback",
+      "status": "excluded",
+      "reason": "layout, development-only or external-auth callback"
+    },
+    {
+      "route": "/comment",
+      "landed": "/comment",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 0,
+      "inputs": 0
+    },
+    {
+      "route": "/dev/loading-preview",
+      "status": "excluded",
+      "reason": "layout, development-only or external-auth callback"
+    },
+    {
+      "route": "/dev/media-benchmark",
+      "status": "excluded",
+      "reason": "layout, development-only or external-auth callback"
+    },
+    {
+      "route": "/dev/photo-preview",
+      "status": "excluded",
+      "reason": "layout, development-only or external-auth callback"
+    },
+    {
+      "route": "/exam-ticket-preview",
+      "landed": "/exam-ticket-preview",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/exam",
+      "landed": "/exam",
+      "blocked": 2,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 1,
+      "inputs": 0
+    },
+    {
+      "route": "/home",
+      "landed": "/",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/",
+      "landed": "/",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/invite/code",
+      "landed": "/invite/code",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 1
+    },
+    {
+      "route": "/invite/connected",
+      "landed": "/invite/connected",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 1,
+      "inputs": 0
+    },
+    {
+      "route": "/invite",
+      "landed": "/invite/code",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 1
+    },
+    {
+      "route": "/invite/nickname",
+      "landed": "/invite/code",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 1
+    },
+    {
+      "route": "/invite/preview",
+      "landed": "/invite/code",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 1
+    },
+    {
+      "route": "/invite/send",
+      "landed": "/invite/send",
+      "blocked": 2,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/invite/waiting",
+      "landed": "/invite/waiting",
+      "blocked": 2,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/memories/detail",
+      "landed": "/memories/detail",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 1,
+      "inputs": 0
+    },
+    {
+      "route": "/memories/share",
+      "landed": "/memories/share",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 1,
+      "inputs": 0
+    },
+    {
+      "route": "/memories",
+      "landed": "/memories",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 1,
+      "inputs": 1
+    },
+    {
+      "route": "/my/account",
+      "landed": "/my/account",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 3,
+      "inputs": 0
+    },
+    {
+      "route": "/my/delete-account",
+      "landed": "/my/delete-account",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/my/family",
+      "landed": "/my/family",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/my/logout",
+      "landed": "/my/logout",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/my/nickname",
+      "landed": "/my/nickname",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 3,
+      "inputs": 1
+    },
+    {
+      "route": "/my/privacy",
+      "landed": "/my/privacy",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 1,
+      "inputs": 0
+    },
+    {
+      "route": "/my/reminder",
+      "landed": "/my/reminder",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 6,
+      "inputs": 0
+    },
+    {
+      "route": "/my/text-size",
+      "landed": "/my/text-size",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/my/titles",
+      "landed": "/my/titles",
+      "blocked": 2,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 1,
+      "inputs": 0
+    },
+    {
+      "route": "/my",
+      "landed": "/my",
+      "blocked": 2,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 0,
+      "inputs": 0
+    },
+    {
+      "route": "/notifications",
+      "landed": "/notifications",
+      "blocked": 2,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 1,
+      "inputs": 0
+    },
+    {
+      "route": "/poke",
+      "landed": "/poke",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/question",
+      "landed": "/question",
+      "blocked": 1,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 0,
+      "inputs": 0
+    },
+    {
+      "route": "/reconnect",
+      "landed": "/reconnect",
+      "blocked": 2,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    },
+    {
+      "route": "/setup",
+      "landed": "/",
+      "blocked": 0,
+      "pageErrors": 0,
+      "hasVisibleText": true,
+      "overflow": false,
+      "buttons": 2,
+      "inputs": 0
+    }
+  ]
+}

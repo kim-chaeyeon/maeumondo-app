@@ -1,0 +1,15 @@
+{
+  "httpStatus": 200,
+  "liveScriptPaths": [
+    "/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js",
+    "/_expo/static/js/web/__common-13f9eb1ef3a14011a4786d54ad02984a.js",
+    "/_expo/static/js/web/entry-f33961159f205b1a60ef675fe8fdc332.js"
+  ],
+  "testedScriptPaths": [
+    "/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js",
+    "/_expo/static/js/web/__common-41ff4023f0f03afa52100a930953c78e.js",
+    "/_expo/static/js/web/entry-9c4f084cbb6d1949b2557f29ab8ad474.js"
+  ],
+  "scriptPathsMatch": false,
+  "limitation": "script path comparison only, not deployment commit proof"
+}
