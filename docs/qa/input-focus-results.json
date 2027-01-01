@@ -1,0 +1,62 @@
+[
+  {
+    "case": "fixture text multi",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture text text",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture text email",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture text password",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture text tel",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture text number",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture text search",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture text url",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture text edit",
+    "clickAndKeyboardOutline": "none"
+  },
+  {
+    "case": "fixture control button",
+    "outline": "3px solid rgb(53, 36, 30)"
+  },
+  {
+    "case": "fixture control link",
+    "outline": "3px solid rgb(53, 36, 30)"
+  },
+  {
+    "case": "fixture control checkbox",
+    "outline": "3px solid rgb(53, 36, 30)"
+  },
+  {
+    "case": "fixture disabled",
+    "disabled": true,
+    "editable": false
+  },
+  {
+    "case": "actual invite",
+    "inputOutline": "none",
+    "typing": true,
+    "emptyShortSubmitDisabled": true,
+    "buttonOutline": "3px solid rgb(53, 36, 30)"
+  }
+]
