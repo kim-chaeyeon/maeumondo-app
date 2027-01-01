@@ -64,3 +64,45 @@ Figma 내부 프로토타입의 1.2초 전환은 시연 시간이며 실제 서�
 사용자 원문: “깃풀이랑이런것도다해줘”. 리더는 앞서 보존한 우리 작업 문서10개를 별도 docs 커밋으로 정리하고 원격에 반영하는 요청으로 확인했다. 위의 ‘문서10개 커밋 제외’·‘로컬만/커밋·푸시 없음’은 각 작성 당시 상태이며 이번 후속 반영 범위를 제한하는 현재 결정이 아니다.
 이번 시작 기준은 `fix/start-feedback-focus`, HEAD `102306e9e7d12b00d331008279e76c111401bc9a`다. 리더의 이번 pull 결과도 `Already up to date`였다. 실제 [PR #3](https://github.com/kim-chaeyeon/maeumondo-app/pull/3)이 있다. 문서 후속 커밋·원격 반영의 최종 상태는 Git 이력과 이 PR에서 확인한다. 이 기록은 병합·배포·출시 승인이나 Notion 반영 완료를 뜻하지 않는다.
 기존 조사·설계·시연·앱 검증의 범위와 사용자/AI/역할별 기여 구분을 유지하며 과거 결과를 이번에 재실행한 것으로 바꾸지 않는다.
+
+
+## PR #3 병합 후 웹 출시 점검 — 2027-01-01 검토본
+리더가 [PR #3](https://github.com/kim-chaeyeon/maeumondo-app/pull/3)의 squash 병합 `ff85123c9bf0274f7f18dd97bea098e1e20415a4`, 로컬 main pull 및 `fix/release-verification` 브랜치 생성, [이슈 #4](https://github.com/kim-chaeyeon/maeumondo-app/issues/4)를 확인했다. 앞선 미병합 표시는 당시 상태다. 병합과 배포·전체 출시 준비 완료를 구분한다.
+사용자가 대상을 iPhone Chrome 웹앱으로 정정했다. 사용자 선택 1은 Playwright·Chromium 격리 설치와 실행의 명시적 허가로 리더에게 전달받았다. 과거 CUA 자동 승인 차단을 우회한 것으로 기록하지 않으며 기존 경로의 원인은 미확인이다. 신규 도구 설치 완료와 최종 측정 결과는 별개다.
+
+|역할|이번 책임·근거|현재 상태|
+|---|---|---|
+|리더|병합·pull·작업 브랜치·이슈, 격리 도구 설치 근거 전달|Git 실행 결과와 사용자 대상/허가 범위 확인|
+|테스터|역할/양쪽 규칙·기존 테스트 기록·경로/인증 소스, CUA 시도와 경로 사전 목록|Playwright 최종 UI·실측 결과 대기. 사전 목록을 방문 완료로 간주하지 않음|
+|개발자|역할/양쪽 규칙·도구 기록·Expo 문서, 로컬/원격 네이티브 환경 조회|네이티브 환경 부재 확인; 웹 대상의 출시 차단 사유로 확대하지 않음|
+|설계자|역할/양쪽 규칙·구조/권한/계정/AI 문서·공식 RLS 자료, 운영 메타데이터 SELECT4회|가족 완료 상태 helper 검사 누락 중 위험. 유출 실증·전체 권한 안전성 판정 아님|
+|문서 관리자|역할 TOML·양쪽 AGENTS·COLLABORATION·기존 TEST_LOG/REVIEW_LOG·세 역할 보고|기존 원문을 보존한 검토본3개 통합, 앱 코드·DB 변경 없음|
+
+권한 함수의 SECURITY INVOKER 전환이나 EXECUTE 회수는 RLS 재귀/정책 오류 가능성이 있어 실행하지 않는다. 변경 후보와 실제 발견을 [출시 점검](RELEASE_CHECK.md)에 분리한다. 비평 및 UI 최종 결과는 확정 전이다. Notion 반영은 미수행이며 현재 쓰기 대상·권한을 확인하지 않았다.
+
+
+### 후속 상태 갱신
+테스터의 격리 Chromium 시작·초대·비인증4경로 및 모의 오류 검증과 old/new 전환 각3회 실측을 수신했다. 중앙552.9→335.6ms는 제한된 표시 조건 관측이며 실제 iPhone/전체 앱/부드러움 개선 주장이 아니다. 방법·원자료 수치는 [TEST_LOG](TEST_LOG.md)의 후속 절에 기록했다.
+최신 전체 테스트·테스트 계정 생성 허가는 이전 금지와 구분한다. 안전한 Auth Admin 경로/관리자 키 부재로 구문 검사·dry-run만 완료, 원격 계정 생성0·인증 설정 유지·Auth 가짜 행 생성 없음. 실제 가족별 검증은 여전히 미확인이다. 병합 SHA 재export/hash·재현 harness 최종 결과와 비평은 대기한다.
+
+
+## 최종 결과 확정 — 2027-01-01
+위 검토본/수신 대기 표시는 중간 상태다. 개발자가 병합 기준 ff85123 재export83파일을 기존 수정 후 테스트 빌드와 경로·크기·SHA256으로 대조해 제외0·차이0을 확인했다. 공개 배포나 실제 iPhone 버전 일치는 별개다.
+테스터가 저장소 `scripts/qa/release-ui.cjs`를 추가하고 구문 검사 및 실제6표본 실행 exit0을 확인했다. 기능 소스·앱 의존성 변경은 없고 테스트 harness만 추가했다. 재현 회차 baseline537.9/564.4/550.6ms, current343.4/339.3/340.3ms, 중앙550.6→340.3ms(210.3 감소). 이전 회차552.9→335.6과 섞지 않는다. [공개 원자료](qa/transition-results.json)는 숫자·빌드 태그·방법 설명만 담고 비공개 trace/스크린샷은 포함하지 않는다. 최초 frame interval은 시간기준 차이 때문에 해석에서 제외한다. 이번 관측으로 실제 iPhone·부드러움·전체 앱 성능을 보증하지 않는다.
+
+리더의 Supabase 경고 조회는 security/performance/health 검사가 complete, 이 조회 범위 health 문제 없음이다. 아래는 자동 lint 경고이며 취약점 확정이 아니다.
+
+|경고 종류(5종)|반환 수·검토 상태|공식 설명|
+|---|---|---|
+|anon SECURITY DEFINER|preview_family_invite1, 의도된 미리보기 RPC 경계 검토|[0028](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)|
+|유출 비밀번호 보호 꺼짐|1, 설정 경고이며 계정 유출 확인 아님|[password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection)|
+|auth RLS initplan|answers 보관 정책1, 성능 검토 후보|[0003](https://supabase.com/docs/guides/database/database-linter?lint=0003_auth_rls_initplan)|
+|authenticated SECURITY DEFINER|25, 상세 반환20개; 전수 함수 안전성 판정 아님|[0029](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)|
+|다중 permissive 정책|5, 정책 합산 의도 검토|[0006](https://supabase.com/docs/guides/database/database-linter?lint=0006_multiple_permissive_policies)|
+
+확인일2027-01-01, 리더 조회 근거. 의도된 RPC/정책 권한을 무작정 회수하지 않았다. helper 중 위험과 실계정별 권한 검증은 미해결·미확인이다. 최신 생성 허가는 있지만 관리자 Auth 경로/키 부재로 원격 계정 생성0이다. 기존 사용자 데이터 변경0, 인증 설정 변경0. 전체 출시 점검 완료/배포 완료로 판정하지 않는다. 후속 Git/PR 상태는 실제 생성된 이력으로 확인하며 현재 새 PR 링크를 만들지 않는다.
+
+
+### 실패 판정 보완 후 최종 재실행(3회차)
+테스터가 timeout 표본에서도 exit0이 가능했던 harness의 실패 판정을 보완하고 재실행했다. 공개 원자료는 이번 최종 회차로 갱신했으며 `complete=true`, `failure=null`, 표본6개다. baseline552.1/549.6/558.8ms(중앙552.1), current342.9/342.4/344.2ms(중앙342.9), 중앙차209.2ms. 이전 1회차217.3ms·2회차210.3ms와 분리한다. 첫 rAF 간격은 시간기준 차이 때문에 분석에서 반드시 제외한다. 동일한 제한된 headless 표시 조건 측정이며 실기기 FPS·앱 전체 성능 개선은 아니다.
+실제 테스트 계정 생성은0이다. 최신 허가는 있으나 준비한 비공개 환경파일의 관리자 키가 비어 있어 Auth 관리 접근 제약이 남았다. 비밀값은 기록하지 않는다. 전체 사용자 흐름·실계정 권한·iPhone 실물 검증은 미확인으로 유지한다. 문서 결과 수신 대기는 종료했으며 전체 출시 준비 완료를 뜻하지 않는다.
