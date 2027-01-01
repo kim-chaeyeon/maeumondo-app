@@ -1,0 +1,66 @@
+# 2027-01-01 감사·검토·승인 기록
+
+기준 `281175b2d780f2b1941259a5423e2102f4ee3ffc`; `docs/nfr-audit-20270101`; [실제 이슈 #1](https://github.com/kim-chaeyeon/maeumondo-app/issues/1). 리더가 원격 main과 로컬 기준 일치를 확인했다. 공개 배포 일치는 미확인. 기능·DB 수정 금지 범위다.
+
+## 역할별 실제 근거
+| 역할 | 책임·직접 읽은 자료 | 수행·검증·한계 | 변경 파일 |
+| --- | --- | --- | --- |
+| 리더 | 양쪽 AGENTS·leader.toml·COLLABORATION·ROLE_STATUS·GROWTH_LOG·앱 README/docsREADME/package·ARCHITECTURE·PORTFOLIO_VALIDATION·이전 NFR 조사 | 배정·브랜치·GitHub 이슈·원격 SHA 확인, 추적파일164개 baseline 확보. 배포 동일 미확인 | 기능 파일 없음; 관리자 작성 7문서를 승인된 복사로 반영(내용 편집은 관리자 단독) |
+| 기획·비평가 | planner_critic.toml·양쪽 AGENTS·TEMPLATES·ROLE_STATUS·career HANDOFF/OPEN_QUESTIONS·이전조사 관련절·앱 README/docsREADME/ARCHITECTURE/ACCOUNT_LIFECYCLE/UX_OPTIMIZATION·_layout/questions/answer/memories/memory-summary/privacy/delete-account 관련 코드 | 서비스 정의·NFR/우선순위 제안, 위험과 실제 실패 분리. Notion 직접 열람은 귀속하지 않음 | 없음 |
+| 설계자 | 양쪽 AGENTS·architect.toml·COLLABORATION·TEMPLATES·TOOLING_AUDIT 관련절·이전조사·앱 구조/계정/AI/DB초안·인증/AI/질문/추억/탈퇴 소스·관련 SQL | 권한 안전장치 존재, 초안 정리·탈퇴 실패·AI 한도·백업·고아파일·관측 위험 정적 확인. 원격정책/실계정/복원 미실행 | 없음 |
+| 디자이너 | designer.toml·양쪽 AGENTS·DESIGN_REFERENCES/ROLE_STATUS/TOOLING_AUDIT 관련절·44개/NFR조사·Hallmark/Hairline adopt+create/Unslop+CJK·앱 디자인/상태문서·theme/QuestionUi/InviteUi/ConfirmSheet 관련 코드·Figma 14:2/16:1403 및 50:987 디자인/스크린샷·탭 interaction, 앱 폰트 검색·PhotoImage/Home/memories/FontSize·로고/app.json, Google Fonts OFL | Noto Sans KR와 앱 명시 매핑 부재, 기존 예외 처리 존재. OS 실제 폰트·200%확대·네이티브 보조기기 미확인 | 없음 |
+| 개발자 | developer.toml·현재 팀 AGENTS 전체 보완 읽기·앱 AGENTS·TOOLING_AUDIT·이전 NFR 조사 개발 관련 44-111·129-147행 보완 직접 읽기(1-43은 검색 발췌, 개인정보 113-127은 이번 보완 제외)·기존 WEEKLY/GROWTH·앱 README/docsREADME·MEDIA_BENCHMARK/UX 문서·memories/questions/useFocusedTask/PhotoImage/_layout/answer/AI함수/package 직접 읽기; 구조/계정/AI 문서·일부 SQL/코드 검색 발췌 | 렌더·번들·요청·이미지·DB·서버 6영역 정적 감사. 테스트/측정 미실행, Notion/Figma·운영DB·실기기 미확인 | 없음 |
+| 테스터 | 양쪽 AGENTS·tester.toml·TOOLING_AUDIT·ROLE_STATUS·TEMPLATES·이전조사 검증절·앱 README/package/tsconfig·검증/UX/버튼/성능 문서 관련절·4테스트 전체·_layout.tsx12 | TEST_REPORT의 실제 실행과 공개 시작 버튼 초점 실패. 운영 쓰기/설치 없음 | 없음 |
+| 문서 관리자 | 양쪽 AGENTS·docs_collaboration.toml·COLLABORATION·ROLE_STATUS·이전조사·전체 docs 목록·현재계약/UX/성능/디자인/배포 문서·Notion 홈/규칙/순서 | 문서 인벤토리·충돌·근거 통합. Notion 읽기 성공/쓰기 미확인, 반영 안 함 | PRD·REVIEW_LOG·TEST_REPORT 신규; README·FIGMA_SCREEN_AUDIT·UX_OPTIMIZATION·ARCHITECTURE 추가절 검토본 |
+
+## 충돌·검토
+- 앱 AGENTS 자동 개발·초기화·커밋/push 절차보다 이번 감사 전용 지시를 우선한다. AGENTS 자체는 수정하지 않는다.
+- Notion 초기 티켓/푸시/SQLite와 현행 계약 차이는 ARCHITECTURE의 기존 설명을 재사용한다. 오래된 Figma 탈퇴 제외 기록은 당시 기록으로 보존한다.
+- Figma 14:2/16:1403은 페이지/섹션 관계여서 링크 충돌 지적은 기각했다.
+- 비평가: 제품 심각도 상 1건은 공개 시작 버튼 2개 포커스 표시 실패. 후속 승인 후 수정 대상이며 이번 문서 감사 완료와 제품 개선 완료를 구분한다.
+- 중: 사진 부분 저장 안내 위험(미재현), 폰트 매핑 부재, 초기 문서 차이. 명세 합의·추가 검증으로 넘긴다. 미디어 reject 통과를 부분 표시 개선 완료로 쓰지 않는다.
+- 2차 재검토: 보고서 상 0, 중 보완 3건 해소. 제품 포커스 결함 및 PRD 미확인 위험은 미해결이다. 범위 승인용 v0.1 제시 가능하며 제품 개선/출시 승인은 아니다.
+
+## 승인·외부 반영
+범위 승인 대기(v0.1). 설계 승인 미도달, 디자인 컴펌 미도달, 개발 시작 허가 없음. 과거 승인 기록을 이번 허가로 대체하지 않는다.
+Notion 홈 https://app.notion.com/p/439c6e603765814299b4cc30ac4d3acf 읽기 성공. 원본·규칙·코딩 순서는 2026-12-17~20 편집 기록이며 현재 준수/구현 보증 아님. 쓰기 미확인·미반영. GitHub 이슈 생성과 문서 커밋/푸시는 별개이며 후자는 미수행.
+2027-01-01 리더가 require_escalated 승인으로 7문서를 실제 `/Users/kimchaeyeon/Desktop/정리/마음온도/maeumondo-app/docs/`에 복사했다. 직전 추적파일 164개가 baseline과 일치하고 기존 4문서 원문 byte prefix가 보존됨을 확인했다. 내용 통합은 문서 관리자 단독, 대상 경로 복사는 리더가 담당했다. 문서 관리자가 확정한 최종 검토·반영 상태도 리더가 같은 경로에 반영했다. 커밋·푸시·Notion 반영은 하지 않았다. 모델 학습·역량 향상·새 성능 개선을 주장하지 않는다.
+
+제품 잔여 포커스 결함은 미해결이며 보고서의 누락·과장 검토와 별개다. 문서 감사 완료는 출시 준비 완료가 아니다. 연령·초안·한도·복구 수치는 설계 전 결정 후보이며 이번에는 범위 승인만 요청한다.
+
+검토 1회차: 문서상 상 문제 발견 없음, 중 보완 3건(기획/개발 직접 열람 목록, 화면상태·로고·라이선스 근거, 비용/플랫폼 결정 연결)을 반영했다. 2차 재검토에서 보완 해소 확인. 제품 포커스 상 결함은 여전히 미해결이다.
+
+
+## 2027-01-01 Figma 검토안 편집 허가·진행 기록
+사용자 원문: “이제 피그마로 디자인 수정하거나 할 부분들 수정해”. NFR-003~006 관련 Figma UI 검토안 편집에 한정한다. 전체 NFR 범위·기술설계 승인, 완성 디자인 컴펌, 명시적 개발 허가는 아니다. 백엔드·데이터 정책·앱 코드는 변경하지 않는다.
+
+디자이너가 동일 Figma 파일의 검토 섹션 288:2136에서 실제 편집했고 리더가 노드와 관찰을 전달했다. 상세 노드·시연 한계는 [Figma 기록](FIGMA_SCREEN_AUDIT.md)의 이번 추가절을 원본으로 삼는다. 원본 시안 보존 작업으로 보고받았으나 전체 불변 독립 검증은 미확인이다. 리더의 두 버튼 동시 focus 수정 요청과 마지막 상태/284×44px 복구 버튼 보완은 실제 완료로 전달받았다. 리더가288:2165 단일 focus 표시를 스크린샷으로 확인했고, 최종 두 화면 비평에서 카드 가림 및 사진 재시도 실패 연속성 보완을 확인했다. 이번 위임 Figma 범위 잔여 상0·중0이다.
+
+Figma 내부 프로토타입의 1.2초 전환은 시연 시간이며 실제 서버/네트워크/계정 동작 검증이 아니다. 부분 성공·결과 불명에서의 후속 사진 재시도는 향후 구현 제안이다. 공개 앱 결함은 해결 완료로 바꾸지 않는다.
+
+문서 관리자는 현재 앱 문서 원문을 보존한 검토본 3개를 `/tmp/maeumondo-figma-docs/docs/`에 준비했다. 기존 7개 미커밋 문서 변경을 되돌리지 않았으며 대상 경로 복사는 리더가 담당한다. 커밋·푸시·Notion 반영 없음. 이번 디자인 비평은 별도로 수행했으며 이전 감사의 비평 통과를 재사용하지 않았다. 리더가 저장한 Figma 버전 `2439414350009507725`(“마음온도 출시 품질 UI 검토안”)의 save_file_version 성공을 확인했다. 사용자 디자인 컴펌·개발 허가는 대기이며 전체 NFR/기술설계 승인도 대체하지 않는다.
+
+
+## 마이크로인터랙션 조사·승인안 — 2027-01-01
+[기존 이슈#1](https://github.com/kim-chaeyeon/maeumondo-app/issues/1)의 품질 조사 후속, 브랜치 docs/nfr-audit-20270101 유지. 범위·설계·디자인·개발 시작 승인 없음. 앱 코드 변경0. 단일 비파괴 탐색 버튼 파일럿을 추천하며 기존195ms 동작 계약의 무승인 제거·전역 교체는 하지 않는다.
+디자이너는 역할/양쪽규칙·BUTTON_FEEDBACK·모션코드·Hallmark/Unslop·Figma288:2136 명세를 읽고 비교안을 제안했다. 개발자는 역할/양쪽규칙·기존UX/성능문서·BouncePressable/ContentSkeleton·의존성을 확인하고 리더 허가로 /tmp production export를 수행했다. 테스터는 역할/양쪽규칙·테스트와 버튼/UX문서를 읽어 기존 모의 검사와 크기 기준선을 확인했다. 일부 긴 출력의 전수 열람은 주장하지 않는다. 추가 실측의 최종 결과와 도구 한계·자동 승인 검토 차단을 TEST_LOG에 반영했다.
+문서 관리자는 역할 TOML·양쪽 AGENTS·세 역할 보고 및 현재 PRD/REVIEW_LOG/BUTTON_FEEDBACK을 읽고 기존 원문을 보존한 staging4파일을 작성했다. 상세 비교는 BUTTON_FEEDBACK 한 곳, 항목/방법/전후/판정은 사용자 요청 TEST_LOG로 관리한다. 대상 복사는 리더 담당이며 커밋·푸시·Notion 반영 없음. 추가 측정 시도는 종료했고 확보한 수치와 미확인 범위를 기록했다.
+
+범위안 비평: 상0·중1(동작 실행 시점의 확정 표현) 보완. 실행 시점 분리는 기존 잠금·취소 계약 확인 및 별도 승인 후 결정하는 후보로 명시했다. 즉시 실행 후 취소와 예약 취소를 구분한다. 최종 측정 결과를 반영했으며 중 보완 문구를 적용한 검토본이다. 승인 절차는 별도로 남아 있다.
+
+최신 로컬 export 시작 화면 확인 이후 초대 코드 명칭 클릭 뒤 AX 확인은 accounts.kakao.com 원점 접근으로 자동 승인 검토에서 차단됐다. 인증 세션 노출 가능성·외부 인증 금지 범위가 이유이며 우회하지 않았다. 실제 이동 경로·원인은 미확인이다. performance 미제공·trace/FPS 미노출 및 로컬 측정 패키지 미설치로 성능 수치 미확인, 서버 종료 확인.
+
+
+## 단일 시작 버튼·포커스 개발 허가 — 후속 기록
+요청 요지: 코드 수정, 조사 결과 중 적합한 안 선택, 테스트와 Git pull·변경 기록 작성. 이미 제시한 단일 코드 입력 탐색 파일럿과 포커스 수정의 최적안 선택·개발 허가로 리더가 확인했다. 앞선 대기 표시는 당시 상태이며 이번 제한 범위에 대해서는 반복 허가를 요청하지 않는다. 전체 NFR·새 기능·배포·출시 승인은 아니다.
+브랜치 fix/start-feedback-focus, pull --ff-only origin main은 Already up to date, 실제 이슈#2를 사용한다. 기존 미커밋 문서10개는 이번 커밋에서 제외하고 [독립 변경 기록](CHANGE_START_FEEDBACK.md)에 이번 사실만 모은다. 구현·검증 결과는 후속 확정 기록과 CHANGE_START_FEEDBACK에 정리했다.
+
+후속 확정(2027-01-01): subtle 단일 적용·focus-visible 복원 구현, typecheck·버튼11·UX18·AI13mock·미디어4상황 통과. 최신 로컬 production에서 시작2버튼 Tab focus3px와 코드 입력 Return 이동·빈 확인 disabled를 실제 확인했다. Space/전 화면/네이티브/로딩/FPS는 미확인. 웹산출물+440B, JS+440B, gzip추정742,663→742,752B(+89). 상세 환경·방법·취소/reduced motion 한계는 [독립 변경 기록](CHANGE_START_FEEDBACK.md)에 있다. 과거 A/B미구현·코드0·허가대기는 이전 조사 시점이며 이번 제한 범위 개발 허가와 결과를 대체하지 않는다. 배포·전체 출시 승인은 아니다.
+
+디자이너는 소스3개 diff·테스트 보고로 명세 일치를 최종 확인했다. 실제 시각 검증은 테스터 결과이며, 기존312×scale/Figma265 폭 차이는 이번 변경 범위 밖으로 보존했다. 출시 준비 완료를 선언하지 않는다.
+
+
+## 후속 문서 Git 반영 요청 — 2027-01-01
+사용자 원문: “깃풀이랑이런것도다해줘”. 리더는 앞서 보존한 우리 작업 문서10개를 별도 docs 커밋으로 정리하고 원격에 반영하는 요청으로 확인했다. 위의 ‘문서10개 커밋 제외’·‘로컬만/커밋·푸시 없음’은 각 작성 당시 상태이며 이번 후속 반영 범위를 제한하는 현재 결정이 아니다.
+이번 시작 기준은 `fix/start-feedback-focus`, HEAD `102306e9e7d12b00d331008279e76c111401bc9a`다. 리더의 이번 pull 결과도 `Already up to date`였다. 실제 [PR #3](https://github.com/kim-chaeyeon/maeumondo-app/pull/3)이 있다. 문서 후속 커밋·원격 반영의 최종 상태는 Git 이력과 이 PR에서 확인한다. 이 기록은 병합·배포·출시 승인이나 Notion 반영 완료를 뜻하지 않는다.
+기존 조사·설계·시연·앱 검증의 범위와 사용자/AI/역할별 기여 구분을 유지하며 과거 결과를 이번에 재실행한 것으로 바꾸지 않는다.
