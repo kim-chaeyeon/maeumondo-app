@@ -1,0 +1,423 @@
+{
+  "capturedAt": "2027-01-01",
+  "postgresVersion": "17.12",
+  "statsReset": [
+    {
+      "stats_reset": "2027-01-01 09:24:04.834654+00"
+    }
+  ],
+  "historicalApplicationStatements": [
+    {
+      "role_name": "authenticated",
+      "queryid": "-233276828890686771",
+      "calls": 70,
+      "mean_ms": "4.677",
+      "min_ms": "0.153",
+      "max_ms": "122.129",
+      "total_ms": "327.395",
+      "category": "get_my_family"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "-780154959559773763",
+      "calls": 31,
+      "mean_ms": "5.316",
+      "min_ms": "0.447",
+      "max_ms": "34.033",
+      "total_ms": "164.799",
+      "category": "other"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "-3022596588647846686",
+      "calls": 11,
+      "mean_ms": "8.715",
+      "min_ms": "0.557",
+      "max_ms": "30.806",
+      "total_ms": "95.861",
+      "category": "other"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "1621821225595137066",
+      "calls": 5,
+      "mean_ms": "19.069",
+      "min_ms": "6.084",
+      "max_ms": "52.327",
+      "total_ms": "95.347",
+      "category": "exam_state"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "-934478500552118656",
+      "calls": 24,
+      "mean_ms": "1.723",
+      "min_ms": "0.746",
+      "max_ms": "7.400",
+      "total_ms": "41.348",
+      "category": "daily_questions"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "6658069676534819266",
+      "calls": 44,
+      "mean_ms": "0.733",
+      "min_ms": "0.058",
+      "max_ms": "13.464",
+      "total_ms": "32.266",
+      "category": "other"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "5617739066752917738",
+      "calls": 13,
+      "mean_ms": "1.808",
+      "min_ms": "0.710",
+      "max_ms": "8.326",
+      "total_ms": "23.506",
+      "category": "daily_questions"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "2695661346970478095",
+      "calls": 21,
+      "mean_ms": "0.715",
+      "min_ms": "0.464",
+      "max_ms": "1.777",
+      "total_ms": "15.006",
+      "category": "answers"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "5360251647081715348",
+      "calls": 257,
+      "mean_ms": "0.057",
+      "min_ms": "0.025",
+      "max_ms": "1.850",
+      "total_ms": "14.643",
+      "category": "other"
+    },
+    {
+      "role_name": "authenticated",
+      "queryid": "-6726467336268527064",
+      "calls": 13,
+      "mean_ms": "0.873",
+      "min_ms": "0.537",
+      "max_ms": "1.976",
+      "total_ms": "11.354",
+      "category": "answers"
+    }
+  ],
+  "previewHttpStatementStats": [
+    {
+      "role_name": "anon",
+      "calls": 11,
+      "mean_ms": "0.894",
+      "min_ms": "0.084",
+      "max_ms": "8.826"
+    }
+  ],
+  "explain": [
+    {
+      "sample": 0,
+      "warmup": true,
+      "result": [
+        {
+          "QUERY PLAN": [
+            {
+              "Plan": {
+                "Node Type": "Result",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0,
+                "Total Cost": 0.26,
+                "Plan Rows": 1,
+                "Plan Width": 32,
+                "Actual Startup Time": 32.365,
+                "Actual Total Time": 32.365,
+                "Actual Rows": 1,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 164,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning": {
+                "Shared Hit Blocks": 0,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.059,
+              "Triggers": [],
+              "Execution Time": 32.458
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sample": 1,
+      "warmup": false,
+      "result": [
+        {
+          "QUERY PLAN": [
+            {
+              "Plan": {
+                "Node Type": "Result",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0,
+                "Total Cost": 0.26,
+                "Plan Rows": 1,
+                "Plan Width": 32,
+                "Actual Startup Time": 1.074,
+                "Actual Total Time": 1.075,
+                "Actual Rows": 1,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 164,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning": {
+                "Shared Hit Blocks": 0,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.096,
+              "Triggers": [],
+              "Execution Time": 1.184
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sample": 2,
+      "warmup": false,
+      "result": [
+        {
+          "QUERY PLAN": [
+            {
+              "Plan": {
+                "Node Type": "Result",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0,
+                "Total Cost": 0.26,
+                "Plan Rows": 1,
+                "Plan Width": 32,
+                "Actual Startup Time": 1.005,
+                "Actual Total Time": 1.006,
+                "Actual Rows": 1,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 164,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning": {
+                "Shared Hit Blocks": 0,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.047,
+              "Triggers": [],
+              "Execution Time": 1.072
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sample": 3,
+      "warmup": false,
+      "result": [
+        {
+          "QUERY PLAN": [
+            {
+              "Plan": {
+                "Node Type": "Result",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0,
+                "Total Cost": 0.26,
+                "Plan Rows": 1,
+                "Plan Width": 32,
+                "Actual Startup Time": 1.247,
+                "Actual Total Time": 1.248,
+                "Actual Rows": 1,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 164,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning": {
+                "Shared Hit Blocks": 0,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.054,
+              "Triggers": [],
+              "Execution Time": 1.314
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sample": 4,
+      "warmup": false,
+      "result": [
+        {
+          "QUERY PLAN": [
+            {
+              "Plan": {
+                "Node Type": "Result",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0,
+                "Total Cost": 0.26,
+                "Plan Rows": 1,
+                "Plan Width": 32,
+                "Actual Startup Time": 1.038,
+                "Actual Total Time": 1.039,
+                "Actual Rows": 1,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 164,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning": {
+                "Shared Hit Blocks": 0,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.049,
+              "Triggers": [],
+              "Execution Time": 1.132
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sample": 5,
+      "warmup": false,
+      "result": [
+        {
+          "QUERY PLAN": [
+            {
+              "Plan": {
+                "Node Type": "Result",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0,
+                "Total Cost": 0.26,
+                "Plan Rows": 1,
+                "Plan Width": 32,
+                "Actual Startup Time": 1.188,
+                "Actual Total Time": 1.189,
+                "Actual Rows": 1,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 164,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning": {
+                "Shared Hit Blocks": 0,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.047,
+              "Triggers": [],
+              "Execution Time": 1.274
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "No user rows or SQL parameter values collected. Historical cumulative DB execution statistics are not HTTP latency. EXPLAIN samples use one fixed invalid input and postgres diagnostic role, not an authenticated user."
+}

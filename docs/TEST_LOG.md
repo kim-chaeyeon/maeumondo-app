@@ -144,3 +144,7 @@ production export 성공(prepare-web 미실행). v45 정적 산출물 대비 파
 실iPhone·인증 후 전체화면 미확인. 입력종류 검증을 전 화면 전수검사로 확대하지 않는다. 기존 border/caret 유지의 소스확인과 전체화면 시각비교는 별개다. 계정·DB·의존성 변경 없음, 서버/브라우저 종료. 실행: `PLAYWRIGHT_MODULE_PATH=/tmp/maeumondo-qa-tools/node_modules/playwright PLAYWRIGHT_BROWSERS_PATH=/tmp/maeumondo-qa-tools/browsers node scripts/qa/test-input-focus.cjs` (QA_WEB_ROOT/QA_OUTPUT_DIR 선택).
 
 이슈12의 배포 전 표시는 검사 당시 이력이다. 이후 PR13 병합·Sites v47 배포·공개 진입JS 일치 확인 완료. 최신 소스·배포 범위는 [DEPLOYMENT](DEPLOYMENT.md)를 따른다.
+
+
+## 이슈15 서버 응답 기준선
+2027-01-01 perf/server-response-baseline. 테스터HTTP fresh10·keepAlive10·health5, 리더 누적DB통계·EXPLAIN5를 별도로 확보했다. 비평 재계산 일치·상0중0. [PERFORMANCE](PERFORMANCE.md)에 조건/표본/공식출처/미확인 원인을 통합했다. DB병목 입증 못해 코드·DB 최적화 없음, 비용절감 전후 없음. 운영사용자행 읽기쓰기·새계정·유료호출0.
