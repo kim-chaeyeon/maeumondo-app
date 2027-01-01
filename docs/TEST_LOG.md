@@ -142,3 +142,5 @@ production export 성공(prepare-web 미실행). v45 정적 산출물 대비 파
 2027-01-01, fix/text-input-focus-outline. 사용자 요청은 글 입력의 굵은 테두리 제거이며 공통 _layout.tsx CSS1파일과 QA1파일 변경이다. 최신 로컬 dist, 격리 Playwright1.66.1/Chromium161·390×844·외부요청차단·개인프로필 없음. QA 구문 검사·실행exit0, typecheck·버튼11·UX18 통과(react-test-renderer deprecated 경고).
 실제 앱 시작버튼 Tab3px solid 유지, Space로 초대코드 이동·ABC 입력 보존·outline none·짧은코드 확인disabled 확인. 나머지 textarea/text/email/password/tel/number/search/url/contenteditable=true는 정확한 공통CSS를 추출한 DOM fixture의 클릭·타이핑·Tab복귀 검사다. fixture button/link/checkbox3px 유지, disabled input 편집불가 확인. [14결과행](qa/input-focus-results.json).
 실iPhone·인증 후 전체화면 미확인. 입력종류 검증을 전 화면 전수검사로 확대하지 않는다. 기존 border/caret 유지의 소스확인과 전체화면 시각비교는 별개다. 계정·DB·의존성 변경 없음, 서버/브라우저 종료. 실행: `PLAYWRIGHT_MODULE_PATH=/tmp/maeumondo-qa-tools/node_modules/playwright PLAYWRIGHT_BROWSERS_PATH=/tmp/maeumondo-qa-tools/browsers node scripts/qa/test-input-focus.cjs` (QA_WEB_ROOT/QA_OUTPUT_DIR 선택).
+
+이슈12의 배포 전 표시는 검사 당시 이력이다. 이후 PR13 병합·Sites v47 배포·공개 진입JS 일치 확인 완료. 최신 소스·배포 범위는 [DEPLOYMENT](DEPLOYMENT.md)를 따른다.

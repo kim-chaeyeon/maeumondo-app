@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2027-01-01T10:35:19.850687+00:00",
+  "checkedAt": "2027-01-01T10:48:11.216363+00:00",
   "url": "https://maeumondo-family-invite.smartoffer256.chatgpt.site",
-  "siteVersion": 46,
-  "appSourceCommit": "f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0",
-  "siteStaticCommit": "10c4cea39ced0f6e5f9c88f19c11205546feea98",
-  "deploymentId": "appgdep_6b3781403ae081919b49d87eeb40e178",
+  "siteVersion": 47,
+  "appSourceCommit": "3cae473c4f78ae161c846ce0624c9a7dd89a8101",
+  "siteStaticCommit": "a3feb9b10bf18ecae1e7cf9bc2658c78215607a1",
+  "deploymentId": "appgdep_6b378443d5c88191ba6a34fe93840adc",
   "httpStatus": 200,
   "entryPathsMatch": true,
   "entryScripts": [
@@ -23,10 +23,10 @@
       "matchesLocal": true
     },
     {
-      "path": "/_expo/static/js/web/entry-a30fb0c88246b11c310c3c5d92fa5e6f.js",
+      "path": "/_expo/static/js/web/entry-92e66f3e6a740e4685b6f635d892c534.js",
       "status": 200,
       "bytes": 1147447,
-      "sha256": "4a29ca1c2046df202456bc95f52814ed9ae245de8e887b123ad951e11ee01547",
+      "sha256": "b3481b31d6642ceca45924c89986546f9bd41a848b451cf2166d7c4fe47ca212",
       "matchesLocal": true
     }
   ],

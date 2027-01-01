@@ -1,8 +1,14 @@
 # 마음온도 취업 인수인계 v1.0
 
+## 최신 상태 — v47 입력 테두리 수정 배포
+2027-01-01T10:47:41.942488Z Sites v47 succeeded. [PR13](https://github.com/kim-chaeyeon/maeumondo-app/pull/13) 병합 기능 소스 `3cae473c4f78ae161c846ce0624c9a7dd89a8101`, 정적 배포 소스 `a3feb9b10bf18ecae1e7cf9bc2658c78215607a1`. 글 입력 굵은 focus 테두리를 제거하고 버튼·링크·체크박스 키보드초점을 유지했다.
+공개 URL https://maeumondo-family-invite.smartoffer256.chatgpt.site 에서 HTTP200·진입경로·진입JS3개 바이트SHA256 로컬일치 확인(10:48:11Z). 공개 자산 검증이며 실iPhone·인증후 전체 기능 검증은 아니다. 이번 후속 문서 브랜치는 docs/input-focus-release, 미래 문서SHA는 기입하지 않는다.
+
+Notion 마음온도 상세의 v47 반영은 완료했다. 취업팀 v47 전달은 아직 하지 않았다. 기존 전달·회신 기록과 구분한다.
+
 갱신일2027-01-01. 부모·자녀가 같은 질문에 답하고 양쪽 완료 후 기록을 공유하는 모바일 웹. 기술 원본은 앱 README와 docs이며 팀 설정 프로젝트의 career 원본과 구분한다.
 
-## 기준·배포·문서 상태
+## v46까지의 기준·배포·문서 이력
 - 초기 v1.0 기능 소스(이력): `fc6e4116e9f6983dcd7a4c1f4de5425cb6447e41`, PR3·5·6 병합. 현재 기능 소스는 PR9 `f5dab6773dc59c8b6fe67ef03f3e9e78dfbf3dd0`, 배포v46이다.
 - 후속 문서 브랜치: `docs/release-career-handoff`. 이번 인계6문서는 기능 소스 이후 작성한 별도 문서 변경이다. 문서 PR #7은 86b35e1로 main에 병합됐다. 기능·배포 소스 fc6e411과 구분한다.
 - 최신 배포: Sites v46 성공, 공개 진입JS3개 로컬일치. 정적 배포 소스·URL·확인 범위는 [DEPLOYMENT](../DEPLOYMENT.md). 인증 후 전체 흐름·v46 iPhone 재검증까지 완료한 것은 아니다.
