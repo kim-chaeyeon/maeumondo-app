@@ -17,7 +17,13 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const style = document.createElement('style');
-    style.textContent = '*:focus-visible{outline:3px solid #35241E;outline-offset:0}::selection{background:#FCE5DA;color:#34241E}';
+    // Text editors keep their existing field/card border and caret; avoid an inner focus box.
+    // Preserve keyboard focus outlines on buttons, links and other non-text controls.
+    style.textContent = `
+      *:focus-visible{outline:3px solid #35241E;outline-offset:0}
+      :is(textarea,input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="image"]):not([type="hidden"]),[contenteditable="true"],[contenteditable=""],[contenteditable="plaintext-only"]):focus{outline:none}
+      ::selection{background:#FCE5DA;color:#34241E}
+    `;
     document.head.appendChild(style);
     return () => style.remove();
   }, []);
