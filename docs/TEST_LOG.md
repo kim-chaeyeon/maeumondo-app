@@ -125,3 +125,14 @@ loopback만 사용·외부 요청 차단·개인 프로필 없음·context 저�
 운영 REST 비인증 추가 검증: 리더가 공개 API키만 사용하고 사용자 토큰 없이 두 helper에 NULL 인자로 POST해 각각 HTTP401/error42501 거부를 확인했다. 실제 데이터 조회0이며 인증된 사용자 통합 검증은 아니다. [안전한 원자료](qa/anon-rpc-results.json).
 
 사용자 후속 원문: “이건 문제없이 다 됐어. 전에 테스트 영상 만들떄”. 부모·자녀 로그인/역할/5메뉴/양쪽 완료 공개/한 명 답변 잠금은 **과거 영상 제작 당시 정상이라는 사용자 진술**로 기록한다. 이번 운영 helper 적용 후 재실행이나 에이전트의 영상 직접 시청 근거는 아니다. 앞서 이번 요청에서 정상으로 답한 iPhone 기본4항목과 구분하며, 현재 변경 후 인증 통합은 미확인으로 유지한다.
+
+
+## 마이크로인터랙션 후속 최종 검사 — 2027-01-01
+이슈 #8·fix/microinteraction-followup·시작 HEAD86b35e. 코드5파일과 QA3파일 구현 후 커밋·배포 전 기록. 타입검사, Loading+Provider3시나리오, navigation 합성흐름, Skeleton race, UX18·buttons11 최종 통과. 모의 테스트를 실제 프레임으로 해석하지 않는다.
+재현·수정: (1) live true 뒤 늦은 초기false가 shimmer를 켜는 실제 컴포넌트 실패→changed 방어 후 통과(1회). (2) 실제 웹 BottomNav aria-selected 전부null→명시속성 후 my true/나머지false(1회).
+격리 Chromium390×844·외부abort·no-preference/reduce에서 memories→my, preview 추억선택 유지, 뒤로memories 확인. 가로넘침/pageerror 없고 최종본문 존재. no-preference 중간 opacity/translateY 표본 각10, reduce 각0. [안전 요약](qa/microinteraction-verification.json). 실focus/스크린리더·전체modal frame·실iPhone·실Auth는 미확인. childmount1 모의·기존useFocusedTask회귀는 전체 중복fetch 부재 증명 아님.
+/my 500ms 빈본문은 baseline 동일조건에서도 재현됐으며1.9초 관찰시 양쪽 복구했다. 영구blank 신규결함으로 판정하지 않지만 정확한 빈상태 지속시간은 미측정이다.
+production export 성공(prepare-web 미실행). v45 정적 산출물 대비 파일83→84, 전체7,662,269→7,673,306B(+11,037), JS2,939,639→2,943,083B(+3,444), gzip추정742,752→744,042B(+1,290). 디스크 크기·압축추정이며 실제전송/설치크기·성능개선 아님; prepare-web 조건 차이 존재.
+테스터가 역할/양쪽AGENTS·해당 코드/문서를 읽고 수행, 개발자가 소스 수정. 서버·브라우저 종료. 비공개원자료/trace는 공개하지 않는다.
+
+리더 후속 배포용 확인: `npm run export:web` 성공. 검사한 micro-web-final과 배포용dist84파일 중83개 SHA 동일, index.html만 기존 prepare-web 메타태그 차이. 배포 완료가 아니라 배포용 산출물 일치 확인이다.

@@ -6,3 +6,5 @@
 최신 배포 근거: [DEPLOYMENT](../DEPLOYMENT.md). 기존 수동 확인을 새 배포 재검증으로 확대하지 않는다.
 
 기능 소스 fc6e411 이후 별도 문서 브랜치에서 인계6문서를 작성했다. 문서 커밋은 기능·배포 소스 SHA와 구분한다. 전달 실행 근거는 HANDOFF에 있다.
+
+2027-01-01 후속: 이슈 #8 탭·웹전환·reduced 로딩 구현과 제한 검증 완료, 아직 커밋·배포 전. 기존 취업v1.0 수신 확인과 별개이며 이번 결과 재전달·열람은 미확인. 상세는 [버튼·모션](../BUTTON_FEEDBACK.md)과 [TEST_LOG](../TEST_LOG.md). 실focus·전체modalframes·실iPhone·실Auth 검증은 남아 있다.

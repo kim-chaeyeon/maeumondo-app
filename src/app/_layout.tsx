@@ -3,7 +3,15 @@ import { StatusBar } from 'expo-status-bar';
 import { colors } from '@/theme/colors';
 import { useEffect } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import { MotionProvider, useMotionPreferences } from '@/components/MotionProvider';
 import { FontSizeProvider } from '@/components/FontSize';
+
+function AppStack() {
+  const { reduced } = useMotionPreferences();
+  return <Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : undefined, contentStyle: { backgroundColor: colors.background } }}>
+    {['notifications', 'exam-ticket-preview', 'poke'].map(name => <Stack.Screen key={name} name={name} options={{ presentation: 'transparentModal', animation: reduced ? 'none' : 'fade', contentStyle: { backgroundColor: 'transparent' } }} />)}
+  </Stack>;
+}
 
 export default function RootLayout() {
   useEffect(() => {
@@ -17,11 +25,7 @@ export default function RootLayout() {
     <FontSizeProvider>
       <StatusBar style="dark" />
       <View style={Platform.OS === 'web' ? styles.webDevice : styles.nativeRoot}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-          <Stack.Screen name="notifications" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
-          <Stack.Screen name="exam-ticket-preview" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
-          <Stack.Screen name="poke" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
-        </Stack>
+        <MotionProvider><AppStack /></MotionProvider>
       </View>
     </FontSizeProvider>
   );

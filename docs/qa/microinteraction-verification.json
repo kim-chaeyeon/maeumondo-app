@@ -1,0 +1,304 @@
+[
+  {
+    "run": "micro-final-results.json",
+    "observations": [
+      {
+        "afterMy": "/my"
+      },
+      {
+        "reducedMotion": "no-preference",
+        "route": "/my",
+        "tabs": [
+          {
+            "text": "홈",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "추억",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "시험",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "마이",
+            "selected": "true",
+            "state": null
+          }
+        ],
+        "overflow": false,
+        "hasText": true,
+        "intermediateOpacitySamples": 10,
+        "nonzeroYSamples": 10
+      },
+      {
+        "reducedMotion": "no-preference",
+        "modalRoute": "/exam-ticket-preview",
+        "tabs": [
+          {
+            "text": "문답 기록",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "사진첩",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "홈",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "추억",
+            "selected": "true",
+            "state": null
+          },
+          {
+            "text": "시험",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "마이",
+            "selected": "false",
+            "state": null
+          }
+        ]
+      },
+      {
+        "reducedMotion": "no-preference",
+        "backRoute": "/memories"
+      },
+      {
+        "afterMy": "/my"
+      },
+      {
+        "reducedMotion": "reduce",
+        "route": "/my",
+        "tabs": [
+          {
+            "text": "홈",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "추억",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "시험",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "마이",
+            "selected": "true",
+            "state": null
+          }
+        ],
+        "overflow": false,
+        "hasText": true,
+        "intermediateOpacitySamples": 0,
+        "nonzeroYSamples": 0
+      },
+      {
+        "reducedMotion": "reduce",
+        "modalRoute": "/exam-ticket-preview",
+        "tabs": [
+          {
+            "text": "문답 기록",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "사진첩",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "홈",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "추억",
+            "selected": "true",
+            "state": null
+          },
+          {
+            "text": "시험",
+            "selected": "false",
+            "state": null
+          },
+          {
+            "text": "마이",
+            "selected": "false",
+            "state": null
+          }
+        ]
+      },
+      {
+        "reducedMotion": "reduce",
+        "backRoute": "/memories"
+      }
+    ]
+  },
+  {
+    "run": "micro-baseline-results.json",
+    "observations": [
+      {
+        "afterMy": "/my"
+      },
+      {
+        "reducedMotion": "no-preference",
+        "route": "/my",
+        "tabs": [
+          {
+            "text": "홈",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "추억",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "시험",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "마이",
+            "selected": null,
+            "state": null
+          }
+        ],
+        "overflow": false,
+        "hasText": true,
+        "intermediateOpacitySamples": 0,
+        "nonzeroYSamples": 0
+      },
+      {
+        "reducedMotion": "no-preference",
+        "modalRoute": "/exam-ticket-preview",
+        "tabs": [
+          {
+            "text": "문답 기록",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "사진첩",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "홈",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "추억",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "시험",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "마이",
+            "selected": null,
+            "state": null
+          }
+        ]
+      },
+      {
+        "reducedMotion": "no-preference",
+        "backRoute": "/memories"
+      },
+      {
+        "afterMy": "/my"
+      },
+      {
+        "reducedMotion": "reduce",
+        "route": "/my",
+        "tabs": [
+          {
+            "text": "홈",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "추억",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "시험",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "마이",
+            "selected": null,
+            "state": null
+          }
+        ],
+        "overflow": false,
+        "hasText": true,
+        "intermediateOpacitySamples": 0,
+        "nonzeroYSamples": 0
+      },
+      {
+        "reducedMotion": "reduce",
+        "modalRoute": "/exam-ticket-preview",
+        "tabs": [
+          {
+            "text": "문답 기록",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "사진첩",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "홈",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "추억",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "시험",
+            "selected": null,
+            "state": null
+          },
+          {
+            "text": "마이",
+            "selected": null,
+            "state": null
+          }
+        ]
+      },
+      {
+        "reducedMotion": "reduce",
+        "backRoute": "/memories"
+      }
+    ]
+  }
+]

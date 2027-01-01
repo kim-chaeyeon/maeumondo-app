@@ -53,8 +53,14 @@ export function ContentSkeleton({ variant = 'list', inset = false, immediate = f
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     let active = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReduceMotion(value); }).catch(() => {});
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    let preferenceChanged = false;
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', value => {
+      preferenceChanged = true;
+      if (active) setReduceMotion(value);
+    });
+    AccessibilityInfo.isReduceMotionEnabled().then(value => {
+      if (active && !preferenceChanged) setReduceMotion(value);
+    }).catch(() => {});
     const delay = setTimeout(() => setVisible(true), 200);
     const explanation = setTimeout(() => setSlow(true), 3000);
     return () => { active = false; subscription.remove(); clearTimeout(delay); clearTimeout(explanation); };
