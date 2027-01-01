@@ -1,0 +1,139 @@
+{
+  "date_utc": "2027-01-01T10:50:29.557879+00:00",
+  "environment": "Darwin 24.6.0",
+  "method": "curl fresh process per request; warmup1 + sequential10; fixed malformed synthetic code, invalid early-return, no table lookup; timings cumulative network milestones, not pure server duration",
+  "rows": [
+    {
+      "sample": 0,
+      "warmup": true,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 18.229,
+      "time_connect_ms": 32.304,
+      "time_appconnect_ms": 52.459,
+      "time_starttransfer_ms": 1243.676,
+      "time_total_ms": 1243.837
+    },
+    {
+      "sample": 1,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 3.273,
+      "time_connect_ms": 16.362,
+      "time_appconnect_ms": 36.954,
+      "time_starttransfer_ms": 1137.015,
+      "time_total_ms": 1137.229
+    },
+    {
+      "sample": 2,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 3.114,
+      "time_connect_ms": 21.046,
+      "time_appconnect_ms": 54.986,
+      "time_starttransfer_ms": 371.418,
+      "time_total_ms": 371.633
+    },
+    {
+      "sample": 3,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 2.359,
+      "time_connect_ms": 17.68,
+      "time_appconnect_ms": 40.152,
+      "time_starttransfer_ms": 1166.079,
+      "time_total_ms": 1166.249
+    },
+    {
+      "sample": 4,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 3.093,
+      "time_connect_ms": 20.668,
+      "time_appconnect_ms": 45.083,
+      "time_starttransfer_ms": 353.265,
+      "time_total_ms": 353.482
+    },
+    {
+      "sample": 5,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 2.653,
+      "time_connect_ms": 18.387,
+      "time_appconnect_ms": 41.981,
+      "time_starttransfer_ms": 1174.632,
+      "time_total_ms": 1174.856
+    },
+    {
+      "sample": 6,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 3.411,
+      "time_connect_ms": 19.788,
+      "time_appconnect_ms": 42.424,
+      "time_starttransfer_ms": 1191.211,
+      "time_total_ms": 1191.337
+    },
+    {
+      "sample": 7,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 3.307,
+      "time_connect_ms": 18.596,
+      "time_appconnect_ms": 40.05,
+      "time_starttransfer_ms": 356.854,
+      "time_total_ms": 357.035
+    },
+    {
+      "sample": 8,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 2.032,
+      "time_connect_ms": 18.122,
+      "time_appconnect_ms": 39.783,
+      "time_starttransfer_ms": 1209.819,
+      "time_total_ms": 1209.975
+    },
+    {
+      "sample": 9,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 3.056,
+      "time_connect_ms": 24.381,
+      "time_appconnect_ms": 46.243,
+      "time_starttransfer_ms": 361.059,
+      "time_total_ms": 361.181
+    },
+    {
+      "sample": 10,
+      "warmup": false,
+      "http_status": 200,
+      "response_class": "invalid",
+      "bytes": 21,
+      "time_namelookup_ms": 2.724,
+      "time_connect_ms": 18.181,
+      "time_appconnect_ms": 37.724,
+      "time_starttransfer_ms": 1149.178,
+      "time_total_ms": 1149.253
+    }
+  ]
+}
